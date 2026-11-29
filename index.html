@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tatil Kasası</title>
+<title>Amel Defteri</title>
 <meta name="theme-color" content="#e9472a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Tatil Kasası">
+<meta name="apple-mobile-web-app-title" content="Amel Defteri">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -97,7 +97,7 @@ select.inp{width:auto}
 </style>
 </head>
 <body>
-<div id="app"><div class="band"><h2>Tatil Kasası</h2><div class="sub">Yükleniyor…</div></div></div>
+<div id="app"><div class="band"><h2>Amel Defteri</h2><div class="sub">Yükleniyor…</div></div></div>
 <div id="sheet"></div>
 <div id="toast"></div>
 <script>
@@ -145,12 +145,12 @@ function vTrips(){
     <span class="av" style="background:var(--coral)">${initial(t.name)}</span><span class="grow"><div class="t">${esc(t.name)}</div><div class="m">${esc(t.createdAt?new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'')}</div></span></button>
     ${S.canWrite?`<button class="x" aria-label="Seyahati sil" data-act="deltrip" data-id="${esc(t.id)}">×</button>`:''}</div>`).join('')
     :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.'}<br><br><button class="btn ghost" data-act="import">Batum kayıtlarını aktar</button></div>`;
-  return `<div class="band"><h2>Tatil Kasası</h2><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
+  return `<div class="band"><h2>Amel Defteri</h2><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
   ${S.canWrite?`<div class="sec"><h3>Yeni seyahat</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatler</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 4</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 5</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -199,7 +199,7 @@ function render(){
   let h=S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
   if(!S.canWrite)h='<div class="note" style="margin-bottom:8px">Sadece görüntüleme yetkin var. Düzenlemek için paylaşan kişiden yetki iste.</div>'+h;
   if(S.err)h=`<div class="note" style="margin-bottom:8px;border:2px solid var(--coral)">${esc(S.err)}</div>`+h;
-  if(S.nodb)h=`<div class="band"><h2>Tatil Kasası</h2><div class="sub">Ortak kayıtları görmek için claude.ai'de oturum açık olmalı.</div></div>`;
+  if(S.nodb)h=`<div class="band"><h2>Amel Defteri</h2><div class="sub">Ortak kayıtları görmek için claude.ai'de oturum açık olmalı.</div></div>`;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;try{n.focus({preventScroll:true})}catch(e){}}}}
 

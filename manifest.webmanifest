@@ -1,6 +1,6 @@
 {
- "name": "Tatil Kasası",
- "short_name": "Tatil Kasası",
+ "name": "Amel Defteri",
+ "short_name": "Amel Defteri",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
