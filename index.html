@@ -150,6 +150,7 @@ function vTrips(){
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatler</h3>${list}</div>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 3</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -197,7 +198,7 @@ function render(){
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value}:null;
   let h=S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
   if(!S.canWrite)h='<div class="note" style="margin-bottom:8px">Sadece görüntüleme yetkin var. Düzenlemek için paylaşan kişiden yetki iste.</div>'+h;
-  if(S.err)h+=`<div class="note">Veriye ulaşılamadı (${esc(S.err)}). Sayfayı daha sonra yeniden aç.</div>`;
+  if(S.err)h=`<div class="note" style="margin-bottom:8px;border:2px solid var(--coral)">${esc(S.err)}</div>`+h;
   if(S.nodb)h=`<div class="band"><h2>Tatil Kasası</h2><div class="sub">Ortak kayıtları görmek için claude.ai'de oturum açık olmalı.</div></div>`;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;try{n.focus({preventScroll:true})}catch(e){}}}}
@@ -249,7 +250,7 @@ async function init(){
     if(!s.metadata.fromCache){S.loading=false;S.slow=false;clearTimeout(timer);
       if(location.hash==='#aktar'&&!S.importing)runImport();
       if(S.tripId&&!trip()){leaveTrip();return}}
-    render()},e=>{S.loading=false;clearTimeout(timer);S.err=e.code;render()});
+    render()},e=>{S.loading=false;clearTimeout(timer);S.err='okuma: '+(e.code||e.message);render()});
   render()}
 
 function addPay(x){return S.db.collection(`trips/${S.tripId}/expenses`).add({type:'pay',cur:x.cur||'TRY',amount:Math.round(x.amt*100)/100,payer:x.from,parts:[x.to],title:'',cat:'odeme',date:today(),createdAt:Date.now()})}
@@ -318,14 +319,18 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'cno':case'cclose':S.confirm=null;renderSheet();break;
   case'cyes':{const fn=S.confirm.fn;S.confirm=null;fn();renderSheet();break}
   }});
-async function runImport(){S.importing=true;toast('Aktarılıyor…');
-  try{const r=await fetch('import.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+async function runImport(){S.importing=true;S.err=null;toast('Aktarılıyor…');
+  let step='dosya';
+  try{const r=await fetch('import.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw{code:'dosya '+r.status};const d=await r.json();
     if(S.trips.some(t=>t.id===d.trip.id)){toast('Bu seyahat zaten aktarılmış');}
-    else{const b=`trips/${d.trip.id}`;await S.db.doc(b).set(d.trip.data);
-      for(const p of d.people)await S.db.doc(`${b}/people/${p.id}`).set(p.data);
-      for(const e of d.expenses)await S.db.doc(`${b}/expenses/${e.id}`).set(e.data);
+    else{step='yazma';const b=`trips/${d.trip.id}`;
+      const put=(path,data)=>{const ref=S.db.doc(path);const p=ref.setWait?ref.setWait(data):ref.set(data);
+        return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'zaman aşımı'}),20000))])};
+      await put(b,d.trip.data);
+      await Promise.all(d.people.map(p=>put(`${b}/people/${p.id}`,p.data)));
+      await Promise.all(d.expenses.map(e=>put(`${b}/expenses/${e.id}`,e.data)));
       toast(`${d.trip.data.name} aktarıldı: ${d.people.length} kişi, ${d.expenses.length} kayıt`);openTrip(d.trip.id,'main')}
-  }catch(e){toast('Aktarma dosyası bulunamadı')}
+  }catch(e){const c=(e&&(e.code||e.message))||String(e);S.err=`Aktarma başarısız (${step}): ${c}`;toast('Aktarma başarısız: '+c);render()}
   S.importing=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const dbReady=new Promise(r=>{window.__setDb=r});
 window.__dbErr=e=>{if(e&&e.code==='permission-denied')toast('Veritabanı yazmaya kapalı (Firestore kuralları)');else toast('Kaydedilemedi: '+(e&&e.code||'hata'))};
@@ -339,7 +344,7 @@ import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultiple
 const app=initializeApp({apiKey:"AIzaSyBC5LkzXLePFjfk0ONsUi5YxIGxBYpKYh0",authDomain:"amel-defteri-382f5.firebaseapp.com",projectId:"amel-defteri-382f5",storageBucket:"amel-defteri-382f5.firebasestorage.app",messagingSenderId:"991321150106",appId:"1:991321150106:web:ceae0d03fc3d6fc32e8523"});
 let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(app)}
 const fire=p=>{p.catch(e=>window.__dbErr&&window.__dbErr(e));return Promise.resolve()};
-const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,n,e)}};
+const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),setWait:d=>setDoc(r,d),update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,n,e)}};
 const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],o[1]||'asc')):ref;
   return{path,orderBy:(f,d)=>mkCol(path,[f,d]),onSnapshot:(n,e)=>onSnapshot(q,n,e),get:()=>getDocs(q),
     doc:id=>mkDoc(id?path+'/'+id:doc(ref).path),add:async d=>{const r=doc(ref);fire(setDoc(r,d));return mkDoc(r.path)}}};
