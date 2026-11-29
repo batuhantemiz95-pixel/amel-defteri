@@ -144,13 +144,13 @@ function vTrips(){
   const list=S.trips.length?S.trips.map(t=>`<div class="card"><button class="grow row" style="text-align:start;gap:12px;min-height:44px" data-act="open" data-id="${esc(t.id)}">
     <span class="av" style="background:var(--coral)">${initial(t.name)}</span><span class="grow"><div class="t">${esc(t.name)}</div><div class="m">${esc(t.createdAt?new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'')}</div></span></button>
     ${S.canWrite?`<button class="x" aria-label="Seyahati sil" data-act="deltrip" data-id="${esc(t.id)}">×</button>`:''}</div>`).join('')
-    :`<div class="empty">${S.loading?(S.slow?'Veriye şu an ulaşılamıyor, birazdan tekrar bak.':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.<br><br><button class="btn ghost" data-act="import">Batum kayıtlarını aktar</button>'}</div>`;
+    :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.'}<br><br><button class="btn ghost" data-act="import">Batum kayıtlarını aktar</button></div>`;
   return `<div class="band"><h2>Tatil Kasası</h2><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
   ${S.canWrite?`<div class="sec"><h3>Yeni seyahat</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatler</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 3</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 4</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -243,7 +243,10 @@ function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expen
 async function init(){
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='bağlantı kurulamadı';render();return}
-  const timer=setTimeout(()=>{if(S.loading){S.slow=true;render()}},10000);
+  const timer=setTimeout(()=>{if(S.loading){S.slow=true;render();
+    const g=S.db.collection('trips').get();Promise.race([g,new Promise((_,j)=>setTimeout(()=>j({code:'zaman aşımı'}),15000))])
+      .then(s=>{if(S.loading){S.loading=false;S.slow=false;S.trips=s.docs.map(d=>({id:d.id,...d.data()}));render()}})
+      .catch(e=>{S.err='Sunucuya bağlanılamadı: '+(e.code||e.message||e);render()})}},8000);
   S.db.collection('trips').orderBy('createdAt','desc').onSnapshot(s=>{
     S.trips=s.docs.map(d=>({id:d.id,...d.data()}));
     if(S.first&&(S.trips.length||!s.metadata.fromCache)){S.first=false;const last=ls.get('tk_trip');if(last&&S.trips.some(t=>t.id===last)){openTrip(last,'main')}}
@@ -340,9 +343,9 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentMultipleTabManager,collection,doc,query,orderBy,onSnapshot,setDoc,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentSingleTabManager,collection,doc,query,orderBy,onSnapshot,setDoc,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBC5LkzXLePFjfk0ONsUi5YxIGxBYpKYh0",authDomain:"amel-defteri-382f5.firebaseapp.com",projectId:"amel-defteri-382f5",storageBucket:"amel-defteri-382f5.firebasestorage.app",messagingSenderId:"991321150106",appId:"1:991321150106:web:ceae0d03fc3d6fc32e8523"});
-let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(app)}
+let fs;try{fs=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:persistentLocalCache({tabManager:persistentSingleTabManager({forceOwnership:true})})})}catch(e){try{fs=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){fs=getFirestore(app)}}
 const fire=p=>{p.catch(e=>window.__dbErr&&window.__dbErr(e));return Promise.resolve()};
 const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),setWait:d=>setDoc(r,d),update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,n,e)}};
 const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],o[1]||'asc')):ref;
