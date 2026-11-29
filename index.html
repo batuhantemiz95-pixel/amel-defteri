@@ -144,7 +144,7 @@ function vTrips(){
   const list=S.trips.length?S.trips.map(t=>`<div class="card"><button class="grow row" style="text-align:start;gap:12px;min-height:44px" data-act="open" data-id="${esc(t.id)}">
     <span class="av" style="background:var(--coral)">${initial(t.name)}</span><span class="grow"><div class="t">${esc(t.name)}</div><div class="m">${esc(t.createdAt?new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'')}</div></span></button>
     ${S.canWrite?`<button class="x" aria-label="Seyahati sil" data-act="deltrip" data-id="${esc(t.id)}">×</button>`:''}</div>`).join('')
-    :`<div class="empty">${S.loading?(S.slow?'Veriye şu an ulaşılamıyor, birazdan tekrar bak.':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.'}</div>`;
+    :`<div class="empty">${S.loading?(S.slow?'Veriye şu an ulaşılamıyor, birazdan tekrar bak.':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.<br><br><button class="btn ghost" data-act="import">Batum kayıtlarını aktar</button>'}</div>`;
   return `<div class="band"><h2>Tatil Kasası</h2><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
   ${S.canWrite?`<div class="sec"><h3>Yeni seyahat</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
@@ -303,6 +303,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);
     S.people=S.people.filter(x=>x.id!==id);render();
     w(async()=>{await ref.delete();toast(`${p.name} silindi`,()=>w(()=>ref.set(keep)))});break}
+  case'import':if(!S.importing)runImport();break;
   case'undo':{const f=undoFn;undoFn=null;$('#toast').innerHTML='';if(f)f();break}
   case'deltrip':{const t=S.trips.find(x=>x.id===id);if(!t)break;
     ask('Seyahati sil',`"${t.name}" ve içindeki tüm kişiler ve harcamalar herkes için silinecek.`,()=>w(async()=>{
@@ -317,7 +318,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'cno':case'cclose':S.confirm=null;renderSheet();break;
   case'cyes':{const fn=S.confirm.fn;S.confirm=null;fn();renderSheet();break}
   }});
-async function runImport(){S.importing=true;
+async function runImport(){S.importing=true;toast('Aktarılıyor…');
   try{const r=await fetch('import.json',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
     if(S.trips.some(t=>t.id===d.trip.id)){toast('Bu seyahat zaten aktarılmış');}
     else{const b=`trips/${d.trip.id}`;await S.db.doc(b).set(d.trip.data);
@@ -325,7 +326,7 @@ async function runImport(){S.importing=true;
       for(const e of d.expenses)await S.db.doc(`${b}/expenses/${e.id}`).set(e.data);
       toast(`${d.trip.data.name} aktarıldı: ${d.people.length} kişi, ${d.expenses.length} kayıt`);openTrip(d.trip.id,'main')}
   }catch(e){toast('Aktarma dosyası bulunamadı')}
-  try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  S.importing=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const dbReady=new Promise(r=>{window.__setDb=r});
 window.__dbErr=e=>{if(e&&e.code==='permission-denied')toast('Veritabanı yazmaya kapalı (Firestore kuralları)');else toast('Kaydedilemedi: '+(e&&e.code||'hata'))};
 render();init();
