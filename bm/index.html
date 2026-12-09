@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BM Ülke Listesi</title><meta name="theme-color" content="#0a6fb5">
+<meta name="claude:search" content="Birleşmiş Milletler'in 193 üye ülkesi ile 2 gözlemci devletinin (Vatikan, Filistin) Türkçe alfabetik listesi. Her ülkenin yanında işaretlenebilir bir kutu, ilerleme sayacı, arama ve filtre var. Gezilen ülkeler ya da kontrol listesi gibi kullanılır.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sakin, işlevsel kontrol listesi
+   IDEA: BM bayrağı mavisi; pasaport damgası gibi işaret
+   PICTURE: liste kendisi + büyük ilerleme sayacı
+   COLOUR/TYPE: BM mavisi #0a6fb5 bant, beyaz zemin, Red Hat
+   LAYOUT: üst bant (başlık+sayaç), yapışkan arama, harf grupları */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071a2b);--ink:light-dark(#0b2236,#e6f0f8);--mut:light-dark(#5b6d7d,#8fa6ba);--un:#0a6fb5;--line:light-dark(#e3ebf2,#173149);--ok:light-dark(#0a6fb5,#5bb4ef);--chip:light-dark(#eef5fb,#0e2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,.big{font-family:"Red Hat Display",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--un);color:#fff;padding:28px max(5vw,16px) 22px}
+.top .in{max-width:760px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,6vw,40px);line-height:1.05;text-wrap:balance}
+.sub{margin:6px 0 0;opacity:.85;font-size:15px}
+.cnt{text-align:right}.big{font-size:clamp(40px,10vw,56px);line-height:1}.big small{font-size:.45em;opacity:.8}
+.bar{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:16px;max-width:760px;margin-inline:auto;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+</style>
+<header class="top"><div class="in"><div><h1>BM ülkeleri</h1><p class="sub">193 üye + 2 gözlemci devlet · Türkçe alfabetik</p></div>
+<div class="cnt"><div class="big" id="n">0<small>/195</small></div><div class="sub" id="pct">%0</div></div></div>
+<div class="bar"><i id="bar"></i></div></header>
+<style>
+.tools{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
+.tools .in{max-width:760px;margin:auto;display:flex;gap:8px;flex-wrap:wrap}
+input[type=search]{flex:1 1 200px;font:inherit;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--chip);color:var(--ink);min-height:44px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:none;color:var(--ink);padding:0 12px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--un);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+</style>
+<div class="tools"><div class="in"><input type="search" id="q" placeholder="Ülke ara…" aria-label="Ülke ara">
+<div class="seg" role="group" aria-label="Filtre"><button data-f="all" aria-pressed="true">Tümü</button><button data-f="on" aria-pressed="false">İşaretli</button><button data-f="off" aria-pressed="false">Kalan</button></div></div></div>
+<style>
+main{max-width:760px;margin:auto;padding:8px max(5vw,16px) 48px}
+.grp h2{font:700 13px "Red Hat Display",sans-serif;color:var(--mut);margin:18px 0 4px;padding-left:4px}
+label.row{display:flex;align-items:center;gap:12px;padding:10px 6px;border-bottom:1px solid var(--line);cursor:pointer;min-height:48px}
+label.row input{appearance:none;width:24px;height:24px;flex:none;border:2px solid var(--mut);border-radius:6px;display:grid;place-items:center;cursor:pointer;margin:0}
+label.row input:checked{background:var(--ok);border-color:var(--ok)}
+label.row input:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+label.row .nm{flex:1}
+label.row input:checked+.nm{color:var(--mut)}
+.tag{font-size:12px;background:var(--chip);color:var(--mut);padding:2px 8px;border-radius:99px;white-space:nowrap}
+.no{color:var(--mut);padding:24px 4px}
+.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:24px;font-size:13px;color:var(--mut)}
+.foot button{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+</style>
+<main><div id="list"></div><div class="foot"><span><b id="st">Bağlanıyor…</b><br>Gözlemci devletler (Vatikan, Filistin) etiketli. Bu linki açan herkes aynı listeyi görür ve tikleyebilir.</span><button id="reset">Tümünü temizle</button></div></main>
+<script>{
+const M="Afganistan|Almanya|Amerika Birleşik Devletleri|Andorra|Angola|Antigua ve Barbuda|Arjantin|Arnavutluk|Avustralya|Avusturya|Azerbaycan|Bahamalar|Bahreyn|Bangladeş|Barbados|Belarus|Belçika|Belize|Benin|Bhutan|Birleşik Arap Emirlikleri|Birleşik Krallık|Bolivya|Bosna-Hersek|Botsvana|Brezilya|Brunei|Bulgaristan|Burkina Faso|Burundi|Cezayir|Cibuti|Çad|Çekya|Çin|Danimarka|Demokratik Kongo Cumhuriyeti|Doğu Timor|Dominik Cumhuriyeti|Dominika|Ekvador|Ekvator Ginesi|El Salvador|Endonezya|Eritre|Ermenistan|Estonya|Esvatini|Etiyopya|Fas|Fiji|Fildişi Sahili|Filipinler|Finlandiya|Fransa|Gabon|Gambiya|Gana|Gine|Gine-Bissau|Grenada|Guatemala|Guyana|Güney Afrika|Güney Kore|Güney Sudan|Gürcistan|Haiti|Hırvatistan|Hindistan|Hollanda|Honduras|Irak|İran|İrlanda|İspanya|İsrail|İsveç|İsviçre|İtalya|İzlanda|Jamaika|Japonya|Kamboçya|Kamerun|Kanada|Karadağ|Katar|Kazakistan|Kenya|Kıbrıs|Kırgızistan|Kiribati|Kolombiya|Komorlar|Kongo Cumhuriyeti|Kosta Rika|Kuveyt|Kuzey Kore|Kuzey Makedonya|Küba|Laos|Lesotho|Letonya|Liberya|Libya|Lihtenştayn|Litvanya|Lübnan|Lüksemburg|Macaristan|Madagaskar|Malavi|Maldivler|Malezya|Mali|Malta|Marshall Adaları|Mauritius|Meksika|Mısır|Mikronezya|Moğolistan|Moldova|Monako|Moritanya|Mozambik|Myanmar|Namibya|Nauru|Nepal|Nijer|Nijerya|Nikaragua|Norveç|Orta Afrika Cumhuriyeti|Özbekistan|Pakistan|Palau|Panama|Papua Yeni Gine|Paraguay|Peru|Polonya|Portekiz|Romanya|Ruanda|Rusya|Saint Kitts ve Nevis|Saint Lucia|Saint Vincent ve Grenadinler|Samoa|San Marino|São Tomé ve Príncipe|Senegal|Seyşeller|Sırbistan|Sierra Leone|Singapur|Slovakya|Slovenya|Solomon Adaları|Somali|Sri Lanka|Sudan|Surinam|Suriye|Suudi Arabistan|Şili|Tacikistan|Tanzanya|Tayland|Togo|Tonga|Trinidad ve Tobago|Tunus|Tuvalu|Türkiye|Türkmenistan|Uganda|Ukrayna|Umman|Uruguay|Ürdün|Vanuatu|Venezuela|Vietnam|Yemen|Yeni Zelanda|Yeşil Burun Adaları|Yunanistan|Zambiya|Zimbabve".split("|");
+const O=["Vatikan","Filistin"];
+const all=[...M.map(n=>({n,o:0})),...O.map(n=>({n,o:1}))].sort((a,b)=>a.n.localeCompare(b.n,"tr"));
+let S={},DB=null;const stE=document.getElementById("st");const st=(t,bad)=>{stE.textContent=t;stE.style.color=bad?"#d33":""};
+window.__dbErr=e=>st("Kaydedilemedi: "+(e&&e.code||e),1);
+window.__setDb=db=>{DB=db;const to=setTimeout(()=>st("Bağlantı yavaş, bekleniyor…",1),10000);
+db.watch(s=>{clearTimeout(to);const n={};s.docs.forEach(d=>n[d.id]=1);S=n;stats();render();st(s.metadata.hasPendingWrites?"Kaydediliyor…":"Canlı · ortak liste")},e=>{clearTimeout(to);st("Veriye ulaşılamadı: "+(e&&e.code||e),1)})};
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const L=document.getElementById("list"),q=document.getElementById("q");let f="all";
+const first=s=>s.toLocaleUpperCase("tr")[0];
+function stats(){const c=all.filter(x=>S[x.n]).length;document.getElementById("n").innerHTML=c+"<small>/"+all.length+"</small>";const p=Math.round(c/all.length*100);document.getElementById("pct").textContent="%"+p;document.getElementById("bar").style.width=p+"%"}
+function render(){const t=q.value.trim().toLocaleLowerCase("tr");const v=all.filter(x=>(!t||x.n.toLocaleLowerCase("tr").includes(t))&&(f=="all"||(f=="on")==!!S[x.n]));
+if(!v.length){L.innerHTML='<p class="no">Eşleşen ülke yok.</p>';return}
+const g={};v.forEach(x=>{(g[first(x.n)]??=[]).push(x)});
+L.innerHTML=Object.keys(g).map(k=>'<section class="grp"><h2>'+esc(k)+'</h2>'+g[k].map(x=>'<label class="row"><input type="checkbox" data-n="'+esc(x.n)+'"'+(S[x.n]?" checked":"")+'><span class="nm">'+esc(x.n)+'</span>'+(x.o?'<span class="tag">Gözlemci</span>':'')+'</label>').join("")+'</section>').join("")}
+L.addEventListener("change",e=>{const n=e.target.dataset.n;if(!n)return;if(!DB){e.target.checked=!e.target.checked;st("Henüz bağlanmadı, biraz bekle",1);return}if(e.target.checked){S[n]=1;DB.set(n)}else{delete S[n];DB.del(n)}stats();if(f!="all")render()});
+q.addEventListener("input",render);
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{f=b.dataset.f;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()}));
+const r=document.getElementById("reset");let arm=0;r.addEventListener("click",()=>{if(!arm){arm=1;r.textContent="Emin misin? Tekrar dokun";setTimeout(()=>{arm=0;r.textContent="Tümünü temizle"},3000);return}if(DB)Object.keys(S).forEach(n=>DB.del(n));S={};stats();render();arm=0;r.textContent="Tümünü temizle"});
+stats();render();
+}</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeFirestore,getFirestore,collection,doc,onSnapshot,setDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBC5LkzXLePFjfk0ONsUi5YxIGxBYpKYh0",authDomain:"amel-defteri-382f5.firebaseapp.com",projectId:"amel-defteri-382f5",storageBucket:"amel-defteri-382f5.firebasestorage.app",messagingSenderId:"991321150106",appId:"1:991321150106:web:ceae0d03fc3d6fc32e8523"},"bm");
+let fs;try{fs=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e){fs=getFirestore(app)}
+const P="trips/_bm-ulkeler/checks",err=e=>window.__dbErr&&window.__dbErr(e);
+window.__setDb({watch:(n,e)=>onSnapshot(collection(fs,P),{includeMetadataChanges:true},n,e),set:id=>setDoc(doc(fs,P,id),{at:Date.now()}).catch(err),del:id=>deleteDoc(doc(fs,P,id)).catch(err)});
+</script></body></html>
