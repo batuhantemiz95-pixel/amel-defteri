@@ -160,7 +160,7 @@ function vTrips(){
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn ghost" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 10</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 11</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -172,7 +172,7 @@ const normIban=v=>String(v||'').replace(/\s/g,'').toUpperCase();
 const fmtIban=v=>normIban(v).replace(/(.{4})/g,'$1 ').trim();
 function ibanOk(v){v=normIban(v);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v))return false;if(v.startsWith('TR')&&v.length!==26)return false;
   const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1}
-const PUSH_URL='';// Cloudflare worker adresi
+const PUSH_URL='https://amel-bildirim.batuhantemiz95.workers.dev/';// Cloudflare worker adresi
 const pushState=()=>{if(!PUSH_URL)return'off';if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS()&&!standalone?'ios':'unsupported';
   if(Notification.permission==='denied')return'denied';return S.pushToken&&Notification.permission==='granted'?'on':'ask'};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
