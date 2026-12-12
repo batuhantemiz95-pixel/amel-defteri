@@ -88,6 +88,10 @@ select.inp{width:auto}
 .curpanel.open .curinner{padding-top:6px}
 .chip[hidden],.curnone[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.curpanel,.curmore .caret{transition:none}}
+.icb{width:44px;height:44px;border-radius:12px;display:inline-grid;place-items:center;background:var(--card);color:var(--ink);border:1.5px solid var(--line);flex:none}
+.icb:hover{border-color:var(--coral);color:var(--coral)}
+.icb.wa-r{border-radius:50%;background:#1f9d55;border-color:#1f9d55;color:#fff}
+.icb.wa-r:hover{background:#178246;color:#fff}
 .empty{padding:22px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(568px,calc(100% - 32px));min-height:56px;border-radius:18px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(233,71,42,.35);z-index:5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -125,6 +129,8 @@ const CURS=[['TRY','₺','TL'],['EUR','€','Euro'],['USD','$','Dolar'],['GBP','
 const CUR=Object.fromEntries(CURS.map(c=>[c[0],c[1]]));const CURNAME=Object.fromEntries(CURS.map(c=>[c[0],c[2]]));
 const LEGACY_CURS=['TRY','GEL','USD','EUR'];
 const tripCurs=t=>{t=t||trip();const c=t&&Array.isArray(t.currencies)?t.currencies.filter(k=>CUR[k]):null;return c&&c.length?c:LEGACY_CURS};
+const ICON_COPY='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>';
+const ICON_CHAT='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4.1A8 8 0 1 1 20 11.5z"/><path d="M9 10.5h6M9 13.5h4"/></svg>';
 const MAIN_CURS=['TRY','USD','EUR'];
 const CURKEYS={TRY:'türkiye lira',EUR:'avrupa almanya fransa italya ispanya yunanistan hollanda',USD:'amerika abd',GBP:'pound ingiltere birleşik krallık',CHF:'frank isviçre swiss',GEL:'gürcistan',AZN:'azerbaycan',AMD:'ermenistan',RON:'romanya leu',HUF:'macaristan',CZK:'çekya çek cumhuriyeti kron',PLN:'polonya',RSD:'sırbistan',MKD:'kuzey makedonya',ALL:'arnavutluk',BAM:'bosna hersek',DKK:'danimarka kron',SEK:'isveç kron',NOK:'norveç kron',AED:'bae birleşik arap emirlikleri dubai'};
 const curChip=(k,sel,act)=>{const c=CURS.find(x=>x[0]===k);const v=c[1],n=c[2];return `<button type="button" class="chip ${sel.includes(k)?'on':''}" data-act="${act}" data-id="${k}" aria-pressed="${sel.includes(k)}" data-s="${esc((k+' '+n+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR'))}">${esc(v==='kr'||v===k?k:v)} ${esc(n)}</button>`};
@@ -188,7 +194,7 @@ function vTrips(){
     ${curChips(S.newCurs,'tcur')}
     <button class="btn" type="submit" style="width:100%;margin-top:14px">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 13</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 14</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -238,7 +244,7 @@ const fmtCode=c=>c?String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2'):'';
 function vCode(){const t=trip();if(!t)return'';
   if(!t.code)return `<div class="codebox"><div class="small">Katılım kodu hazırlanıyor…</div></div>`;
   return `<div class="codebox"><div><div class="small">Katılım kodu</div><div class="code">${esc(fmtCode(t.code))}</div></div>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button><a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Uygulamayı aç: ${appUrl()}\nProfilini doldurduktan sonra "Arkadaşının seyahatine katıl" kısmına bu kodu gir: ${t.code}`))}">WhatsApp</a></div></div>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="icb" data-act="copycode" aria-label="Kodu kopyala" title="Kopyala">${ICON_COPY}</button><a class="icb wa-r" aria-label="WhatsApp ile gönder" title="WhatsApp ile gönder" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Uygulamayı aç: ${appUrl()}\nProfilini doldurduktan sonra "Arkadaşının seyahatine katıl" kısmına bu kodu gir: ${t.code}`))}">${ICON_CHAT}</a></div></div>`}
 function vPeople(){const t=trip();
   const rows=S.people.map(p=>`<div class="card" style="padding:8px 8px 8px 12px"><span class="av" style="background:${pColor(p.id)}">${initial(p.name)}</span>
     <span class="grow" style="display:grid"><input class="pname" value="${esc(p.name)}" data-pid="${esc(p.id)}" aria-label="İsim" maxlength="40" ${S.canWrite?'':'disabled'}>
@@ -255,8 +261,8 @@ function vPeople(){const t=trip();
 
 const pById=id=>S.people.find(p=>p.id===id);
 function settleExtras(s){const to=pById(s.to),fr=pById(s.from);let h='';
-  if(to&&to.iban)h+=`<button class="ed" style="background:var(--card)" data-act="copyiban" data-id="${esc(to.id)}">${S.me&&fr&&fr.uid===S.me.id?'IBAN kopyala':'IBAN'}</button>`;
-  if(fr&&fr.phone&&!(S.me&&fr.uid===S.me.id))h+=`<a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink(fr.phone,remindText(s)))}">Hatırlat</a>`;
+  if(to&&to.iban)h+=`<button class="ed" style="background:var(--card)" data-act="copyiban" data-id="${esc(to.id)}" aria-label="IBAN kopyala"><span style="display:inline-flex;align-items:center;gap:6px">${ICON_COPY}IBAN</span></button>`;
+  if(fr&&fr.phone&&!(S.me&&fr.uid===S.me.id))h+=`<a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink(fr.phone,remindText(s)))}"><span style="display:inline-flex;align-items:center;gap:6px">${ICON_CHAT}Hatırlat</span></a>`;
   return h?`<div class="row" style="gap:6px;flex-wrap:wrap;width:100%;justify-content:flex-end">${h}</div>`:''}
 function remindText(s){const to=pById(s.to),fr=pById(s.from),t=trip();
   return `Merhaba ${fr?fr.name.split(' ')[0]:''}, ${t?t.name+' ':''}hesabına göre ${to?to.name:''} kişisine ${money(s.amt,s.cur)} borcun görünüyor.`+(to&&to.iban?`\nIBAN: ${fmtIban(to.iban)} (${to.name})`:'')+`\nAmel Defteri: ${appUrl()}`}
