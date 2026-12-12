@@ -114,7 +114,7 @@ const CUR={TRY:'₺',GEL:'₾',USD:'$',EUR:'€'};
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
 const COLORS=['#e9472a','#1f63d6','#c2410c','#0f766e','#7c3aed','#be185d','#a16207','#0369a1','#4d7c0f','#9f1239'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const HASHCODE=(location.hash.match(/^#(?:kod-?)?(\d{6})$/)||[])[1]||null;
+const HASHCODE=null;const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
 const S={pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
 const DEF={TRY:1,GEL:18.1,USD:47.7,EUR:54.8};
@@ -154,13 +154,13 @@ function vTrips(){
     :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz bir seyahatin yok. Yeni bir seyahat oluştur ya da arkadaşının verdiği 6 haneli kodla katıl.'}</div>`;
   return `<div class="band"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>Amel Defteri</h2>${S.me?`<button class="chip dc" data-act="profile" style="flex:none">${esc(S.me.name.split(' ')[0])} · Profil</button>`:''}</div><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
   <div class="sec"><h3>Arkadaşının seyahatine katıl</h3><p class="small" style="margin:-6px 0 10px">Seyahati açan kişinin paylaştığı 6 haneli kodu gir.</p><form id="fjoin" class="row" style="flex-wrap:wrap">
-    <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${esc(S.pendingCode||'')}">
+    <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off">
     <button class="btn" type="submit">Katıl</button></form></div>
   ${S.canWrite?`<div class="sec"><h3>Ya da yeni seyahat aç</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn ghost" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 8</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 9</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -187,7 +187,7 @@ const fmtCode=c=>c?String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2'):'';
 function vCode(){const t=trip();if(!t)return'';
   if(!t.code)return `<div class="codebox"><div class="small">Katılım kodu hazırlanıyor…</div></div>`;
   return `<div class="codebox"><div><div class="small">Katılım kodu</div><div class="code">${esc(fmtCode(t.code))}</div></div>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button><a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Katılmak için linke dokun: ${appUrl()}#kod-${t.code}\n(Kod: ${t.code})`))}">WhatsApp</a></div></div>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button><a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Uygulamayı aç: ${appUrl()}\nProfilini doldurduktan sonra "Arkadaşının seyahatine katıl" kısmına bu kodu gir: ${t.code}`))}">WhatsApp</a></div></div>`}
 function vPeople(){const t=trip();
   const rows=S.people.map(p=>`<div class="card" style="padding:8px 8px 8px 12px"><span class="av" style="background:${pColor(p.id)}">${initial(p.name)}</span>
     <span class="grow" style="display:grid"><input class="pname" value="${esc(p.name)}" data-pid="${esc(p.id)}" aria-label="İsim" maxlength="40" ${S.canWrite?'':'disabled'}>
@@ -324,7 +324,7 @@ const coding={};
 async function ensureCode(id){const t=tripData[id];if(!t||t.code||coding[id])return;coding[id]=true;
   try{const c=await claimCode(id);await timed(S.db.doc(`trips/${id}`).setWait({code:c},true))}catch(e){coding[id]=false}}
 async function init(){
-  if(HASHCODE){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  if(OLDHASH){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='bağlantı kurulamadı';render();return}
@@ -429,7 +429,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'copycode':{const t=trip();if(!t||!t.code)break;const txt=String(t.code);
     try{navigator.clipboard.writeText(txt).then(()=>toast('Kod kopyalandı: '+fmtCode(txt)),()=>toast('Kod: '+fmtCode(txt)))}catch(e){toast('Kod: '+fmtCode(txt))}break}
   case'sharecode':{const t=trip();if(!t||!t.code)break;
-    try{navigator.share({title:'Amel Defteri',text:`${t.name} seyahatine katıl! Kod: ${t.code}`,url:appUrl()+'#kod-'+t.code}).catch(()=>{})}catch(e){}break}
+    try{navigator.share({title:'Amel Defteri',text:`${t.name} seyahatine katıl! Kod: ${t.code}`,url:appUrl()}).catch(()=>{})}catch(e){}break}
   case'undo':{const f=undoFn;undoFn=null;$('#toast').innerHTML='';if(f)f();break}
   case'deltrip':{const t=S.trips.find(x=>x.id===id);if(!t)break;
     ask('Seyahati sil',`"${t.name}" ve içindeki tüm kişiler ve harcamalar herkes için silinecek.`,()=>w(async()=>{
