@@ -114,7 +114,8 @@ const CUR={TRY:'₺',GEL:'₾',USD:'$',EUR:'€'};
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
 const COLORS=['#e9472a','#1f63d6','#c2410c','#0f766e','#7c3aed','#be185d','#a16207','#0369a1','#4d7c0f','#9f1239'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const S={me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
+const HASHCODE=(location.hash.match(/^#(?:kod-?)?(\d{6})$/)||[])[1]||null;
+const S={pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
 const DEF={TRY:1,GEL:18.1,USD:47.7,EUR:54.8};
 const curOf=()=>{const t=trip()||{};return CUR[t.disp]?t.disp:CUR[t.currency]?t.currency:'TRY'};
@@ -152,14 +153,14 @@ function vTrips(){
     <button class="x" aria-label="Listemden çıkar" data-act="leave" data-id="${esc(t.id)}">×</button></div>`).join('')
     :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz bir seyahatin yok. Yeni bir seyahat oluştur ya da arkadaşının verdiği 6 haneli kodla katıl.'}</div>`;
   return `<div class="band"><div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px"><h2>Amel Defteri</h2>${S.me?`<button class="chip dc" data-act="profile" style="flex:none">${esc(S.me.name.split(' ')[0])} · Profil</button>`:''}</div><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
-  ${S.canWrite?`<div class="sec"><h3>Yeni seyahat</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
-    <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
-    <button class="btn" type="submit">Oluştur</button></form></div>`:''}
-  <div class="sec"><h3>Koda katıl</h3><form id="fjoin" class="row" style="flex-wrap:wrap">
-    <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off">
+  <div class="sec"><h3>Arkadaşının seyahatine katıl</h3><p class="small" style="margin:-6px 0 10px">Seyahati açan kişinin paylaştığı 6 haneli kodu gir.</p><form id="fjoin" class="row" style="flex-wrap:wrap">
+    <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" value="${esc(S.pendingCode||'')}">
     <button class="btn" type="submit">Katıl</button></form></div>
+  ${S.canWrite?`<div class="sec"><h3>Ya da yeni seyahat aç</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
+    <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
+    <button class="btn ghost" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 7</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 8</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -186,7 +187,7 @@ const fmtCode=c=>c?String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2'):'';
 function vCode(){const t=trip();if(!t)return'';
   if(!t.code)return `<div class="codebox"><div class="small">Katılım kodu hazırlanıyor…</div></div>`;
   return `<div class="codebox"><div><div class="small">Katılım kodu</div><div class="code">${esc(fmtCode(t.code))}</div></div>
-  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button><a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Katılmak için uygulamayı aç, "Koda katıl" kısmına bu kodu gir: ${t.code}\n${appUrl()}`))}">WhatsApp</a></div></div>`}
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button><a class="ed wa" target="_blank" rel="noopener" href="${esc(waLink('',`${t.name} seyahatinin harcamalarını Amel Defteri'nde tutuyoruz. Katılmak için linke dokun: ${appUrl()}#kod-${t.code}\n(Kod: ${t.code})`))}">WhatsApp</a></div></div>`}
 function vPeople(){const t=trip();
   const rows=S.people.map(p=>`<div class="card" style="padding:8px 8px 8px 12px"><span class="av" style="background:${pColor(p.id)}">${initial(p.name)}</span>
     <span class="grow" style="display:grid"><input class="pname" value="${esc(p.name)}" data-pid="${esc(p.id)}" aria-label="İsim" maxlength="40" ${S.canWrite?'':'disabled'}>
@@ -310,7 +311,7 @@ function syncTrips(){
   tripsChanged()}
 function tripsChanged(){S.trips=S.joined.map(id=>tripData[id]).filter(Boolean).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
   if(S.joined.every(id=>tripData[id]||!tripSubs[id])||S.trips.length){S.loading=false;S.slow=false}
-  if(S.first&&S.trips.length){S.first=false;const last=ls.get('tk_trip');if(last&&tripData[last]&&!S.tripId){openTrip(last,'main');return}}
+  if(S.first&&S.trips.length&&S.me&&!S.pendingCode&&!S.fresh){S.first=false;const last=ls.get('tk_trip');if(last&&tripData[last]&&!S.tripId){openTrip(last,'main');return}}
   if(S.tripId&&!trip()&&!S.joined.includes(S.tripId)){leaveTrip();return}
   render();if(S.form&&!S.confirm)renderSheet()}
 const newCode=()=>String(100000+Math.floor((crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]/4294967296:Math.random())*900000));
@@ -323,10 +324,12 @@ const coding={};
 async function ensureCode(id){const t=tripData[id];if(!t||t.code||coding[id])return;coding[id]=true;
   try{const c=await claimCode(id);await timed(S.db.doc(`trips/${id}`).setWait({code:c},true))}catch(e){coding[id]=false}}
 async function init(){
+  if(HASHCODE){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='bağlantı kurulamadı';render();return}
-  setJoined(getJoined());if(!S.joined.length){S.loading=false;render();return}
+  setJoined(getJoined());if(S.pendingCode&&S.me)joinCode(S.pendingCode);
+  if(!S.joined.length){S.loading=false;render();return}
   setTimeout(()=>{if(S.loading){S.slow=true;render()}},8000);
   syncTrips()}
 
@@ -335,6 +338,12 @@ function checkMe(){const id=S.tripId;if(!S.me||!id||S.peopleReady!==id)return;co
   const mine=S.people.find(x=>x.uid===S.me.id);
   if(mine){if(!S.synced[id]&&((mine.phone||'')!==(S.me.phone||'')||(mine.iban||'')!==(S.me.iban||''))){S.synced[id]=1;S.db.doc(`${base}/people/${mine.id}`).update({phone:S.me.phone||'',iban:S.me.iban||''})}}
   else if(!S.asked[id]&&S.canWrite){S.asked[id]=1;if(S.people.length){S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}else{addMe()}}}
+async function joinCode(c){S.pendingCode=null;toast('Seyahat aranıyor…');
+  try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId)return toast('Bu koda ait seyahat yok');
+    const id=g.data().tripId;const t=await timed(S.db.doc(`trips/${id}`).get());if(!t.exists)return toast('Bu seyahat silinmiş');
+    const already=S.joined.includes(id);tripData[id]={id,...t.data()};setJoined([...S.joined,id]);syncTrips();openTrip(id,'main');
+    toast(already?`${t.data().name} açıldı`:`${t.data().name} seyahatine katıldın`)}
+  catch(e){toast(e&&e.code==='permission-denied'?'Firestore kuralları güncellenmeli':'Katılamadı: '+((e&&e.code)||'internet bağlantısını kontrol et'))}}
 function addMe(){if(!S.me||!S.tripId)return;const tid=S.tripId;
   if(S.people.some(p=>p.uid===S.me.id))return;
   w(()=>S.db.collection(`trips/${tid}/people`).add({name:S.me.name,uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||'',createdAt:Date.now()}))}
@@ -355,14 +364,13 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     if(iban&&!ibanOk(iban)){toast('IBAN hatalı görünüyor, kontrol et');return $('#pf-iban').focus()}
     const first=!S.me;S.me={id:(S.me&&S.me.id)||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)),name,phone,iban};
     ls.set('tk_profile',JSON.stringify(S.me));S.synced={};document.activeElement&&document.activeElement.blur();
-    S.view=S.tripId?'main':'trips';toast(first?`Hoş geldin ${name.split(' ')[0]}!`:'Profil kaydedildi');
+    if(first){S.fresh=true;S.first=false;if(S.tripId)leaveTrip();S.view='trips'}else S.view=S.tripId?'main':'trips';
+    toast(first?`Hoş geldin ${name.split(' ')[0]}!`:'Profil kaydedildi');
+    if(S.pendingCode&&S.db){const c=S.pendingCode;setTimeout(()=>joinCode(c),50)}
+    else if(first)setTimeout(()=>{const j=$('#jcode');j&&j.focus({preventScroll:true})},80);
     render();scrollTo(0,0);checkMe();return}
   if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){toast('6 haneli kodu gir');return i.focus()}
-    i.blur();toast('Seyahat aranıyor…');
-    (async()=>{try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId)return toast('Bu koda ait seyahat yok');
-      const id=g.data().tripId;const t=await timed(S.db.doc(`trips/${id}`).get());if(!t.exists)return toast('Bu seyahat silinmiş');
-      tripData[id]={id,...t.data()};setJoined([...S.joined,id]);syncTrips();openTrip(id,'main');toast(`${t.data().name} seyahatine katıldın`)}
-    catch(e){toast(e&&e.code==='permission-denied'?'Firestore kuralları güncellenmeli':'Katılamadı: '+((e&&e.code)||'internet bağlantısını kontrol et'))}})()}
+    i.blur();joinCode(c)}
   if(f.id==='fperson'){const i=$('#pnew'),n=i.value.trim();if(!n)return;
     if(S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n.toLocaleLowerCase('tr-TR')))return toast('Bu isim zaten var');
     i.value='';w(()=>S.db.collection(`trips/${S.tripId}/people`).add({name:n,createdAt:Date.now()}))}
@@ -421,7 +429,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'copycode':{const t=trip();if(!t||!t.code)break;const txt=String(t.code);
     try{navigator.clipboard.writeText(txt).then(()=>toast('Kod kopyalandı: '+fmtCode(txt)),()=>toast('Kod: '+fmtCode(txt)))}catch(e){toast('Kod: '+fmtCode(txt))}break}
   case'sharecode':{const t=trip();if(!t||!t.code)break;
-    try{navigator.share({title:'Amel Defteri',text:`${t.name} seyahatine katıl! Amel Defteri'nde "Koda katıl" kısmına bu kodu gir: ${t.code}`,url:location.origin+location.pathname}).catch(()=>{})}catch(e){}break}
+    try{navigator.share({title:'Amel Defteri',text:`${t.name} seyahatine katıl! Kod: ${t.code}`,url:appUrl()+'#kod-'+t.code}).catch(()=>{})}catch(e){}break}
   case'undo':{const f=undoFn;undoFn=null;$('#toast').innerHTML='';if(f)f();break}
   case'deltrip':{const t=S.trips.find(x=>x.id===id);if(!t)break;
     ask('Seyahati sil',`"${t.name}" ve içindeki tüm kişiler ve harcamalar herkes için silinecek.`,()=>w(async()=>{
