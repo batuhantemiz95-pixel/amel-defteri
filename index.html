@@ -110,14 +110,20 @@ select.inp{width:auto}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CUR={TRY:'₺',GEL:'₾',USD:'$',EUR:'€'};
+const CURS=[['TRY','₺','TL'],['EUR','€','Euro'],['USD','$','Dolar'],['GBP','£','Sterlin'],['CHF','CHF','İsviçre frangı'],['GEL','₾','Lari'],['AZN','₼','Manat'],['AMD','֏','Dram'],
+  ['RON','lei','Ley'],['HUF','Ft','Forint'],['CZK','Kč','Çek korunası'],['PLN','zł','Zloti'],['RSD','дин','Sırp dinarı'],['MKD','ден','Makedon dinarı'],['ALL','L','Lek'],['BAM','KM','Bosna markı'],
+  ['DKK','kr','Danimarka kronu'],['SEK','kr','İsveç kronu'],['NOK','kr','Norveç kronu'],['AED','د.إ','Dirhem']];
+const CUR=Object.fromEntries(CURS.map(c=>[c[0],c[1]]));const CURNAME=Object.fromEntries(CURS.map(c=>[c[0],c[2]]));
+const LEGACY_CURS=['TRY','GEL','USD','EUR'];
+const tripCurs=t=>{t=t||trip();const c=t&&Array.isArray(t.currencies)?t.currencies.filter(k=>CUR[k]):null;return c&&c.length?c:LEGACY_CURS};
+const curChips=(sel,act)=>CURS.map(([k,v,n])=>`<button type="button" class="chip ${sel.includes(k)?'on':''}" data-act="${act}" data-id="${k}" aria-pressed="${sel.includes(k)}">${v==='kr'||v===k?k:v} ${n}</button>`).join('');
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
 const COLORS=['#e9472a','#1f63d6','#c2410c','#0f766e','#7c3aed','#be185d','#a16207','#0369a1','#4d7c0f','#9f1239'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const HASHCODE=null;const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
-const S={pushToken:null,pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
+const S={newCurs:['TRY'],pushToken:null,pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
-const DEF={TRY:1,GEL:18.1,USD:47.7,EUR:54.8};
+const DEF={TRY:1,EUR:54.8,USD:47.7,GBP:63.5,CHF:59,GEL:18.1,AZN:28,AMD:0.124,RON:10.8,HUF:0.143,CZK:2.2,PLN:12.9,RSD:0.468,MKD:0.89,ALL:0.565,BAM:28,DKK:7.35,SEK:5,NOK:4.7,AED:13};// yaklaşık, seyahatte düzenlenebilir
 const curOf=()=>{const t=trip()||{};return CUR[t.disp]?t.disp:CUR[t.currency]?t.currency:'TRY'};
 const eCur=e=>CUR[e.cur]?e.cur:(CUR[trip()?.currency]?trip().currency:'TRY');
 const rates=()=>{const r={...DEF},t=trip()?.rates||{};for(const k in DEF)if(+t[k]>0)r[k]=+t[k];r.TRY=1;return r};
@@ -156,11 +162,13 @@ function vTrips(){
   <div class="sec"><h3>Arkadaşının seyahatine katıl</h3><p class="small" style="margin:-6px 0 10px">Seyahati açan kişinin paylaştığı 6 haneli kodu gir.</p><form id="fjoin" class="row" style="flex-wrap:wrap">
     <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off">
     <button class="btn" type="submit">Katıl</button></form></div>
-  ${S.canWrite?`<div class="sec"><h3>Ya da yeni seyahat aç</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
-    <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
-    <button class="btn ghost" type="submit">Oluştur</button></form></div>`:''}
+  ${S.canWrite?`<div class="sec"><h3>Ya da yeni seyahat aç</h3><form id="ftrip">
+    <input class="inp" id="tname" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
+    <div class="fl">Hangi para birimleri kullanılacak? <span class="small">Sonra değiştirebilirsin</span></div>
+    <div class="chips">${curChips(S.newCurs,'tcur')}</div>
+    <button class="btn" type="submit" style="width:100%;margin-top:14px">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 11</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 12</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -221,6 +229,7 @@ function vPeople(){const t=trip();
   ${S.canWrite?`<form id="fperson" class="row" style="margin-bottom:14px"><input class="inp" id="pnew" placeholder="İsim yaz, Enter'a bas" maxlength="40" autocomplete="off"><button class="btn" type="submit">Ekle</button></form>`:''}
   ${rows||'<div class="empty">Henüz kimse yok. Kendini ve arkadaşlarını ekle.</div>'}
   <p class="mini">İsme dokunup düzeltebilirsin. Harcamada adı geçen biri silinemez.</p></div>
+  <div class="sec"><h3>Para birimleri</h3><p class="small" style="margin:-6px 0 10px">Harcama eklerken sadece seçili olanlar görünür.</p><div class="chips">${curChips(tripCurs(),'tripcur')}</div></div>
   <div class="sec"><button class="btn" style="width:100%" data-act="main" ${S.people.length?'':'disabled'}>Harcamalara geç →</button></div>
   <div class="sec"><button class="link" style="color:var(--neg)" data-act="deltrip" data-id="${esc(S.tripId)}">Seyahati herkes için sil</button></div>`}
 
@@ -261,7 +270,7 @@ function vMain(){const t=trip();const C=stats();const P=S.people;const r=rates()
   <div class="sec"><h3>Hesaplaşma</h3>${st.length?st.map((s,i)=>`<div class="settle"><b>${esc(pName(s.from))}</b><span class="arrow">→</span><b>${esc(pName(s.to))}</b><span class="grow"></span><span class="num">${esc(money(s.amt,s.cur))}</span>${S.canWrite?`<button class="ed" style="background:var(--card)" data-act="paid" data-i="${i}">Ödendi</button>`:''}${settleExtras(s)}</div>`).join('')+`<a class="btn wa" style="width:100%;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">Borç özetini WhatsApp'ta paylaş</a>`+(S.canWrite&&st.length>1?`<button class="btn ghost" style="width:100%;margin-top:4px" data-act="payall">Tüm borçları sıfırla</button>`:'')+'<p class="mini">Her para birimi kendi içinde hesaplaşılır, kur çevrilmez. Ödeme yapılınca "Ödendi"ye bas; yanlışlıkla bastıysan harcamalar listesinden geri alabilirsin.</p>':'<div class="small">Herkes denk, kimsenin borcu yok.</div>'}</div>
   <div class="sec"><details class="rates"><summary><b>Döviz kurları</b> <span class="small">· sadece yaklaşık TL toplamı için</span></summary>
   <div class="small" style="margin:8px 0">Harcamalar ve borçlar kendi para biriminde kalır. Kurlar yalnızca en üstteki "hepsi TL olarak" satırında ve çubukların boyunda kullanılır.</div>
-  ${['GEL','USD','EUR'].map(k=>`<label class="row" style="margin-bottom:8px"><span style="width:90px;font-weight:700">1 ${CUR[k]} ${k}</span><span>=</span><input class="inp" style="width:130px" id="rate-${k}" data-rate="${k}" inputmode="decimal" value="${esc(String(rates()[k]).replace('.',','))}" ${S.canWrite?'':'disabled'}><span>₺</span></label>`).join('')}</details></div>
+  ${tripCurs().filter(k=>k!=='TRY').map(k=>`<label class="row" style="margin-bottom:8px"><span style="width:90px;font-weight:700">1 ${CUR[k]} ${k}</span><span>=</span><input class="inp" style="width:130px" id="rate-${k}" data-rate="${k}" inputmode="decimal" value="${esc(String(rates()[k]).replace('.',','))}" ${S.canWrite?'':'disabled'}><span>₺</span></label>`).join('')}</details></div>
   <div class="sec"><h3>Harcamalar</h3>${el||'<div class="empty">Henüz harcama yok. Aşağıdan ilkini ekle.</div>'}</div>`}
   ${P.length&&S.canWrite?'<button class="fab" data-act="add">+ Harcama ekle</button>':''}`}
 
@@ -279,7 +288,7 @@ function render(){
 const myPid=()=>{const p=S.me&&S.people.find(x=>x.uid===S.me.id);return p?p.id:null};
 function openForm(e){const P=S.people;const lastPayer=ls.get('tk_payer');
   S.form=e?{id:e.id,cur:eCur(e),amount:String(e.amount).replace('.',','),title:e.title||'',cat:e.cat||'yemek',payer:e.payer,parts:[...(e.parts||[])],date:e.date||today()}
-    :{id:null,cur:CUR[ls.get('tk_cur')]?ls.get('tk_cur'):curOf(),amount:'',title:'',cat:'yemek',payer:(myPid()||(P.some(p=>p.id===lastPayer)?lastPayer:P[0]?.id)),parts:P.map(p=>p.id),date:today()};
+    :{id:null,cur:tripCurs().includes(ls.get('tk_cur'))?ls.get('tk_cur'):tripCurs()[0],amount:'',title:'',cat:'yemek',payer:(myPid()||(P.some(p=>p.id===lastPayer)?lastPayer:P[0]?.id)),parts:P.map(p=>p.id),date:today()};
   renderSheet(true)}
 function perHead(){const f=S.form,a=parseAmt(f.amount),n=f.parts.length;return n&&a?`kişi başı ${money(a/n,f.cur)}`:''}
 function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
@@ -293,7 +302,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   const P=S.people;const ro=!S.canWrite;
   $('#sheet').innerHTML=`<div class="ov" data-act="close"><form class="sheet ${focus?'anim':''}" id="fexp" role="dialog" aria-modal="true" aria-label="Harcama">
   <h3>${f.id?'Harcamayı düzenle':'Harcama ekle'}</h3>
-  <div class="chips" style="margin-bottom:12px" role="group" aria-label="Para birimi">${Object.entries(CUR).map(([k,v])=>`<button type="button" class="chip pay ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}">${v} ${k==='TRY'?'TL':k==='GEL'?'Lari':k==='USD'?'Dolar':'Euro'}</button>`).join('')}</div>
+  <div class="chips" style="margin-bottom:12px" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip pay ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}">${esc(CUR[k])} ${esc(CURNAME[k])}</button>`).join('')}</div>
   <label class="amt"><span>${esc(CUR[f.cur])}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" ${ro?'disabled':''}></label>
   <div class="fl">Açıklama</div><input class="inp" id="ftitle" placeholder="Örn. Akşam yemeği" value="${esc(f.title)}" maxlength="60" autocomplete="off" ${ro?'disabled':''}>
   <div class="fl">Kategori</div><div class="chips">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}">${c[1]}</button>`).join('')}</div>
@@ -378,7 +387,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if(f.id==='ftrip'){const n=$('#tname').value.trim();if(!n)return $('#tname').focus();$('#tname').blur();
     const btn=f.querySelector('button');btn.disabled=true;toast('Seyahat oluşturuluyor…');
     (async()=>{try{const id=S.db.collection('trips').doc().id;const code=await claimCode(id);
-      await timed(S.db.doc(`trips/${id}`).setWait({name:n,code,disp:'TRY',rates:{GEL:DEF.GEL,USD:DEF.USD,EUR:DEF.EUR},createdAt:Date.now()}));
+      await timed(S.db.doc(`trips/${id}`).setWait({name:n,code,disp:'TRY',currencies:[...S.newCurs],rates:Object.fromEntries(S.newCurs.filter(k=>k!=='TRY').map(k=>[k,DEF[k]])),createdAt:Date.now()}));S.newCurs=['TRY'];
       $('#tname')&&($('#tname').value='');setJoined([...S.joined,id]);syncTrips();tripData[id]=tripData[id]||{id,name:n,code,createdAt:Date.now()};openTrip(id,'people');toast('Seyahat oluşturuldu, kod: '+fmtCode(code))}
     catch(e){toast(e&&e.code==='permission-denied'?'Firestore kuralları güncellenmeli':'Oluşturulamadı: '+((e&&e.code)||'internet bağlantısını kontrol et'))}
     btn.disabled=false})()}
@@ -442,6 +451,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);
     S.people=S.people.filter(x=>x.id!==id);render();
     w(async()=>{await ref.delete();toast(`${p.name} silindi`,()=>w(()=>ref.set(keep)))});break}
+  case'tcur':{const c=S.newCurs;S.newCurs=c.includes(id)?(c.length>1?c.filter(x=>x!==id):c):[...c,id];if(c.length===1&&c[0]===id)toast('En az bir para birimi seçili olmalı');
+    const nm=$('#tname')?$('#tname').value:'';render();if($('#tname'))$('#tname').value=nm;break}
+  case'tripcur':{const t=trip();if(!t||!S.canWrite)break;const c=tripCurs();let next;
+    if(c.includes(id)){if(c.length===1){toast('En az bir para birimi seçili olmalı');break}
+      if(S.expenses.some(e=>eCur(e)===id)){toast(`${CURNAME[id]} ile girilmiş harcama var, kaldırılamaz`);break}next=c.filter(x=>x!==id)}
+    else next=[...c,id];
+    const upd={currencies:next};if(!c.includes(id)&&id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={[id]:DEF[id]};
+    w(()=>S.db.doc(`trips/${S.tripId}`).update(upd));break}
   case'pushon':enablePush();break;
   case'profile':S.view='profile';S.prevView=S.tripId?'main':'trips';render();scrollTo(0,0);break;
   case'profcancel':S.view=S.tripId?'main':'trips';render();break;
