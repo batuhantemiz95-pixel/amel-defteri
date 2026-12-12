@@ -73,6 +73,9 @@ select.inp{width:auto}
 .chip.dc{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;min-height:40px;padding:0 12px}
 .chip.dc.on{background:#fff;color:var(--coral);border-color:#fff}
 .rates summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.codebox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1.5px dashed var(--coral);border-radius:16px;background:var(--soft);margin-bottom:8px}
+.code{font-size:28px;font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums;color:var(--coral)}
+.code-in{letter-spacing:.2em;font-weight:800;font-size:18px}
 .empty{padding:22px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(568px,calc(100% - 32px));min-height:56px;border-radius:18px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(233,71,42,.35);z-index:5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -143,27 +146,36 @@ function settle(m,cur){const cr=[],db=[];for(const[id,v]of Object.entries(m)){co
 function vTrips(){
   const list=S.trips.length?S.trips.map(t=>`<div class="card"><button class="grow row" style="text-align:start;gap:12px;min-height:44px" data-act="open" data-id="${esc(t.id)}">
     <span class="av" style="background:var(--coral)">${initial(t.name)}</span><span class="grow"><div class="t">${esc(t.name)}</div><div class="m">${esc(t.createdAt?new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'}):'')}</div></span></button>
-    ${S.canWrite?`<button class="x" aria-label="Seyahati sil" data-act="deltrip" data-id="${esc(t.id)}">×</button>`:''}</div>`).join('')
-    :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz seyahat yok. İlkini yukarıdan oluştur.'}<br><br><button class="btn ghost" data-act="import">Batum kayıtlarını aktar</button></div>`;
+    <button class="x" aria-label="Listemden çıkar" data-act="leave" data-id="${esc(t.id)}">×</button></div>`).join('')
+    :`<div class="empty">${S.loading?(S.slow?'Sunucuya bağlanmakta zorlanıyor…':'Yükleniyor…'):'Henüz bir seyahatin yok. Yeni bir seyahat oluştur ya da arkadaşının verdiği 6 haneli kodla katıl.'}</div>`;
   return `<div class="band"><h2>Amel Defteri</h2><div class="sub">Ortak harcamaları yaz, kim kime ne borçlu anında gör.</div></div>
   ${S.canWrite?`<div class="sec"><h3>Yeni seyahat</h3><form id="ftrip" class="row" style="flex-wrap:wrap">
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn" type="submit">Oluştur</button></form></div>`:''}
-  <div class="sec"><h3>Seyahatler</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 5</p>
+  <div class="sec"><h3>Koda katıl</h3><form id="fjoin" class="row" style="flex-wrap:wrap">
+    <input class="inp code-in" id="jcode" style="flex:1 1 160px" placeholder="6 haneli kod" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off">
+    <button class="btn" type="submit">Katıl</button></form></div>
+  <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 6</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
+const fmtCode=c=>c?String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2'):'';
+function vCode(){const t=trip();if(!t)return'';
+  if(!t.code)return `<div class="codebox"><div class="small">Katılım kodu hazırlanıyor…</div></div>`;
+  return `<div class="codebox"><div><div class="small">Katılım kodu</div><div class="code">${esc(fmtCode(t.code))}</div></div>
+  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="ed" data-act="copycode">Kopyala</button>${navigator.share?'<button class="ed" data-act="sharecode">Paylaş</button>':''}</div></div>`}
 function vPeople(){const t=trip();
   const rows=S.people.map(p=>`<div class="card" style="padding:8px 8px 8px 12px"><span class="av" style="background:${pColor(p.id)}">${initial(p.name)}</span>
     <input class="pname grow" value="${esc(p.name)}" data-pid="${esc(p.id)}" aria-label="İsim" maxlength="40" ${S.canWrite?'':'disabled'}>
     ${S.canWrite?`<button class="x" aria-label="Kişiyi sil" data-act="delp" data-id="${esc(p.id)}">×</button>`:''}</div>`).join('');
   return `<div class="top"><button class="link" data-act="home">‹ Seyahatler</button><h1>${esc(t?.name)}</h1></div>
-  <div class="sec" style="padding-top:4px"><h3>Kimler geliyor?</h3>
+  <div class="sec" style="padding-top:4px">${vCode()}<p class="mini" style="margin:0 0 16px">Arkadaşların bu kodu Amel Defteri'nde "Koda katıl" kısmına girince seyahate katılır, harcama ekleyip düzenleyebilir.</p><h3>Kimler geliyor?</h3>
   ${S.canWrite?`<form id="fperson" class="row" style="margin-bottom:14px"><input class="inp" id="pnew" placeholder="İsim yaz, Enter'a bas" maxlength="40" autocomplete="off"><button class="btn" type="submit">Ekle</button></form>`:''}
   ${rows||'<div class="empty">Henüz kimse yok. Kendini ve arkadaşlarını ekle.</div>'}
   <p class="mini">İsme dokunup düzeltebilirsin. Harcamada adı geçen biri silinemez.</p></div>
-  <div class="sec"><button class="btn" style="width:100%" data-act="main" ${S.people.length?'':'disabled'}>Harcamalara geç →</button></div>`}
+  <div class="sec"><button class="btn" style="width:100%" data-act="main" ${S.people.length?'':'disabled'}>Harcamalara geç →</button></div>
+  <div class="sec"><button class="link" style="color:var(--neg)" data-act="deltrip" data-id="${esc(S.tripId)}">Seyahati herkes için sil</button></div>`}
 
 function vMain(){const t=trip();const C=stats();const P=S.people;const r=rates();
   const pick=(f)=>Object.fromEntries(ORDER.filter(c=>C[c]).map(c=>[c,f(C[c])]));
@@ -184,6 +196,7 @@ function vMain(){const t=trip();const C=stats();const P=S.people;const r=rates()
   return `<div class="top"><button class="link" data-act="home">‹ Seyahatler</button><h1>${esc(t?.name)}</h1><button class="link" data-act="people">Kişiler</button></div>
   <div class="band" style="border-radius:28px;margin:0 12px"><div class="lbl">Toplam harcama</div>${bigs}
   <div class="sub">${nExp} harcama · ${P.length} kişi${curs.length>1?' · hepsi TL olarak yaklaşık '+esc(money(tlAll,'TRY')):''}</div></div>
+  <div class="sec" style="padding-bottom:0">${vCode()}</div>
   ${!P.length?`<div class="sec"><div class="empty">Önce seyahate katılanları ekle.<br><br><button class="btn" data-act="people">Kişi ekle</button></div></div>`:`
   <div class="sec"><h3>Kim ne kadar harcadı?</h3>${per}</div>
   <div class="sec"><h3>Hesaplaşma</h3>${st.length?st.map((s,i)=>`<div class="settle"><b>${esc(pName(s.from))}</b><span class="arrow">→</span><b>${esc(pName(s.to))}</b><span class="grow"></span><span class="num">${esc(money(s.amt,s.cur))}</span>${S.canWrite?`<button class="ed" style="background:var(--card)" data-act="paid" data-i="${i}">Ödendi</button>`:''}</div>`).join('')+(S.canWrite&&st.length>1?`<button class="btn ghost" style="width:100%;margin-top:4px" data-act="payall">Tüm borçları sıfırla</button>`:'')+'<p class="mini">Her para birimi kendi içinde hesaplaşılır, kur çevrilmez. Ödeme yapılınca "Ödendi"ye bas; yanlışlıkla bastıysan harcamalar listesinden geri alabilirsin.</p>':'<div class="small">Herkes denk, kimsenin borcu yok.</div>'}</div>
@@ -240,28 +253,57 @@ function openTrip(id,view){unsubAll();S.tripId=id;S.people=[];S.expenses=[];S.vi
   render();scrollTo(0,0)}
 function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expenses=[];ls.set('tk_trip','');render()}
 
+function getJoined(){try{const j=JSON.parse(ls.get('tk_joined')||'null');if(Array.isArray(j))return j.filter(x=>typeof x==='string')}catch(e){}
+  const last=ls.get('tk_trip');return last?[last]:[]}
+function setJoined(j){S.joined=[...new Set(j)];ls.set('tk_joined',JSON.stringify(S.joined))}
+const tripData={},tripSubs={};
+function syncTrips(){
+  for(const id of Object.keys(tripSubs))if(!S.joined.includes(id)){try{tripSubs[id]()}catch(e){};delete tripSubs[id];delete tripData[id]}
+  for(const id of S.joined)if(!tripSubs[id]){
+    tripSubs[id]=S.db.doc(`trips/${id}`).onSnapshot(s=>{
+      if(s.exists){tripData[id]={id,...s.data()};ensureCode(id)}
+      else if(!s.metadata||!s.metadata.fromCache){delete tripData[id];setJoined(S.joined.filter(x=>x!==id));syncTrips()}
+      tripsChanged()},e=>{S.err='okuma: '+(e.code||e.message);tripsChanged()})}
+  tripsChanged()}
+function tripsChanged(){S.trips=S.joined.map(id=>tripData[id]).filter(Boolean).sort((a,b)=>(+b.createdAt||0)-(+a.createdAt||0));
+  if(S.joined.every(id=>tripData[id]||!tripSubs[id])||S.trips.length){S.loading=false;S.slow=false}
+  if(S.first&&S.trips.length){S.first=false;const last=ls.get('tk_trip');if(last&&tripData[last]&&!S.tripId){openTrip(last,'main');return}}
+  if(S.tripId&&!trip()&&!S.joined.includes(S.tripId)){leaveTrip();return}
+  render();if(S.form&&!S.confirm)renderSheet()}
+const newCode=()=>String(100000+Math.floor((crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]/4294967296:Math.random())*900000));
+const timed=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'zaman aşımı'}),ms||15000))]);
+async function claimCode(tripId){
+  for(let i=0;i<8;i++){const c=newCode();const ref=S.db.doc(`codes/${c}`);const g=await timed(ref.get());
+    if(!g.exists){await timed(ref.setWait({tripId,createdAt:Date.now()}));return c}}
+  throw{code:'kod üretilemedi'}}
+const coding={};
+async function ensureCode(id){const t=tripData[id];if(!t||t.code||coding[id])return;coding[id]=true;
+  try{const c=await claimCode(id);await timed(S.db.doc(`trips/${id}`).setWait({code:c},true))}catch(e){coding[id]=false}}
 async function init(){
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='bağlantı kurulamadı';render();return}
-  const timer=setTimeout(()=>{if(S.loading){S.slow=true;render();
-    const g=S.db.collection('trips').get();Promise.race([g,new Promise((_,j)=>setTimeout(()=>j({code:'zaman aşımı'}),15000))])
-      .then(s=>{if(S.loading){S.loading=false;S.slow=false;S.trips=s.docs.map(d=>({id:d.id,...d.data()}));render()}})
-      .catch(e=>{S.err='Sunucuya bağlanılamadı: '+(e.code||e.message||e);render()})}},8000);
-  S.db.collection('trips').orderBy('createdAt','desc').onSnapshot(s=>{
-    S.trips=s.docs.map(d=>({id:d.id,...d.data()}));
-    if(S.first&&(S.trips.length||!s.metadata.fromCache)){S.first=false;const last=ls.get('tk_trip');if(last&&S.trips.some(t=>t.id===last)){openTrip(last,'main')}}
-    if(!s.metadata.fromCache){S.loading=false;S.slow=false;clearTimeout(timer);
-      if(location.hash==='#aktar'&&!S.importing)runImport();
-      if(S.tripId&&!trip()){leaveTrip();return}}
-    render()},e=>{S.loading=false;clearTimeout(timer);S.err='okuma: '+(e.code||e.message);render()});
-  render()}
+  setJoined(getJoined());if(!S.joined.length){S.loading=false;render();return}
+  setTimeout(()=>{if(S.loading){S.slow=true;render()}},8000);
+  syncTrips()}
+
 
 function addPay(x){return S.db.collection(`trips/${S.tripId}/expenses`).add({type:'pay',cur:x.cur||'TRY',amount:Math.round(x.amt*100)/100,payer:x.from,parts:[x.to],title:'',cat:'odeme',date:today(),createdAt:Date.now()})}
 /* ---------- events ---------- */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if(f.id==='ftrip'){const n=$('#tname').value.trim();if(!n)return $('#tname').focus();$('#tname').blur();
-    w(async()=>{const r=await S.db.collection('trips').add({name:n,disp:'TRY',rates:{GEL:DEF.GEL,USD:DEF.USD,EUR:DEF.EUR},createdAt:Date.now()});openTrip(r.id,'people')})}
+    const btn=f.querySelector('button');btn.disabled=true;toast('Seyahat oluşturuluyor…');
+    (async()=>{try{const id=S.db.collection('trips').doc().id;const code=await claimCode(id);
+      await timed(S.db.doc(`trips/${id}`).setWait({name:n,code,disp:'TRY',rates:{GEL:DEF.GEL,USD:DEF.USD,EUR:DEF.EUR},createdAt:Date.now()}));
+      $('#tname')&&($('#tname').value='');setJoined([...S.joined,id]);syncTrips();tripData[id]=tripData[id]||{id,name:n,code,createdAt:Date.now()};openTrip(id,'people');toast('Seyahat oluşturuldu, kod: '+fmtCode(code))}
+    catch(e){toast(e&&e.code==='permission-denied'?'Firestore kuralları güncellenmeli':'Oluşturulamadı: '+((e&&e.code)||'internet bağlantısını kontrol et'))}
+    btn.disabled=false})()}
+  if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){toast('6 haneli kodu gir');return i.focus()}
+    i.blur();toast('Seyahat aranıyor…');
+    (async()=>{try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId)return toast('Bu koda ait seyahat yok');
+      const id=g.data().tripId;const t=await timed(S.db.doc(`trips/${id}`).get());if(!t.exists)return toast('Bu seyahat silinmiş');
+      tripData[id]={id,...t.data()};setJoined([...S.joined,id]);syncTrips();openTrip(id,'main');toast(`${t.data().name} seyahatine katıldın`)}
+    catch(e){toast(e&&e.code==='permission-denied'?'Firestore kuralları güncellenmeli':'Katılamadı: '+((e&&e.code)||'internet bağlantısını kontrol et'))}})()}
   if(f.id==='fperson'){const i=$('#pnew'),n=i.value.trim();if(!n)return;
     if(S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n.toLocaleLowerCase('tr-TR')))return toast('Bu isim zaten var');
     i.value='';w(()=>S.db.collection(`trips/${S.tripId}/people`).add({name:n,createdAt:Date.now()}))}
@@ -307,12 +349,17 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);
     S.people=S.people.filter(x=>x.id!==id);render();
     w(async()=>{await ref.delete();toast(`${p.name} silindi`,()=>w(()=>ref.set(keep)))});break}
-  case'import':if(!S.importing)runImport();break;
+  case'leave':{const t=S.trips.find(x=>x.id===id);if(!t)break;const before=[...S.joined];setJoined(S.joined.filter(x=>x!==id));syncTrips();
+    toast(`${t.name} listenden çıkarıldı`,()=>{setJoined(before);syncTrips()});break}
+  case'copycode':{const t=trip();if(!t||!t.code)break;const txt=String(t.code);
+    try{navigator.clipboard.writeText(txt).then(()=>toast('Kod kopyalandı: '+fmtCode(txt)),()=>toast('Kod: '+fmtCode(txt)))}catch(e){toast('Kod: '+fmtCode(txt))}break}
+  case'sharecode':{const t=trip();if(!t||!t.code)break;
+    try{navigator.share({title:'Amel Defteri',text:`${t.name} seyahatine katıl! Amel Defteri'nde "Koda katıl" kısmına bu kodu gir: ${t.code}`,url:location.origin+location.pathname}).catch(()=>{})}catch(e){}break}
   case'undo':{const f=undoFn;undoFn=null;$('#toast').innerHTML='';if(f)f();break}
   case'deltrip':{const t=S.trips.find(x=>x.id===id);if(!t)break;
     ask('Seyahati sil',`"${t.name}" ve içindeki tüm kişiler ve harcamalar herkes için silinecek.`,()=>w(async()=>{
       for(const sub of['expenses','people']){const s=await S.db.collection(`trips/${id}/${sub}`).get();for(const d of s.docs)await S.db.doc(`trips/${id}/${sub}/${d.id}`).delete()}
-      await S.db.doc(`trips/${id}`).delete();toast('Seyahat silindi')}));break}
+      await S.db.doc(`trips/${id}`).delete();setJoined(S.joined.filter(x=>x!==id));syncTrips();leaveTrip();toast('Seyahat silindi')}));break}
   case'paid':{const x=(S.st||[])[+b.dataset.i];if(!x)break;
     ask('Ödeme yapıldı mı?',`${pName(x.from)}, ${pName(x.to)} kişisine ${money(x.amt,x.cur)} ödedi olarak kaydedilecek.`,()=>w(async()=>{await addPay(x);toast('Borç sıfırlandı')}),'Ödendi');break}
   case'payall':{const list=[...(S.st||[])];if(!list.length)break;
@@ -322,19 +369,6 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'cno':case'cclose':S.confirm=null;renderSheet();break;
   case'cyes':{const fn=S.confirm.fn;S.confirm=null;fn();renderSheet();break}
   }});
-async function runImport(){S.importing=true;S.err=null;toast('Aktarılıyor…');
-  let step='dosya';
-  try{const r=await fetch('import.json?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw{code:'dosya '+r.status};const d=await r.json();
-    if(S.trips.some(t=>t.id===d.trip.id)){toast('Bu seyahat zaten aktarılmış');}
-    else{step='yazma';const b=`trips/${d.trip.id}`;
-      const put=(path,data)=>{const ref=S.db.doc(path);const p=ref.setWait?ref.setWait(data):ref.set(data);
-        return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({code:'zaman aşımı'}),20000))])};
-      await put(b,d.trip.data);
-      await Promise.all(d.people.map(p=>put(`${b}/people/${p.id}`,p.data)));
-      await Promise.all(d.expenses.map(e=>put(`${b}/expenses/${e.id}`,e.data)));
-      toast(`${d.trip.data.name} aktarıldı: ${d.people.length} kişi, ${d.expenses.length} kayıt`);openTrip(d.trip.id,'main')}
-  }catch(e){const c=(e&&(e.code||e.message))||String(e);S.err=`Aktarma başarısız (${step}): ${c}`;toast('Aktarma başarısız: '+c);render()}
-  S.importing=false;try{history.replaceState(null,'',location.pathname)}catch(e){}}
 const dbReady=new Promise(r=>{window.__setDb=r});
 window.__dbErr=e=>{if(e&&e.code==='permission-denied')toast('Veritabanı yazmaya kapalı (Firestore kuralları)');else toast('Kaydedilemedi: '+(e&&e.code||'hata'))};
 render();init();
@@ -343,11 +377,11 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {initializeFirestore,getFirestore,persistentLocalCache,persistentSingleTabManager,collection,doc,query,orderBy,onSnapshot,setDoc,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentSingleTabManager,collection,doc,query,orderBy,onSnapshot,setDoc,deleteDoc,getDocs,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBC5LkzXLePFjfk0ONsUi5YxIGxBYpKYh0",authDomain:"amel-defteri-382f5.firebaseapp.com",projectId:"amel-defteri-382f5",storageBucket:"amel-defteri-382f5.firebasestorage.app",messagingSenderId:"991321150106",appId:"1:991321150106:web:ceae0d03fc3d6fc32e8523"});
 let fs;try{fs=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:persistentLocalCache({tabManager:persistentSingleTabManager({forceOwnership:true})})})}catch(e){try{fs=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){fs=getFirestore(app)}}
 const fire=p=>{p.catch(e=>window.__dbErr&&window.__dbErr(e));return Promise.resolve()};
-const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),setWait:d=>setDoc(r,d),update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,n,e)}};
+const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),setWait:(d,merge)=>merge?setDoc(r,d,{merge:true}):setDoc(r,d),get:async()=>{const g=await getDoc(r);return{id:g.id,exists:g.exists(),data:()=>g.data()}},update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,g=>n({id:g.id,exists:g.exists(),data:()=>g.data(),metadata:g.metadata}),e)}};
 const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],o[1]||'asc')):ref;
   return{path,orderBy:(f,d)=>mkCol(path,[f,d]),onSnapshot:(n,e)=>onSnapshot(q,n,e),get:()=>getDocs(q),
     doc:id=>mkDoc(id?path+'/'+id:doc(ref).path),add:async d=>{const r=doc(ref);fire(setDoc(r,d));return mkDoc(r.path)}}};
