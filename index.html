@@ -79,6 +79,15 @@ select.inp{width:auto}
 .wa{display:inline-flex;align-items:center;text-decoration:none;color:#fff;background:#1f9d55}
 .wa:hover{background:#178246;color:#fff}
 .me-tag{font-size:12px;font-weight:800;color:var(--sky);margin-inline-start:6px}
+.curmore{margin-top:10px;min-height:44px;padding:0 4px;font-weight:800;color:var(--coral);display:inline-flex;align-items:center;gap:6px}
+.curmore .caret{display:inline-block;transition:transform .25s}
+.curmore[aria-expanded=true] .caret{transform:rotate(180deg)}
+.curpanel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.curpanel.open{grid-template-rows:1fr}
+.curinner{overflow:hidden;min-height:0}
+.curpanel.open .curinner{padding-top:6px}
+.chip[hidden],.curnone[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.curpanel,.curmore .caret{transition:none}}
 .empty{padding:22px;border:1.5px dashed var(--line);border-radius:18px;color:var(--muted);text-align:center}
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:min(568px,calc(100% - 32px));min-height:56px;border-radius:18px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 30px rgba(233,71,42,.35);z-index:5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -116,12 +125,23 @@ const CURS=[['TRY','₺','TL'],['EUR','€','Euro'],['USD','$','Dolar'],['GBP','
 const CUR=Object.fromEntries(CURS.map(c=>[c[0],c[1]]));const CURNAME=Object.fromEntries(CURS.map(c=>[c[0],c[2]]));
 const LEGACY_CURS=['TRY','GEL','USD','EUR'];
 const tripCurs=t=>{t=t||trip();const c=t&&Array.isArray(t.currencies)?t.currencies.filter(k=>CUR[k]):null;return c&&c.length?c:LEGACY_CURS};
-const curChips=(sel,act)=>CURS.map(([k,v,n])=>`<button type="button" class="chip ${sel.includes(k)?'on':''}" data-act="${act}" data-id="${k}" aria-pressed="${sel.includes(k)}">${v==='kr'||v===k?k:v} ${n}</button>`).join('');
+const MAIN_CURS=['TRY','USD','EUR'];
+const CURKEYS={TRY:'türkiye lira',EUR:'avrupa almanya fransa italya ispanya yunanistan hollanda',USD:'amerika abd',GBP:'pound ingiltere birleşik krallık',CHF:'frank isviçre swiss',GEL:'gürcistan',AZN:'azerbaycan',AMD:'ermenistan',RON:'romanya leu',HUF:'macaristan',CZK:'çekya çek cumhuriyeti kron',PLN:'polonya',RSD:'sırbistan',MKD:'kuzey makedonya',ALL:'arnavutluk',BAM:'bosna hersek',DKK:'danimarka kron',SEK:'isveç kron',NOK:'norveç kron',AED:'bae birleşik arap emirlikleri dubai'};
+const curChip=(k,sel,act)=>{const c=CURS.find(x=>x[0]===k);const v=c[1],n=c[2];return `<button type="button" class="chip ${sel.includes(k)?'on':''}" data-act="${act}" data-id="${k}" aria-pressed="${sel.includes(k)}" data-s="${esc((k+' '+n+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR'))}">${esc(v==='kr'||v===k?k:v)} ${esc(n)}</button>`};
+function curChips(sel,act){const open=!!S.curOpen[act],q=S.curQ[act]||'';
+  const top=[...MAIN_CURS,...sel.filter(k=>!MAIN_CURS.includes(k))];const rest=CURS.map(c=>c[0]).filter(k=>!top.includes(k));
+  const hidden=k=>q&&!(k+' '+CURNAME[k]+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR').includes(q.trim().toLocaleLowerCase('tr-TR'));
+  return `<div class="chips">${top.map(k=>curChip(k,sel,act)).join('')}</div>
+  <button type="button" class="curmore" data-act="curmore" data-id="${act}" aria-expanded="${open}">Diğer para birimleri (${rest.length}) <span class="caret">▾</span></button>
+  <div class="curpanel ${open?'open':''}" data-panel="${act}"><div class="curinner">
+    <input class="inp cursearch" id="cq-${act}" data-q="${act}" placeholder="Ara: örn. frank, HUF, kron" value="${esc(q)}" autocomplete="off" aria-label="Para birimi ara">
+    <div class="chips" style="margin-top:10px">${rest.map(k=>curChip(k,sel,act).replace('<button ',`<button ${hidden(k)?'hidden ':''}`)).join('')}</div>
+    <p class="mini curnone" ${rest.some(k=>!hidden(k))?'hidden':''}>Eşleşen para birimi yok.</p></div></div>`}
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
 const COLORS=['#e9472a','#1f63d6','#c2410c','#0f766e','#7c3aed','#be185d','#a16207','#0369a1','#4d7c0f','#9f1239'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const HASHCODE=null;const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
-const S={newCurs:['TRY'],pushToken:null,pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
+const S={curOpen:{},curQ:{},newCurs:['TRY'],pushToken:null,pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
 const DEF={TRY:1,EUR:54.8,USD:47.7,GBP:63.5,CHF:59,GEL:18.1,AZN:28,AMD:0.124,RON:10.8,HUF:0.143,CZK:2.2,PLN:12.9,RSD:0.468,MKD:0.89,ALL:0.565,BAM:28,DKK:7.35,SEK:5,NOK:4.7,AED:13};// yaklaşık, seyahatte düzenlenebilir
 const curOf=()=>{const t=trip()||{};return CUR[t.disp]?t.disp:CUR[t.currency]?t.currency:'TRY'};
@@ -165,10 +185,10 @@ function vTrips(){
   ${S.canWrite?`<div class="sec"><h3>Ya da yeni seyahat aç</h3><form id="ftrip">
     <input class="inp" id="tname" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <div class="fl">Hangi para birimleri kullanılacak? <span class="small">Sonra değiştirebilirsin</span></div>
-    <div class="chips">${curChips(S.newCurs,'tcur')}</div>
+    ${curChips(S.newCurs,'tcur')}
     <button class="btn" type="submit" style="width:100%;margin-top:14px">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 12</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 13</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -229,7 +249,7 @@ function vPeople(){const t=trip();
   ${S.canWrite?`<form id="fperson" class="row" style="margin-bottom:14px"><input class="inp" id="pnew" placeholder="İsim yaz, Enter'a bas" maxlength="40" autocomplete="off"><button class="btn" type="submit">Ekle</button></form>`:''}
   ${rows||'<div class="empty">Henüz kimse yok. Kendini ve arkadaşlarını ekle.</div>'}
   <p class="mini">İsme dokunup düzeltebilirsin. Harcamada adı geçen biri silinemez.</p></div>
-  <div class="sec"><h3>Para birimleri</h3><p class="small" style="margin:-6px 0 10px">Harcama eklerken sadece seçili olanlar görünür.</p><div class="chips">${curChips(tripCurs(),'tripcur')}</div></div>
+  <div class="sec"><h3>Para birimleri</h3><p class="small" style="margin:-6px 0 10px">Harcama eklerken sadece seçili olanlar görünür.</p>${curChips(tripCurs(),'tripcur')}</div>
   <div class="sec"><button class="btn" style="width:100%" data-act="main" ${S.people.length?'':'disabled'}>Harcamalara geç →</button></div>
   <div class="sec"><button class="link" style="color:var(--neg)" data-act="deltrip" data-id="${esc(S.tripId)}">Seyahati herkes için sil</button></div>`}
 
@@ -418,7 +438,10 @@ function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   w(async()=>{id?await col.doc(id).set(body):await col.add(body);toast(id?'Güncellendi':'Eklendi')});
   if(!id){const who=pName(body.payer),t=trip();const c=CATS.find(x=>x[0]===body.cat);
     notifyTrip(t?t.name:'Amel Defteri',`${who} ${body.title||(c?c[1]:'harcama')} için ${money(body.amount,body.cur)} ödedi`)}}
-document.addEventListener('input',ev=>{const t=ev.target;if(!S.form)return;
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset&&t.dataset.q){const q=t.value;S.curQ[t.dataset.q]=q;const lq=q.trim().toLocaleLowerCase('tr-TR');const pnl=t.closest('.curinner');let any=false;
+    for(const c of pnl.querySelectorAll('.chip')){const m=!lq||c.dataset.s.includes(lq);c.hidden=!m;if(m)any=true}pnl.querySelector('.curnone').hidden=any;return}
+  if(!S.form)return;
   if(t.id==='famt'){S.form.amount=t.value;const ph=$('#ph');if(ph)ph.textContent=perHead()}
   if(t.id==='ftitle')S.form.title=t.value;if(t.id==='fdate')S.form.date=t.value});
 document.addEventListener('change',ev=>{const t=ev.target;
@@ -451,6 +474,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);
     S.people=S.people.filter(x=>x.id!==id);render();
     w(async()=>{await ref.delete();toast(`${p.name} silindi`,()=>w(()=>ref.set(keep)))});break}
+  case'curmore':{const open=!S.curOpen[id];S.curOpen[id]=open;b.setAttribute('aria-expanded',open);const pnl=document.querySelector(`[data-panel="${id}"]`);
+    if(pnl){pnl.classList.toggle('open',open);if(open)setTimeout(()=>{const q=pnl.querySelector('.cursearch');q&&q.focus({preventScroll:true})},300)}break}
   case'tcur':{const c=S.newCurs;S.newCurs=c.includes(id)?(c.length>1?c.filter(x=>x!==id):c):[...c,id];if(c.length===1&&c[0]===id)toast('En az bir para birimi seçili olmalı');
     const nm=$('#tname')?$('#tname').value:'';render();if($('#tname'))$('#tname').value=nm;break}
   case'tripcur':{const t=trip();if(!t||!S.canWrite)break;const c=tripCurs();let next;
