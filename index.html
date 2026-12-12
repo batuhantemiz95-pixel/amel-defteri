@@ -115,7 +115,7 @@ const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Kona
 const COLORS=['#e9472a','#1f63d6','#c2410c','#0f766e','#7c3aed','#be185d','#a16207','#0369a1','#4d7c0f','#9f1239'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const HASHCODE=null;const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
-const S={pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
+const S={pushToken:null,pendingCode:HASHCODE,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',unsubs:[],form:null,confirm:null,dirty:false,first:true};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
 const DEF={TRY:1,GEL:18.1,USD:47.7,EUR:54.8};
 const curOf=()=>{const t=trip()||{};return CUR[t.disp]?t.disp:CUR[t.currency]?t.currency:'TRY'};
@@ -160,7 +160,7 @@ function vTrips(){
     <input class="inp" id="tname" style="flex:1 1 200px" placeholder="Örn. Kaş 2026" maxlength="60" autocomplete="off">
     <button class="btn ghost" type="submit">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 9</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 10</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -172,6 +172,29 @@ const normIban=v=>String(v||'').replace(/\s/g,'').toUpperCase();
 const fmtIban=v=>normIban(v).replace(/(.{4})/g,'$1 ').trim();
 function ibanOk(v){v=normIban(v);if(!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v))return false;if(v.startsWith('TR')&&v.length!==26)return false;
   const r=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55);let m=0;for(const ch of r)m=(m*10+ +ch)%97;return m===1}
+const PUSH_URL='';// Cloudflare worker adresi
+const pushState=()=>{if(!PUSH_URL)return'off';if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS()&&!standalone?'ios':'unsupported';
+  if(Notification.permission==='denied')return'denied';return S.pushToken&&Notification.permission==='granted'?'on':'ask'};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+function vPush(){const st=pushState();if(st==='off'||st==='unsupported'||st==='on')return'';
+  const msg=st==='ios'?'Bildirim almak için önce uygulamayı ana ekrana ekle: Safari\'de Paylaş → <b>Ana Ekrana Ekle</b>, sonra oradan aç.'
+    :st==='denied'?'Bildirimler bu telefonda kapalı. Açmak için telefon ayarlarından bu uygulamanın bildirim iznini aç.'
+    :'Biri harcama ekleyince telefonuna bildirim gelsin mi?';
+  return `<div class="sec" style="padding-bottom:0"><div class="note" style="margin:0;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span>${msg}</span>${st==='ask'?'<button class="ed" data-act="pushon">Bildirimleri aç</button>':''}</div></div>`}
+async function enablePush(){
+  try{const perm=await Notification.requestPermission();if(perm!=='granted'){render();return toast('Bildirim izni verilmedi')}
+    const reg=await navigator.serviceWorker.ready;const tok=await window.__pushToken(reg);if(!tok)throw{code:'token yok'};
+    S.pushToken=tok;ls.set('tk_push',tok);syncToken();render();toast('Bildirimler açık')}
+  catch(e){toast('Bildirim açılamadı: '+((e&&(e.code||e.message))||e))}}
+function syncToken(){const id=S.tripId;if(!S.pushToken||!S.me||!id)return;const mine=S.people.find(x=>x.uid===S.me.id);if(!mine)return;
+  const tks=Array.isArray(mine.tokens)?mine.tokens:[];if(tks.includes(S.pushToken))return;
+  S.db.doc(`trips/${id}/people/${mine.id}`).update({tokens:[...tks.filter(Boolean),S.pushToken].slice(-5)})}
+function notifyTrip(title,body){if(!PUSH_URL)return;const id=S.tripId;
+  const myId=S.me&&S.me.id;const tokens=[...new Set(S.people.filter(p=>!(myId&&p.uid===myId)).flatMap(p=>Array.isArray(p.tokens)?p.tokens:[]))].filter(t=>t&&t!==S.pushToken);
+  if(!tokens.length)return;
+  fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tokens,title,body})}).then(r=>r.json()).then(j=>{
+    if(j&&Array.isArray(j.invalid)&&j.invalid.length)for(const p of S.people){const t=Array.isArray(p.tokens)?p.tokens:[];const keep=t.filter(x=>!j.invalid.includes(x));
+      if(keep.length!==t.length)S.db.doc(`trips/${id}/people/${p.id}`).update({tokens:keep})}}).catch(()=>{})}
 const waLink=(phone,text)=>`https://wa.me/${phone?normPhone(phone):''}?text=${encodeURIComponent(text)}`;
 const appUrl=()=>location.origin+location.pathname;
 function vProfile(){const m=S.me||{};const edit=!!S.me;
@@ -232,7 +255,7 @@ function vMain(){const t=trip();const C=stats();const P=S.people;const r=rates()
   return `<div class="top"><button class="link" data-act="home">‹ Seyahatler</button><h1>${esc(t?.name)}</h1><button class="link" data-act="people">Kişiler</button></div>
   <div class="band" style="border-radius:28px;margin:0 12px"><div class="lbl">Toplam harcama</div>${bigs}
   <div class="sub">${nExp} harcama · ${P.length} kişi${curs.length>1?' · hepsi TL olarak yaklaşık '+esc(money(tlAll,'TRY')):''}</div></div>
-  <div class="sec" style="padding-bottom:0">${vCode()}</div>
+  ${vPush()}<div class="sec" style="padding-bottom:0">${vCode()}</div>
   ${!P.length?`<div class="sec"><div class="empty">Önce seyahate katılanları ekle.<br><br><button class="btn" data-act="people">Kişi ekle</button></div></div>`:`
   <div class="sec"><h3>Kim ne kadar harcadı?</h3>${per}</div>
   <div class="sec"><h3>Hesaplaşma</h3>${st.length?st.map((s,i)=>`<div class="settle"><b>${esc(pName(s.from))}</b><span class="arrow">→</span><b>${esc(pName(s.to))}</b><span class="grow"></span><span class="num">${esc(money(s.amt,s.cur))}</span>${S.canWrite?`<button class="ed" style="background:var(--card)" data-act="paid" data-i="${i}">Ödendi</button>`:''}${settleExtras(s)}</div>`).join('')+`<a class="btn wa" style="width:100%;justify-content:center;margin-top:6px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">Borç özetini WhatsApp'ta paylaş</a>`+(S.canWrite&&st.length>1?`<button class="btn ghost" style="width:100%;margin-top:4px" data-act="payall">Tüm borçları sıfırla</button>`:'')+'<p class="mini">Her para birimi kendi içinde hesaplaşılır, kur çevrilmez. Ödeme yapılınca "Ödendi"ye bas; yanlışlıkla bastıysan harcamalar listesinden geri alabilirsin.</p>':'<div class="small">Herkes denk, kimsenin borcu yok.</div>'}</div>
@@ -324,6 +347,7 @@ const coding={};
 async function ensureCode(id){const t=tripData[id];if(!t||t.code||coding[id])return;coding[id]=true;
   try{const c=await claimCode(id);await timed(S.db.doc(`trips/${id}`).setWait({code:c},true))}catch(e){coding[id]=false}}
 async function init(){
+  S.pushToken=ls.get('tk_push')||null;
   if(OLDHASH){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
@@ -336,7 +360,7 @@ async function init(){
 
 function checkMe(){const id=S.tripId;if(!S.me||!id||S.peopleReady!==id)return;const base=`trips/${id}`;
   const mine=S.people.find(x=>x.uid===S.me.id);
-  if(mine){if(!S.synced[id]&&((mine.phone||'')!==(S.me.phone||'')||(mine.iban||'')!==(S.me.iban||''))){S.synced[id]=1;S.db.doc(`${base}/people/${mine.id}`).update({phone:S.me.phone||'',iban:S.me.iban||''})}}
+  if(mine){syncToken();if(!S.synced[id]&&((mine.phone||'')!==(S.me.phone||'')||(mine.iban||'')!==(S.me.iban||''))){S.synced[id]=1;S.db.doc(`${base}/people/${mine.id}`).update({phone:S.me.phone||'',iban:S.me.iban||''})}}
   else if(!S.asked[id]&&S.canWrite){S.asked[id]=1;if(S.people.length){S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}else{addMe()}}}
 async function joinCode(c){S.pendingCode=null;toast('Seyahat aranıyor…');
   try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId)return toast('Bu koda ait seyahat yok');
@@ -347,7 +371,7 @@ async function joinCode(c){S.pendingCode=null;toast('Seyahat aranıyor…');
 function addMe(){if(!S.me||!S.tripId)return;const tid=S.tripId;
   if(S.people.some(p=>p.uid===S.me.id))return;
   w(()=>S.db.collection(`trips/${tid}/people`).add({name:S.me.name,uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||'',createdAt:Date.now()}))}
-function addPay(x){return S.db.collection(`trips/${S.tripId}/expenses`).add({type:'pay',cur:x.cur||'TRY',amount:Math.round(x.amt*100)/100,payer:x.from,parts:[x.to],title:'',cat:'odeme',date:today(),createdAt:Date.now()})}
+function addPay(x){const t=trip();notifyTrip(t?t.name:'Amel Defteri',`${pName(x.from)}, ${pName(x.to)} kişisine ${money(x.amt,x.cur||'TRY')} ödedi`);return S.db.collection(`trips/${S.tripId}/expenses`).add({type:'pay',cur:x.cur||'TRY',amount:Math.round(x.amt*100)/100,payer:x.from,parts:[x.to],title:'',cat:'odeme',date:today(),createdAt:Date.now()})}
 /* ---------- events ---------- */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
@@ -382,7 +406,9 @@ function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   const col=S.db.collection(`trips/${S.tripId}/expenses`);const id=f.id;
   if(id){const old=S.expenses.find(e=>e.id===id);if(old&&old.createdAt)body.createdAt=old.createdAt}
   ls.set('tk_payer',f.payer);ls.set('tk_cur',f.cur);S.form=null;renderSheet();
-  w(async()=>{id?await col.doc(id).set(body):await col.add(body);toast(id?'Güncellendi':'Eklendi')})}
+  w(async()=>{id?await col.doc(id).set(body):await col.add(body);toast(id?'Güncellendi':'Eklendi')});
+  if(!id){const who=pName(body.payer),t=trip();const c=CATS.find(x=>x[0]===body.cat);
+    notifyTrip(t?t.name:'Amel Defteri',`${who} ${body.title||(c?c[1]:'harcama')} için ${money(body.amount,body.cur)} ödedi`)}}
 document.addEventListener('input',ev=>{const t=ev.target;if(!S.form)return;
   if(t.id==='famt'){S.form.amount=t.value;const ph=$('#ph');if(ph)ph.textContent=perHead()}
   if(t.id==='ftitle')S.form.title=t.value;if(t.id==='fdate')S.form.date=t.value});
@@ -416,6 +442,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);
     S.people=S.people.filter(x=>x.id!==id);render();
     w(async()=>{await ref.delete();toast(`${p.name} silindi`,()=>w(()=>ref.set(keep)))});break}
+  case'pushon':enablePush();break;
   case'profile':S.view='profile';S.prevView=S.tripId?'main':'trips';render();scrollTo(0,0);break;
   case'profcancel':S.view=S.tripId?'main':'trips';render();break;
   case'linkme':{const tid=S.tripId;S.linkSheet=false;renderSheet();w(()=>S.db.doc(`trips/${tid}/people/${id}`).update({uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||''}));toast('Profilin bağlandı');break}
@@ -461,6 +488,9 @@ const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],
   return{path,orderBy:(f,d)=>mkCol(path,[f,d]),onSnapshot:(n,e)=>onSnapshot(q,n,e),get:()=>getDocs(q),
     doc:id=>mkDoc(id?path+'/'+id:doc(ref).path),add:async d=>{const r=doc(ref);fire(setDoc(r,d));return mkDoc(r.path)}}};
 window.__setDb({doc:mkDoc,collection:mkCol});
+window.__pushToken=async reg=>{const m=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js");
+  if(!(await m.isSupported()))throw{code:'bu tarayıcı desteklemiyor'};
+  return m.getToken(m.getMessaging(app),{vapidKey:"BI4D59aILzj0_v0FynzKpaJAghn1JltqL749cKf7y_hbYMxzJME6UKPzowPgX3NGvS0XWZh8NPDAWdCVhrDJCGc",serviceWorkerRegistration:reg})};
 </script>
 </body>
 </html>
