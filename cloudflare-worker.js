@@ -72,6 +72,7 @@ export default {
     const at = await accessToken(sa);
     const url = `https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`;
     const invalid = [];
+    const errors = [];
     let sent = 0;
     await Promise.all(tokens.map(async (token) => {
       const r = await fetch(url, {
@@ -80,8 +81,6 @@ export default {
         body: JSON.stringify({
           message: {
             token,
-            android: { priority: "high" },
-            apns: { headers: { "apns-priority": "10", "apns-push-type": "alert" } },
             webpush: {
               headers: { Urgency: "high", TTL: "86400" },
               notification: { title, body: text, icon: APP_URL + "icon-192.png", badge: APP_URL + "icon-192.png" },
@@ -90,9 +89,11 @@ export default {
           },
         }),
       });
-      if (r.ok) sent++;
-      else if (r.status === 404 || r.status === 400) invalid.push(token);
+      if (r.ok) { sent++; return; }
+      const err = await r.text();
+      if (r.status === 404 || /UNREGISTERED|registration token/i.test(err)) invalid.push(token);
+      else errors.push(r.status + " " + err.slice(0, 120));
     }));
-    return Response.json({ sent, invalid }, { headers: h });
+    return Response.json({ sent, invalid, errors: errors.slice(0, 3) }, { headers: h });
   },
 };
