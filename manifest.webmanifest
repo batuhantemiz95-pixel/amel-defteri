@@ -4,8 +4,8 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
- "background_color": "#ffffff",
- "theme_color": "#e9472a",
+ "background_color": "#16151d",
+ "theme_color": "#16151d",
  "lang": "tr",
  "icons": [
   {
@@ -23,6 +23,12 @@
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"
+  },
+  {
+   "src": "favicon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml"
   }
- ]
+ ],
+ "description": "Seyahat harcamalarını arkadaşlarınla tek defterde tut."
 }
