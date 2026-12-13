@@ -194,7 +194,7 @@ function vTrips(){
     ${curChips(S.newCurs,'tcur')}
     <button class="btn" type="submit" style="width:100%;margin-top:14px">Oluştur</button></form></div>`:''}
   <div class="sec"><h3>Seyahatlerim</h3>${list}</div>
-  <p class="mini" style="text-align:center;margin-top:24px">sürüm 14</p>
+  <p class="mini" style="text-align:center;margin-top:24px">sürüm 15</p>
   ${standalone?'':`<div class="sec"><div class="note" style="margin:0">Uygulama gibi kullanmak için: <b>iPhone</b>'da Safari'de Paylaş → <b>Ana Ekrana Ekle</b>. <b>Android</b>'de Chrome'da ⋮ → <b>Ana ekrana ekle</b>.</div></div>`}`}
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 
@@ -210,7 +210,8 @@ const PUSH_URL='https://amel-bildirim.batuhantemiz95.workers.dev/';// Cloudflare
 const pushState=()=>{if(!PUSH_URL)return'off';if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS()&&!standalone?'ios':'unsupported';
   if(Notification.permission==='denied')return'denied';return S.pushToken&&Notification.permission==='granted'?'on':'ask'};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
-function vPush(){const st=pushState();if(st==='off'||st==='unsupported'||st==='on')return'';
+function vPush(){const st=pushState();if(st==='on')return `<div class="sec" style="padding-bottom:0"><div class="row small" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span>Bildirimler bu telefonda açık</span><button class="link" style="min-height:36px" data-act="pushtest">Test bildirimi gönder</button></div></div>`;
+  if(st==='off'||st==='unsupported')return'';
   const msg=st==='ios'?'Bildirim almak için önce uygulamayı ana ekrana ekle: Safari\'de Paylaş → <b>Ana Ekrana Ekle</b>, sonra oradan aç.'
     :st==='denied'?'Bildirimler bu telefonda kapalı. Açmak için telefon ayarlarından bu uygulamanın bildirim iznini aç.'
     :'Biri harcama ekleyince telefonuna bildirim gelsin mi?';
@@ -218,11 +219,27 @@ function vPush(){const st=pushState();if(st==='off'||st==='unsupported'||st==='o
 async function enablePush(){
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){render();return toast('Bildirim izni verilmedi')}
     const reg=await navigator.serviceWorker.ready;const tok=await window.__pushToken(reg);if(!tok)throw{code:'token yok'};
-    S.pushToken=tok;ls.set('tk_push',tok);syncToken();render();toast('Bildirimler açık')}
+    setToken(tok);render();toast('Bildirimler açık')}
   catch(e){toast('Bildirim açılamadı: '+((e&&(e.code||e.message))||e))}}
+function setToken(tok){if(S.pushToken&&S.pushToken!==tok){S.oldTokens=[...(S.oldTokens||[]),S.pushToken];ls.set('tk_push_old',JSON.stringify(S.oldTokens.slice(-5)))}
+  S.pushToken=tok;ls.set('tk_push',tok);S.tokenSynced={};syncToken()}
+async function refreshPush(){// her açılışta token'ı sessizce yenile (izin zaten verilmişse)
+  if(!PUSH_URL||!('Notification' in window)||Notification.permission!=='granted'||!('serviceWorker' in navigator))return;
+  for(let i=0;i<30&&!window.__pushToken;i++)await new Promise(r=>setTimeout(r,500));if(!window.__pushToken)return;
+  try{const reg=await navigator.serviceWorker.ready;const tok=await window.__pushToken(reg);if(tok&&tok!==S.pushToken)setToken(tok);else if(tok&&!S.pushToken)setToken(tok)}catch(e){}}
+async function pushTest(){if(!S.pushToken)return toast('Bu telefonda bildirim açık değil');toast('Test bildirimi gönderiliyor…');
+  try{const r=await fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tokens:[S.pushToken],title:'Amel Defteri',body:'Test bildirimi: bildirimler çalışıyor.'})});
+    const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}
+    if(!r.ok)return toast('Sunucu hatası ('+r.status+'): '+txt.slice(0,80));
+    if(j&&j.sent)toast('Gönderildi. Birkaç saniye içinde gelmesi lazım.');
+    else if(j&&j.invalid&&j.invalid.length){toast('Bu telefonun bildirim kaydı geçersiz, yenileniyor…');S.pushToken=null;ls.set('tk_push','');
+      try{const reg=await navigator.serviceWorker.ready;const tok=await window.__pushToken(reg);if(tok){setToken(tok);toast('Kayıt yenilendi, tekrar test et')}}catch(e){render()}}
+    else toast('Gönderilemedi: '+txt.slice(0,80))}catch(e){toast('Sunucuya ulaşılamadı: '+((e&&e.message)||e))}}
 function syncToken(){const id=S.tripId;if(!S.pushToken||!S.me||!id)return;const mine=S.people.find(x=>x.uid===S.me.id);if(!mine)return;
-  const tks=Array.isArray(mine.tokens)?mine.tokens:[];if(tks.includes(S.pushToken))return;
-  S.db.doc(`trips/${id}/people/${mine.id}`).update({tokens:[...tks.filter(Boolean),S.pushToken].slice(-5)})}
+  const tks=Array.isArray(mine.tokens)?mine.tokens:[];const old=S.oldTokens||[];
+  if(tks.includes(S.pushToken)&&!tks.some(t=>old.includes(t)))return;
+  const next=[...tks.filter(t=>t&&!old.includes(t)&&t!==S.pushToken),S.pushToken].slice(-5);
+  S.db.doc(`trips/${id}/people/${mine.id}`).update({tokens:next})}
 function notifyTrip(title,body){if(!PUSH_URL)return;const id=S.tripId;
   const myId=S.me&&S.me.id;const tokens=[...new Set(S.people.filter(p=>!(myId&&p.uid===myId)).flatMap(p=>Array.isArray(p.tokens)?p.tokens:[]))].filter(t=>t&&t!==S.pushToken);
   if(!tokens.length)return;
@@ -382,7 +399,8 @@ const coding={};
 async function ensureCode(id){const t=tripData[id];if(!t||t.code||coding[id])return;coding[id]=true;
   try{const c=await claimCode(id);await timed(S.db.doc(`trips/${id}`).setWait({code:c},true))}catch(e){coding[id]=false}}
 async function init(){
-  S.pushToken=ls.get('tk_push')||null;
+  S.pushToken=ls.get('tk_push')||null;try{S.oldTokens=JSON.parse(ls.get('tk_push_old')||'[]')}catch(e){S.oldTokens=[]}
+  setTimeout(refreshPush,1500);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshPush()});
   if(OLDHASH){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
@@ -490,6 +508,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     else next=[...c,id];
     const upd={currencies:next};if(!c.includes(id)&&id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={[id]:DEF[id]};
     w(()=>S.db.doc(`trips/${S.tripId}`).update(upd));break}
+  case'pushtest':pushTest();break;
   case'pushon':enablePush();break;
   case'profile':S.view='profile';S.prevView=S.tripId?'main':'trips';render();scrollTo(0,0);break;
   case'profcancel':S.view=S.tripId?'main':'trips';render();break;
