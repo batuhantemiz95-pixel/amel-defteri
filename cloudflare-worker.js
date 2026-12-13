@@ -1,4 +1,4 @@
-// Amel Defteri bildirim sunucusu (Cloudflare Worker)
+// Amel Defteri bildirim sunucusu (Cloudflare Worker) — sürüm 2: yüksek öncelikli bildirim
 // Gizli değişken: FIREBASE_SA = Firebase hizmet hesabı JSON dosyasının tüm içeriği
 // Uygulama bu adrese {tokens:[...], title, body} gönderir; worker bildirimleri FCM ile yollar.
 
@@ -80,7 +80,10 @@ export default {
         body: JSON.stringify({
           message: {
             token,
+            android: { priority: "high" },
+            apns: { headers: { "apns-priority": "10", "apns-push-type": "alert" } },
             webpush: {
+              headers: { Urgency: "high", TTL: "86400" },
               notification: { title, body: text, icon: APP_URL + "icon-192.png", badge: APP_URL + "icon-192.png" },
               fcm_options: { link: APP_URL },
             },
