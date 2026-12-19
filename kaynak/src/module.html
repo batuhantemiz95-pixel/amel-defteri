@@ -1,0 +1,17 @@
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {initializeFirestore,getFirestore,persistentLocalCache,persistentSingleTabManager,collection,doc,query,orderBy,onSnapshot,setDoc,deleteDoc,getDocs,getDoc} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBC5LkzXLePFjfk0ONsUi5YxIGxBYpKYh0",authDomain:"amel-defteri-382f5.firebaseapp.com",projectId:"amel-defteri-382f5",storageBucket:"amel-defteri-382f5.firebasestorage.app",messagingSenderId:"991321150106",appId:"1:991321150106:web:ceae0d03fc3d6fc32e8523"});
+let fs;try{fs=initializeFirestore(app,{experimentalForceLongPolling:true,localCache:persistentLocalCache({tabManager:persistentSingleTabManager({forceOwnership:true})})})}catch(e){try{fs=initializeFirestore(app,{experimentalForceLongPolling:true})}catch(e2){fs=getFirestore(app)}}
+const fire=p=>{p.catch(e=>window.__dbErr&&window.__dbErr(e));return Promise.resolve()};
+const mkDoc=path=>{const r=doc(fs,path);return{id:r.id,path,set:d=>fire(setDoc(r,d)),setWait:(d,merge)=>merge?setDoc(r,d,{merge:true}):setDoc(r,d),get:async()=>{const g=await getDoc(r);return{id:g.id,exists:g.exists(),data:()=>g.data()}},update:d=>fire(setDoc(r,d,{merge:true})),delete:()=>fire(deleteDoc(r)),onSnapshot:(n,e)=>onSnapshot(r,g=>n({id:g.id,exists:g.exists(),data:()=>g.data(),metadata:g.metadata}),e)}};
+const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],o[1]||'asc')):ref;
+  return{path,orderBy:(f,d)=>mkCol(path,[f,d]),onSnapshot:(n,e)=>onSnapshot(q,n,e),get:()=>getDocs(q),
+    doc:id=>mkDoc(id?path+'/'+id:doc(ref).path),add:async d=>{const r=doc(ref);fire(setDoc(r,d));return mkDoc(r.path)}}};
+window.__setDb({doc:mkDoc,collection:mkCol});
+window.__pushToken=async reg=>{const m=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js");
+  if(!(await m.isSupported()))throw{code:'bu tarayıcı desteklemiyor'};
+  return m.getToken(m.getMessaging(app),{vapidKey:"BI4D59aILzj0_v0FynzKpaJAghn1JltqL749cKf7y_hbYMxzJME6UKPzowPgX3NGvS0XWZh8NPDAWdCVhrDJCGc",serviceWorkerRegistration:reg})};
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amel Defteri mobil prototip</title>
+<meta name="claude:search" content="Amel Defteri uygulamasının 375×812 telefon ekranında çalışan tıklanabilir mobil prototipi. Profil doldurulur, seyahate kodla katılınır, harcama eklenip borçlar hesaplaşılır. Koyu temalı, iPhone çerçevesi içinde bir arkadaş grubu harcama defteri, Splitwise benzeri.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0a10;color:#f4f2f8;font:14px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+.stage{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.wrap{width:395px;height:832px;flex:none;transform-origin:center center}
+.phone{position:relative;width:395px;height:832px;border-radius:56px;background:#2a2834;padding:10px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 2px #3a3748}
+.screen{position:relative;width:375px;height:812px;border-radius:46px;overflow:hidden;background:#16151d}
+.screen iframe{position:absolute;inset:0;width:375px;height:812px;border:0;display:block}
+.sb{position:absolute;left:0;right:0;top:0;height:44px;background:#16151d;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 34px;font-weight:700;font-size:15px;pointer-events:none}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:160px;height:30px;background:#000;border-radius:0 0 20px 20px}
+.sb i{display:flex;gap:6px;align-items:center;font-style:normal}
+.home{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:#f4f2f8;z-index:2;pointer-events:none;opacity:.9}
+.cap{color:#8a85a0;font-size:13px;text-align:center}
+.cap b{color:#f4f2f8}
+
+.stage{flex-direction:row;gap:40px}
+.side{width:270px;flex:none;max-height:calc(100vh - 40px);overflow:auto;display:flex;flex-direction:column;gap:14px;padding-right:6px}
+.side h1{font-size:18px;margin:0}
+.side p{margin:0;color:#8a85a0;font-size:13px}
+.jr{display:flex;flex-direction:column;gap:4px}
+.jr b{font-size:12px;color:#ffd166;margin:6px 0 2px}
+.jr button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;min-height:40px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:700;color:#f4f2f8;border:1.5px solid transparent}
+.jr button i{font-style:normal;width:22px;height:22px;border-radius:50%;background:#2a2834;color:#a7a2b8;display:grid;place-items:center;font-size:11px;flex:none}
+.jr button:hover{background:#1b1a23}
+.jr button:focus-visible{outline:2px solid #f4f2f8}
+.jr button[aria-current=true]{background:#201f29;border-color:#34313f}
+.jr button[aria-current=true] i{background:#f4f2f8;color:#16151d}
+.col2{display:flex;flex-direction:column;align-items:center;gap:14px}
+.pick{display:none;min-height:44px;border-radius:12px;border:1.5px solid #34313f;background:#16151d;color:#f4f2f8;font:700 14px Manrope,sans-serif;padding:0 12px;max-width:395px;width:100%}
+@media(max-width:900px){.side{display:none}.pick{display:block}.stage{gap:10px}}
+@media(max-width:500px){.cap{font-size:0}.cap button{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="stage">
+<nav class="side" aria-label="Yolculuklar"><h1>Yolculuklar</h1><p>Bir adıma dokun, prototip o ekrandan başlasın.</p><div class="jr"><b>İlk açılış ve keşif</b><button data-go="splash"><i>1</i>Açılış ekranı</button><button data-go="welcome"><i>2</i>Hoş geldin ve tanıtım</button></div><div class="jr"><b>Deftere katılma</b><button data-go="join-sheet"><i>1</i>Kod girme paneli</button><button data-go="join-profile"><i>2</i>Seni tanıyalım</button><button data-go="join-error"><i>3</i>Hatalı profil bilgisi</button><button data-go="whoami"><i>4</i>Sen kimsin? seçimi</button><button data-go="trip"><i>5</i>Defter ekranı</button></div><div class="jr"><b>Defter açma</b><button data-go="new-profile"><i>1</i>Seni tanıyalım</button><button data-go="new-form"><i>2</i>Yeni defter formu</button><button data-go="created"><i>3</i>Defter hazır, kod</button><button data-go="empty"><i>4</i>Boş defter</button></div><div class="jr"><b>Harcama</b><button data-go="add"><i>1</i>Harcama ekle</button><button data-go="edit"><i>2</i>Harcamayı düzenle</button></div><div class="jr"><b>Hesaplaşma</b><button data-go="settle"><i>1</i>Kim kime ne borçlu</button><button data-go="tl"><i>2</i>TL'ye çevir</button><button data-go="paid"><i>3</i>Ödedim onayı</button><button data-go="close"><i>4</i>Defteri kapat onayı</button><button data-go="settled"><i>5</i>Amel tamam</button></div><div class="jr"><b>Ayarlar ve profil</b><button data-go="settings"><i>1</i>Defter ayarları</button><button data-go="profile"><i>2</i>Profil düzenle</button></div></nav>
+<div class="col2">
+  <div class="wrap" id="wrap">
+    <div class="phone"><div class="screen">
+      <div class="sb"><span>9:41</span><span class="notch"></span><i><svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="#f4f2f8"/><rect x="5" y="5" width="3" height="7" rx="1" fill="#f4f2f8"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="#f4f2f8"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#f4f2f8"/></svg><svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="#f4f2f8" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="2" fill="#f4f2f8"/><rect x="24" y="4" width="1.5" height="4" rx=".7" fill="#f4f2f8" opacity=".5"/></svg></i></div>
+      <iframe src="app.html" title="Amel Defteri uygulaması"></iframe>
+      <div class="home"></div>
+    </div></div>
+  </div>
+<select class="pick" id="pick" aria-label="Yolculuk adımı seç"><option value="">Bir adımdan başla…</option><optgroup label="İlk açılış ve keşif"><option value="splash">1. Açılış ekranı</option><option value="welcome">2. Hoş geldin ve tanıtım</option></optgroup><optgroup label="Deftere katılma"><option value="join-sheet">1. Kod girme paneli</option><option value="join-profile">2. Seni tanıyalım</option><option value="join-error">3. Hatalı profil bilgisi</option><option value="whoami">4. Sen kimsin? seçimi</option><option value="trip">5. Defter ekranı</option></optgroup><optgroup label="Defter açma"><option value="new-profile">1. Seni tanıyalım</option><option value="new-form">2. Yeni defter formu</option><option value="created">3. Defter hazır, kod</option><option value="empty">4. Boş defter</option></optgroup><optgroup label="Harcama"><option value="add">1. Harcama ekle</option><option value="edit">2. Harcamayı düzenle</option></optgroup><optgroup label="Hesaplaşma"><option value="settle">1. Kim kime ne borçlu</option><option value="tl">2. TL'ye çevir</option><option value="paid">3. Ödedim onayı</option><option value="close">4. Defteri kapat onayı</option><option value="settled">5. Amel tamam</option></optgroup><optgroup label="Ayarlar ve profil"><option value="settings">1. Defter ayarları</option><option value="profile">2. Profil düzenle</option></optgroup></select>
+  <p class="cap" id="cap"><b>Mobil prototip · 375×812.</b> Deneme kodu <b>653 617</b>. Veriler sadece bu tarayıcıda durur. <button id="replay" style="margin-left:6px;min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #34313f;background:transparent;color:#f4f2f8;font:700 13px Manrope,sans-serif;cursor:pointer">↻ Açılışı oynat</button></p>
+</div>
+</div>
+<script>
+{
+const w=document.getElementById('wrap'),cap=document.getElementById('cap');
+function fit(){const capH=innerWidth>900?48:100;const sideW=innerWidth>900?310:0;const s=Math.min(1,(innerHeight-24-capH)/832,(innerWidth-16-sideW)/395);w.style.transform=`scale(${s})`;w.style.margin=`${(832*s-832)/2}px ${(395*s-395)/2}px`}
+addEventListener('resize',fit);fit();
+const fr=document.querySelector('iframe');
+function go(id){fr.src='app.html?go='+id+'&t='+Date.now();document.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',b.dataset.go===id));const p=document.getElementById('pick');if(p)p.value=id}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+document.getElementById('pick').addEventListener('change',e=>{if(e.target.value)go(e.target.value)});
+document.getElementById('replay').addEventListener('click',()=>go('splash'));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+# Amel Defteri: Claude için proje notları
+
+Arkadaşlar arasında ortak harcamayı bölüştüren PWA. Önce tatil için yapıldı, artık her türlü ortak aktivite için kullanılıyor. Marka dilinde "seyahat" yerine **"defter"** deniyor.
+Slogan: **"Söz uçar, amel kalır."**
+
+- Canlı: https://batuhantemiz95-pixel.github.io/amel-defteri/ (GitHub Pages, `main` dalının kökü)
+- Proje iki kişiyle geliştiriliyor; konuşma dili Türkçe.
+
+## Dosyalar
+
+| Yol | Ne |
+|---|---|
+| `index.html` | **Canlı uygulama** (derlenmiş tek dosya). Elle düzenleme; `kaynak/` içinden derle. |
+| `sw.js` | Service worker. Önbellek adı `tk-vNNN`; her canlı sürümde artır. |
+| `manifest.webmanifest`, `icon-*.png`, `apple-touch-icon.png`, `splash-*.png`, `og-image.png`, `favicon.svg`, `badge-96.png` | PWA ve paylaşım görselleri |
+| `cloudflare-worker.js` | Push bildirim worker'ı (`amel-bildirim.batuhantemiz95.workers.dev`, FCM) |
+| `kaynak/src/app.js` | Uygulamanın bütün mantığı ve ekranları (tek blok) |
+| `kaynak/src/head.html` | `<head>` ve CSS (koyu tema, aralık token'ları), splash yer tutucusu |
+| `kaynak/src/module.html` | Firebase modül script'i (Firestore modular SDK 10.14.1 + `doc/collection` shim) |
+| `kaynak/assets/` | Logo (A2: kanatlı defter + altın hale), maskotlar P1–P3, wordmark, OG, WhatsApp simgesi |
+| `kaynak/build.py` | Derleyici. Varsayılan çıktı `kaynak/dist/index.html`; `--canli` ile kökteki `index.html`'e yazar. |
+| `kaynak/protobuild.py` | Sahte veriyle çalışan prototip: `kaynak/prototip/app.html` |
+| `kaynak/prototip/index.html` | 375×812 telefon çerçevesi ve "kullanıcı yolculuğu" adım menüsü (`journeys.json`) |
+| `kaynak/derle.sh` | Deneme derlemesini ve prototipi birlikte üretir. Canlıya dokunmaz. |
+
+**Önemli:** `kaynak/` içindeki kod şu an canlıdaki v2.1'den **daha yeni**. Prototipte onaylanmış ama henüz canlıya çıkmamış değişiklikler var (bkz. "Bekleyenler").
+
+## Çalışma akışı (kesin kural)
+
+1. Her yorum ya da akış değişikliği önce `kaynak/src` dosyalarında yapılır.
+2. `sh kaynak/derle.sh` çalıştırılır. Sonuç önce **prototipte** (`kaynak/prototip/index.html`) gösterilir ve test edilir. Test: Playwright/Chrome ile `app.html?go=<adım>`.
+3. Canlıya yalnızca proje sahibi açıkça "canlıya çıkalım" dediğinde çıkılır:
+   - `kaynak/src/app.js` içinde `VERSION` artırılır.
+   - `sw.js` içinde `tk-vNNN` artırılır.
+   - `python3 kaynak/build.py --canli` çalıştırılır.
+   - Commit ve push yapılır.
+4. Her profesyonel yorum ayrıca `ui-ux-pro-max` skill'inin **House Rules** bölümüne eklenir; bundan sonraki bütün uygulamalarda geçerli olur.
+
+## Prototip
+
+- Prototip `?go=<adım>` ile istenen adımdan başlatılabilir. Örnekler: `splash`, `welcome`, `join-sheet`, `join-profile`, `new-form`, `add`, `settle`, `profile`.
+- Adım ön ayarları `prototip/proto_early.js` (localStorage) ve `prototip/proto_late.js` (UI eylemleri) içinde.
+- Sahte veri: "Batum" defteri, kod **653617**. Push bildirimi kapalı, service worker kapalı.
+- Yeni ekran eklenince `journeys.json`'a ve `proto_*.js` dosyalarına bir adım ekle.
+
+## Veri modeli (Firestore)
+
+- `trips/{id}`: name, code, currencies[], rates, ratesAt, ratesSrc, createdAt
+- `trips/{id}/people/{pid}`: name, uid, phone, photo, tokens, `iban` (ilk hesap), `ibans: [{name, v}]` (hesap adı + IBAN; en fazla 5)
+- `trips/{id}/expenses/{eid}`: amount, cur, title, cat, payer, parts[], date, createdAt, by, editedBy, editedAt
+  - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
+- `codes/{6 hane}` → tripId
+- localStorage anahtarları: `tk_profile`, `tk_joined`, `tk_trip`, `tk_tl`, `tk_push`, `tk_onb`
+
+## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
+
+- **Keşif önce:** İlk açılışta profil istenmez.
+  - "Deftere katıl": önce kod istenir, sonra "Seni tanıyalım" ekranı açılır, kayıttan sonra deftere otomatik katılınır.
+  - "Defter aç": önce "Seni tanıyalım" ekranı, sonra yeni defter formu.
+- Karşılama ekranında, butonların üstünde 3 adımlı görsel ve metinli tanıtım bulunur. Açılışta yaklaşık 1,5 sn'lik animasyonlu splash oynar.
+- **CTA dili:** Defter aç, Deftere katıl, Defteri kapat, Defteri paylaş, Arkadaşlarını çağır. Kendi ödemesinde "Ödedim", başkasınınkinde "Ödendi".
+- **Aralıklar:** yalnızca 4/8/12/16/24/32/48 px. Sayfa kenarı 20 px. Ana butonlar sticky.
+- **Hatalar:** her zaman ilgili alanın altında, canlı gösterilir; toast kullanılmaz. Seçim gerektiren alanlarda varsayılan seçim olmaz.
+- **Metin alanları:**
+  - Yazarken sağda temizleme ×'i çıkar.
+  - IBAN alanında Yapıştır butonu var.
+  - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır.
+  - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
+- Metin butonları altı çizili olmaz. Sürüm yazısı ya da altbilgi gösterilmez.
+- **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir.
+- Sadece koyu tema kullanılır. Arka plan `#16151d`, birincil buton beyaz, font Manrope.
+
+## Bekleyenler
+
+- [ ] Prototipteki değişiklikleri onaylanınca canlıya çıkar (v2.2). Bekleyen bir dosya da var: güncellenmiş `og-image.png`.
+- [ ] Açık sorular:
+  - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.
+  - Defter ayarlarındaki para birimi bölümüne de "+" ile açılan bottom sheet.
+  - Profil düzenleme ekranında da bilgi kutusu kullanmak.

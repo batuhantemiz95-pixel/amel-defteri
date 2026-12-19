@@ -1,0 +1,112 @@
+[
+ {
+  "j": "İlk açılış ve keşif",
+  "steps": [
+   {
+    "id": "splash",
+    "t": "Açılış ekranı"
+   },
+   {
+    "id": "welcome",
+    "t": "Hoş geldin ve tanıtım"
+   }
+  ]
+ },
+ {
+  "j": "Deftere katılma",
+  "steps": [
+   {
+    "id": "join-sheet",
+    "t": "Kod girme paneli"
+   },
+   {
+    "id": "join-profile",
+    "t": "Seni tanıyalım"
+   },
+   {
+    "id": "join-error",
+    "t": "Hatalı profil bilgisi"
+   },
+   {
+    "id": "whoami",
+    "t": "Sen kimsin? seçimi"
+   },
+   {
+    "id": "trip",
+    "t": "Defter ekranı"
+   }
+  ]
+ },
+ {
+  "j": "Defter açma",
+  "steps": [
+   {
+    "id": "new-profile",
+    "t": "Seni tanıyalım"
+   },
+   {
+    "id": "new-form",
+    "t": "Yeni defter formu"
+   },
+   {
+    "id": "created",
+    "t": "Defter hazır, kod"
+   },
+   {
+    "id": "empty",
+    "t": "Boş defter"
+   }
+  ]
+ },
+ {
+  "j": "Harcama",
+  "steps": [
+   {
+    "id": "add",
+    "t": "Harcama ekle"
+   },
+   {
+    "id": "edit",
+    "t": "Harcamayı düzenle"
+   }
+  ]
+ },
+ {
+  "j": "Hesaplaşma",
+  "steps": [
+   {
+    "id": "settle",
+    "t": "Kim kime ne borçlu"
+   },
+   {
+    "id": "tl",
+    "t": "TL'ye çevir"
+   },
+   {
+    "id": "paid",
+    "t": "Ödedim onayı"
+   },
+   {
+    "id": "close",
+    "t": "Defteri kapat onayı"
+   },
+   {
+    "id": "settled",
+    "t": "Amel tamam"
+   }
+  ]
+ },
+ {
+  "j": "Ayarlar ve profil",
+  "steps": [
+   {
+    "id": "settings",
+    "t": "Defter ayarları"
+   },
+   {
+    "id": "profile",
+    "t": "Profil düzenle"
+   }
+  ]
+ }
+]
