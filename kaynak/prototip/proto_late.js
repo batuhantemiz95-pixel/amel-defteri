@@ -19,7 +19,6 @@
   case'join-verify':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();break;
   case'new-verify':S.pending={type:'newopen'};P.gateProfile();break;
   case'verify-wait':S.pending={type:'newopen'};P.gateProfile();await wait(150);$('[data-act=vcheck]')?.click();break;
-  case'whoami':await openT('t1');break;
   case'telmatch':await openT('t1');break;
   case'addp-android':await openT('t1');P.openForm();await wait(200);$('[data-act=addperson]')?.click();break;
   case'addp-ios':await openT('t1');P.openForm();await wait(200);$('[data-act=addperson]')?.click();break;

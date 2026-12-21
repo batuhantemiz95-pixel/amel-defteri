@@ -402,10 +402,6 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(!f&&S.joinOpen){$('#sheet').innerHTML=`<div class="ov" data-act="joinclose"><form class="sheet anim" id="fjoin" role="dialog" aria-modal="true" aria-label="Deftere katıl"><h3>Deftere katıl</h3>
     <input class="inp code-in ${fe('jcode')?'bad':''}" id="jcode" placeholder="000000" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" aria-label="6 haneli kod">${feHtml('jcode')}
     <button class="btn w" type="submit">Katıl</button><button class="btn ghost w" type="button" data-act="joinclose2">Vazgeç</button></form></div>`;setTimeout(()=>$('#jcode')?.focus(),80);return}
-  if(!f&&S.linkSheet&&trip()){const free=S.people.filter(p=>!p.uid);
-    $('#sheet').innerHTML=`<div class="ov" data-act="linkclose"><div class="sheet anim" role="dialog" aria-modal="true"><h3>${esc(trip().name)} defterinde sen kimsin?</h3>
-    <div class="chips">${free.map(p=>`<button class="chip" data-act="linkme" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>
-    <button class="btn w" data-act="addme">Listede yokum, beni ekle</button><button class="btn ghost w" data-act="linkclose2">Şimdi değil</button></div></div>`;return}
   if(!f){$('#sheet').innerHTML='';return}
   const P=S.people;const ro=!S.canWrite;const ex=f.id&&S.expenses.find(e=>e.id===f.id);
   const info=ex?`${ex.by&&pById(ex.by)?esc(pFirst(ex.by))+' ekledi':'Eklendi'}${ex.createdAt?' · '+esc(fmtTs(ex.createdAt)):''}${ex.editedBy&&pById(ex.editedBy)?' · '+esc(pFirst(ex.editedBy))+' düzenledi':''}`:'';
@@ -433,7 +429,7 @@ function openTrip(id,view){unsubAll();S.peopleReady=null;S.tripId=id;S.people=[]
   const base=`trips/${id}`;
   S.unsubs.push(S.db.collection(base+'/people').orderBy('createdAt').onSnapshot(s=>{S.people=s.docs.map(d=>({id:d.id,...d.data()}));
     if(!s.metadata.fromCache){S.peopleReady=id;checkMe()}
-    render();if((S.form||S.linkSheet)&&!S.confirm)renderSheet()},()=>{}));
+    render();if(S.form&&!S.confirm)renderSheet()},()=>{}));
   S.unsubs.push(S.db.collection(base+'/expenses').onSnapshot(s=>{S.expenses=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
   render();scrollTo(0,0);if(S.tl)autoRates()}
 function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expenses=[];ls.set('tk_trip','');render();scrollTo(0,0)}
@@ -652,8 +648,7 @@ function checkMe(){const id=S.tripId;if(!S.me||!id||S.peopleReady!==id)return;co
     const byTel=free.filter(p=>samePhone(p.phone,S.me.phone));const exact=free.filter(p=>nm(p.name)===nm(S.me.name));
     if(byTel.length===1){linkPerson(byTel[0].id)}
     else if(exact.length===1){linkPerson(exact[0].id)}
-    else if(!free.length){addMe()}
-    else{S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}}}
+    else{addMe()}}}
 function linkPerson(pid){const tid=S.tripId;if(!tid||!S.me)return;w(()=>S.db.doc(`trips/${tid}/people/${pid}`).update({uid:S.me.id,name:S.me.name,phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''}))}
 async function joinCode(c){S.pendingCode=null;toast('Defter aranıyor…');
   try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId){S.joinOpen=true;renderSheet();setFE('jcode','Bu kodla bir defter bulamadık. Rakamları kontrol eder misin?');return}
@@ -853,9 +848,6 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'profile':S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);break;
   case'profcancel':{const p=S.pending;S.pending=null;S.view=S.tripId?'main':p&&p.type==='new'?'new':'trips';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}break}
   case'rmphoto':S.pf=S.pf||{};savePfInputs();S.pf.photo='';render();break;
-  case'linkme':S.linkSheet=false;renderSheet();linkPerson(id);toast('Profilin bağlandı');break;
-  case'addme':S.linkSheet=false;renderSheet();addMe();break;
-  case'linkclose':case'linkclose2':S.linkSheet=false;renderSheet();break;
   case'copyiban':{const p=pById(id);const a=acctFor(p,b.dataset.cur);if(!a)break;const v=normIban(a.v);
     try{navigator.clipboard.writeText(v).then(()=>toast(`${first(p.name)} hesap bilgisi kopyalandı`),()=>toast(fmtAcct(v)))}catch(e){toast(fmtAcct(v))}break}
   case'leave':{const t=S.trips.find(x=>x.id===id);if(!t)break;const before=[...S.joined];setJoined(S.joined.filter(x=>x!==id));syncTrips();leaveTrip();
