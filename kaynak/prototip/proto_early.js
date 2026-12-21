@@ -16,5 +16,5 @@
   if(go==='created'||go==='empty'){localStorage.setItem('tk_joined',JSON.stringify(['t1','t9']))}
   if(go==='tl')localStorage.setItem('tk_tl','1');
  }catch(e){}
- window.__PRESET={linked:!['whoami'].includes(go)&&!noProfile.includes(go),t9:go==='created'||go==='empty'};
+ window.__PRESET={whoami:go==='whoami',linked:!['whoami','autolink'].includes(go)&&!noProfile.includes(go),t9:go==='created'||go==='empty'};
 })();

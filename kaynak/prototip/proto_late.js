@@ -20,6 +20,7 @@
   case'new-verify':S.pending={type:'newopen'};P.gateProfile();break;
   case'verify-wait':S.pending={type:'newopen'};P.gateProfile();await wait(150);$('[data-act=vcheck]')?.click();break;
   case'whoami':await openT('t1');break;
+  case'autolink':await openT('t1');break;
   case'trip':await openT('t1');break;
   case'new-form':S.view='new';S.newName='';P.render();break;
   case'new-profile':S.pending={type:'newopen'};P.gateProfile();break;

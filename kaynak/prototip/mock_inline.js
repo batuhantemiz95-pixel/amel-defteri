@@ -3,6 +3,7 @@
 try{store=new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)||'null')||SEED))}catch(e){store=new Map(Object.entries(SEED))}
 if(window.__GO){store=new Map(Object.entries(JSON.parse(JSON.stringify(SEED))));const pr=window.__PRESET||{};
  if(pr.linked){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,uid:'uBT',phone:'905321112233',iban:'TR330006100519786457841326'})}
+ if(pr.whoami){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,name:'Batu'})}
  if(pr.t9){store.set('trips/t9',{name:'Kaş 2026',code:'208914',currencies:['TRY'],createdAt:Date.now()});store.set('codes/208914',{tripId:'t9'});store.set('trips/t9/people/q1',{name:'Batuhan Temiz',uid:'uBT',phone:'905321112233',createdAt:1})}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(store)))}catch(e){}};
 const lis=new Set(),notify=()=>{save();setTimeout(()=>lis.forEach(f=>f()),0)};

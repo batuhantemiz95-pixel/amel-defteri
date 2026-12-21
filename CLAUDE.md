@@ -50,6 +50,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - `trips/{id}/expenses/{eid}`: amount, cur, title, cat, payer, parts[], date, createdAt, by, editedBy, editedAt
   - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
 - `codes/{6 hane}` → tripId
+- **Kişiyi deftere bağlama** (`checkMe`): Defteri açan, katılmamış arkadaşları adıyla önceden ekleyebilir (uid'siz kişi). Katılan kişinin profil adı bunlardan biriyle birebir aynıysa sorulmadan bağlanır. Boşta kimse yoksa kişi kendiliğinden eklenir. "Sen kimsin?" paneli yalnızca boşta isimler olup adı hiçbiriyle tutmadığında çıkar.
 - `users/{authUid}`: email, `me` (profil: id, name, phone, ibans, photo), `joined[]` (katıldığı defterler), at
   - `me.id` kişinin defterlerdeki kimliği (`people.uid`). Yeni hesapta auth uid'ye eşit; hesabı sonradan bağlayan eski kullanıcılar eski id'lerini korur.
 - localStorage anahtarları: `tk_profile`, `tk_joined`, `tk_trip`, `tk_tl`, `tk_push`, `tk_onb`

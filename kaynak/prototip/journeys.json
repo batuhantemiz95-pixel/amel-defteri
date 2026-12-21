@@ -36,8 +36,12 @@
     "t": "Hatalı profil bilgisi"
    },
    {
+    "id": "autolink",
+    "t": "Adın listede: otomatik bağlanır"
+   },
+   {
     "id": "whoami",
-    "t": "Sen kimsin? seçimi"
+    "t": "Emin olamazsa: Sen kimsin?"
    },
    {
     "id": "trip",

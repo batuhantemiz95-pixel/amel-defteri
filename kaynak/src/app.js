@@ -610,7 +610,14 @@ async function init(){
 function checkMe(){const id=S.tripId;if(!S.me||!id||S.peopleReady!==id)return;const base=`trips/${id}`;
   const mine=S.people.find(x=>x.uid===S.me.id);
   if(mine){syncToken();if(!S.synced[id]&&((mine.phone||'')!==(S.me.phone||'')||(mine.iban||'')!==(S.me.iban||'')||JSON.stringify(mine.ibans||[])!==JSON.stringify(S.me.ibans||[])||(mine.photo||'')!==(S.me.photo||''))){S.synced[id]=1;S.db.doc(`${base}/people/${mine.id}`).update({phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''})}}
-  else if(!S.asked[id]&&S.canWrite){S.asked[id]=1;if(S.people.length){S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}else{addMe()}}}
+  else if(!S.asked[id]&&S.canWrite){S.asked[id]=1;
+    // Adı listede birebir varsa sormadan bağla; boşta kimse yoksa kendini ekle; sadece emin olamazsak sor
+    const nm=x=>String(x||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR');const free=S.people.filter(p=>!p.uid);
+    const exact=free.filter(p=>nm(p.name)===nm(S.me.name));
+    if(exact.length===1){linkPerson(exact[0].id)}
+    else if(!free.length){addMe()}
+    else{S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}}}
+function linkPerson(pid){const tid=S.tripId;if(!tid||!S.me)return;w(()=>S.db.doc(`trips/${tid}/people/${pid}`).update({uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''}))}
 async function joinCode(c){S.pendingCode=null;toast('Defter aranıyor…');
   try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId){S.joinOpen=true;renderSheet();setFE('jcode','Bu kodla bir defter bulamadık. Rakamları kontrol eder misin?');return}
     const id=g.data().tripId;const t=await timed(S.db.doc(`trips/${id}`).get());if(!t.exists){S.joinOpen=true;renderSheet();setFE('jcode','Bu defter silinmiş.');return}
@@ -802,7 +809,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'profile':S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);break;
   case'profcancel':{const p=S.pending;S.pending=null;S.view=S.tripId?'main':p&&p.type==='new'?'new':'trips';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}break}
   case'rmphoto':S.pf=S.pf||{};savePfInputs();S.pf.photo='';render();break;
-  case'linkme':{const tid=S.tripId;S.linkSheet=false;renderSheet();w(()=>S.db.doc(`trips/${tid}/people/${id}`).update({uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''}));toast('Profilin bağlandı');break}
+  case'linkme':S.linkSheet=false;renderSheet();linkPerson(id);toast('Profilin bağlandı');break;
   case'addme':S.linkSheet=false;renderSheet();addMe();break;
   case'linkclose':case'linkclose2':S.linkSheet=false;renderSheet();break;
   case'copyiban':{const p=pById(id);const a=acctFor(p,b.dataset.cur);if(!a)break;const v=normIban(a.v);
