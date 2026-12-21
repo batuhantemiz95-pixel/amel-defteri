@@ -84,6 +84,7 @@ Slogan: **"Söz uçar, amel kalır."**
   - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır. Hane sayısı ülkeye göre sınırlı (`DIALS` içinde min–max; TR 10, GE 9, DE 10–11…). Fazla hane yazılamaz, eksikse alanın altında hata çıkar.
   - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
 - Metin butonları altı çizili olmaz. Sürüm yazısı ya da altbilgi gösterilmez.
+- **Nasıl yapılır / ne olacak anlatan yardım yazısı yok.** Hiçbir ekranda "şuna bas, sonra şu olur" türü açıklama satırı olmaz; yeni ekranlara da eklenmez. Ekran başlık, alanlar ve butonlarla kendini anlatır. İstisnalar: hata mesajları (nasıl düzeltileceğini söyler), boş durum satırı ve gizlilik bilgi kutusu.
 - **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir.
 - Sadece koyu tema kullanılır. Arka plan `#16151d`, birincil buton beyaz, font Manrope.
 

@@ -120,12 +120,12 @@ function vTrips(){
   const list=S.trips.map(t=>`<button class="trip" data-act="open" data-id="${esc(t.id)}"><span class="av" style="background:${COLORS[(t.name||'').length%COLORS.length]}">${inits(t.name)}</span>
     <span class="grow" style="display:flex;flex-direction:column;gap:4px;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</b><span class="mini">${t.createdAt?esc(new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})):''}${t.code?' · Kod '+esc(fmtCode(t.code)):''}</span></span>${I.chev}</button>`).join('');
   const hello=S.me?`Hoş geldin ${esc(first(S.me.name))}`:'Hoş geldin';
-  const body=S.trips.length?`<div class="col" style="gap:8px"><h2 style="font-size:18px">Seyahatlerim</h2><div class="card tcard" style="padding:0;gap:0">${list}</div><p class="mini">Bir seyahati listenden çıkarmak için içindeki ayarlara gir.</p></div>`
+  const body=S.trips.length?`<div class="col" style="gap:8px"><h2 style="font-size:18px">Seyahatlerim</h2><div class="card tcard" style="padding:0;gap:0">${list}</div></div>`
     :S.loading?`<div class="card empty"><span class="mut">${S.slow?'Sunucuya bağlanmakta zorlanıyoruz…':'Yükleniyor…'}</span></div>`
     :introCarousel();
   const how='';const howOld=0?`<div class="card" style="gap:16px"><h2>Nasıl çalışır?</h2>${[['Seyahati aç ya da kodla katıl','Arkadaşın açtıysa 6 haneli kodunu gir.'],['Harcamayı deftere yaz','Kim ödediyse seç, kimler arasında bölüneceğini işaretle.'],['Hesap kendiliğinden çıkar','Kim kime ne borçlu, tek ekranda. Ödeyince "Ödendi"ye bas.']].map((x,i)=>`<div class="row" style="gap:12px;align-items:flex-start"><span class="av m" style="background:var(--card2);color:var(--ink)">${i+1}</span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">${x[0]}</b><span class="mini">${x[1]}</span></div></div>`).join('')}<span class="mini">Bakmak için kayıt gerekmez. Adını sadece bir seyahate katılırken ya da seyahat açarken soracağız.</span></div>`:'';
   return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div>${meBtn()}</div>
-  <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1><p class="small" style="margin:0">${S.me?'Arkadaşın defteri açtıysa kodla katıl, yoksa yeni bir defter aç.':'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.'}</p></div>
+  <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1>${S.me?'':'<p class="small" style="margin:0">'+'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.</p>'}</div>
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
   <div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}${!S.me&&!AUTH.u?`<button class="lnk" style="align-self:center" data-act="login">Hesabın var mı? <span class="acc">Giriş yap</span></button>`:''}</div>
@@ -147,8 +147,7 @@ function vOnb(){
   return `<div class="onb"><div class="row" style="justify-content:space-between"><div class="brand">${logo(34)}<div style="display:flex;flex-direction:column;line-height:1.2"><b>Amel Defteri</b><span class="mini">Söz uçar, amel kalır.</span></div></div><button class="lnk mut" data-act="onbdone">Atla</button></div>
   <div class="otrack" id="otrack">${ONB.map((o,i)=>`<section class="oslide" aria-roledescription="adım" aria-label="${i+1} / ${ONB.length}">${o.art()}<div class="col" style="gap:8px;text-align:center"><h1 style="font-size:26px">${o.t}</h1><p class="small" style="margin:0;font-size:15px">${o.d}</p></div></section>`).join('')}</div>
   <div class="odots" role="tablist">${ONB.map((o,i)=>`<button class="odot" role="tab" aria-label="${i+1}. adım" aria-selected="${i===0}" data-act="onbgo" data-id="${i}"></button>`).join('')}</div>
-  <button class="btn w" id="onbnext" data-act="onbnext">İleri</button>
-  <p class="mini" style="text-align:center;margin:0">Bakmak için kayıt gerekmez.</p></div>`}
+  <button class="btn w" id="onbnext" data-act="onbnext">İleri</button></div>`}
 function onbIndex(){const t=$('#otrack');return t?Math.round(t.scrollLeft/t.clientWidth):0}
 function onbSync(){const i=onbIndex();document.querySelectorAll('.odot').forEach((d,k)=>d.setAttribute('aria-selected',k===i));const b=$('#onbnext');if(b)b.textContent=i===ONB.length-1?(S.trips.length?'Tamam':'İlk defterimi aç'):'İleri'}
 function onbGo(i){const t=$('#otrack');if(!t)return;const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;t.scrollTo({left:i*t.clientWidth,behavior:rm?'auto':'smooth'})}
@@ -171,7 +170,7 @@ function codeCard(t,title){if(!t)return'';
   <div class="digits" aria-label="Kod ${esc(fmtCode(t.code))}">${d.map((x,i)=>`<span>${x}</span>${i===2?'<i></i>':''}`).join('')}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><button class="btn ghost sm" data-act="copycode">${I.copy}Kopyala</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(waLink('',inviteText(t)))}">${I.wa}WhatsApp</a></div></div>`}
 function vCreated(){const t=trip();
-  return `<div class="col" style="align-items:center;text-align:center;gap:12px;padding-top:24px">${logo(84,true)}<h1 style="font-size:26px">${esc(t?.name||'')} hazır</h1><p class="small" style="margin:0">Arkadaşların bu kodla katılır. WhatsApp grubuna atman yeter.</p></div>
+  return `<div class="col" style="align-items:center;text-align:center;gap:12px;padding-top:24px">${logo(84,true)}<h1 style="font-size:26px">${esc(t?.name||'')} hazır</h1></div>
   ${codeCard(t,'Kod')}
   <button class="btn w" data-act="main">Deftere git</button>`}
 
@@ -193,7 +192,7 @@ function vProfile(){const m=S.me||{};const edit=!!S.me;const e={name:fe('pf-name
       <div class="col" style="gap:12px" role="group" aria-labelledby="acctlbl">${pfAccts().map((a,i)=>`<div class="acctc"><div class="row" style="gap:8px"><input class="inp" id="acct-n-${i}" value="${esc(a.name)}" maxlength="30" autocomplete="off" placeholder="Hesap adı (örn. Garanti Dolar)" aria-label="${i+1}. hesabın adı">${pfAccts().length>1?`<button type="button" class="rb" style="border-radius:12px;background:transparent" data-act="acctdel" data-id="${i}" aria-label="${i+1}. hesabı sil">×</button>`:''}</div>
         <div class="pastewrap"><input class="inp ${fe('acct-v-'+i)?'bad':''}" id="acct-v-${i}" value="${esc(a.v)}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" inputmode="text" placeholder="IBAN" aria-label="${i+1}. hesabın IBAN'ı"><button type="button" class="pastepop" data-act="paste" data-id="${i}" tabindex="-1" hidden>${I.copy}Yapıştır</button></div>${feHtml('acct-v-'+i)}</div>`).join('')}</div>
       ${pfAccts().length<ACCT_MAX?`<button type="button" class="lnk" style="align-self:flex-start" data-act="acctadd">+ IBAN ekle</button>`:''}
-      ${edit?'<span class="mini">Değiştirince katıldığın tüm defterlerde güncellenir.</span>':''}</div>
+</div>
     ${edit?'':`<div class="infob" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>Telefon ve IBAN sadece defterdekilere görünür.</span></div>`}
     <button class="fab" type="submit">${edit?'Kaydet':S.pending&&S.pending.type==='join'?'Kaydet ve katıl':S.pending&&S.pending.type==='new'?'Kaydet ve oluştur':'Devam et'}</button>
     ${edit?'<p class="mini" style="text-align:center;margin:0">Telefon ve IBAN sadece defterdekilere görünür.</p>':''}</form>${edit?acctCard():''}${verLine()}`}
@@ -295,9 +294,8 @@ function vPeople(){const t=trip();const st=pushState();
   return `${topBar('Seyahat ayarları',esc(t?.name||''),null,'main')}
   ${codeCard(t)}
   <div class="card" style="gap:0"><div class="hd" style="margin-bottom:8px"><h2>Kişiler</h2><span class="mini">${S.people.length} kişi</span></div>${rows||'<span class="mut">Henüz kimse yok.</span>'}
-    ${S.canWrite?`<form id="fperson" class="col" style="gap:8px;margin-top:12px"><div class="row" style="gap:8px" data-fe-wrap><input class="inp ${fe('pnew')?'bad':''}" id="pnew" placeholder="Uygulaması olmayan birini ekle" maxlength="40" autocomplete="off" aria-label="Kişi adı"><button class="btn sm" type="submit">Ekle</button></div>${feHtml('pnew')}</form>`:''}
-    <span class="mini" style="margin-top:8px">İsme dokunup düzeltebilirsin. Harcamada adı geçen kişi silinemez. Uygulamaya sonra katılan, listede kendi adını seçer.</span></div>
-  <div class="card"><h2>Para birimleri</h2><span class="mini" style="margin-top:-8px">Harcama eklerken sadece seçili olanlar çıkar.</span>${curChips(tripCurs(),'tripcur')}</div>
+    ${S.canWrite?`<form id="fperson" class="col" style="gap:8px;margin-top:12px"><div class="row" style="gap:8px" data-fe-wrap><input class="inp ${fe('pnew')?'bad':''}" id="pnew" placeholder="Uygulaması olmayan birini ekle" maxlength="40" autocomplete="off" aria-label="Kişi adı"><button class="btn sm" type="submit">Ekle</button></div>${feHtml('pnew')}</form>`:''}</div>
+  <div class="card"><h2>Para birimleri</h2>${curChips(tripCurs(),'tripcur')}</div>
   ${st==='off'||st==='unsupported'?'':`<div class="card" style="gap:8px"><div class="row" style="gap:12px"><div class="grow" style="display:flex;flex-direction:column"><b>Bildirimler</b><span class="mini">${st==='denied'?'Telefon ayarlarından bu uygulamanın bildirim iznini aç.':st==='ios'?'Önce uygulamayı ana ekrana ekle, oradan aç.':'Biri deftere yazınca haber ver'}</span></div>
     ${st==='on'||st==='ask'?`<button class="sw" role="switch" aria-checked="${st==='on'}" aria-label="Bildirimler" data-act="${st==='on'?'pushoff':'pushon'}"></button>`:''}</div>
     ${st==='on'?'<button class="lnk" style="align-self:flex-start" data-act="pushtest">Test bildirimi gönder</button>':''}</div>`}
@@ -356,8 +354,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     ${st.map((s,i)=>`<div class="st"><div class="row" style="gap:8px">${pAv(s.from,'s')}<b style="font-size:15px">${esc(pFirst(s.from))}</b>${I.arrow}${pAv(s.to,'s')}<b style="font-size:15px">${esc(pFirst(s.to))}</b><span class="grow"></span><b style="font-size:16px;white-space:nowrap">${esc(money(s.amt,s.cur))}</b></div>
     <div class="acts">${settleExtras(s)}${S.canWrite?`<button class="ob" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800" data-act="paid" data-i="${i}">${s.from===mine?'Ödedim':'Ödendi'}</button>`:''}</div></div>`).join('')}
     <a class="btn ghost sm w" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a>
-    ${S.canWrite&&st.length>1?'<button class="lnk mut" style="align-self:center" data-act="payall">Defteri kapat</button>':''}
-    <span class="mini">${tl?'Borçlar bugünkü kurla TL\'ye çevrildi. Harcamalar kendi para biriminde kalır.':'Her para birimi kendi içinde hesaplaşılır. Ödeyince "Ödedim"e bas; yanlışlıkla bastıysan harcamalardan geri alabilirsin.'}</span></div>`:'';
+    ${S.canWrite&&st.length>1?'<button class="lnk mut" style="align-self:center" data-act="payall">Defteri kapat</button>':''}</div>`:'';
   // kur kartı
   const fx=tripCurs().filter(k=>k!=='TRY');const ra=t&&t.ratesAt;
   const rateCard=tl&&fx.length?`<div class="card"><div class="hd"><h2>Kullanılan kur</h2><span class="mini">${ra?esc((t.ratesSrc==='elle'?'elle · ':'')+fmtTs(ra)):'yaklaşık'}</span></div>
@@ -400,12 +397,11 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(c){$('#sheet').innerHTML=`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;return}
   if(!f&&S.dialOpen){$('#sheet').innerHTML=dialSheetHtml();return}
   if(!f&&S.curSheet){const keep=document.querySelector('#sheet .clist')?.scrollTop||0;const wasOpen=!!document.querySelector('#sheet .clist');$('#sheet').innerHTML=curSheetHtml();const l=document.querySelector('#sheet .clist');if(l)l.scrollTop=keep;if(wasOpen)document.querySelector('#sheet .sheet')?.classList.remove('anim');return}
-  if(!f&&S.joinOpen){$('#sheet').innerHTML=`<div class="ov" data-act="joinclose"><form class="sheet anim" id="fjoin" role="dialog" aria-modal="true" aria-label="Deftere katıl"><h3>Deftere katıl</h3><p class="small" style="margin:-8px 0 0">Defteri açan arkadaşının paylaştığı 6 haneli kodu gir.</p>
+  if(!f&&S.joinOpen){$('#sheet').innerHTML=`<div class="ov" data-act="joinclose"><form class="sheet anim" id="fjoin" role="dialog" aria-modal="true" aria-label="Deftere katıl"><h3>Deftere katıl</h3>
     <input class="inp code-in ${fe('jcode')?'bad':''}" id="jcode" placeholder="000000" inputmode="numeric" pattern="[0-9 ]*" maxlength="7" autocomplete="one-time-code" aria-label="6 haneli kod">${feHtml('jcode')}
     <button class="btn w" type="submit">Katıl</button><button class="btn ghost w" type="button" data-act="joinclose2">Vazgeç</button></form></div>`;setTimeout(()=>$('#jcode')?.focus(),80);return}
   if(!f&&S.linkSheet&&trip()){const free=S.people.filter(p=>!p.uid);
     $('#sheet').innerHTML=`<div class="ov" data-act="linkclose"><div class="sheet anim" role="dialog" aria-modal="true"><h3>${esc(trip().name)} defterinde sen kimsin?</h3>
-    <p class="small" style="margin:-8px 0 0">Kendini seçince telefonun, IBAN'ın ve fotoğrafın bu isme bağlanır.</p>
     <div class="chips">${free.map(p=>`<button class="chip" data-act="linkme" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join('')}</div>
     <button class="btn w" data-act="addme">Listede yokum, beni ekle</button><button class="btn ghost w" data-act="linkclose2">Şimdi değil</button></div></div>`;return}
   if(!f){$('#sheet').innerHTML='';return}
@@ -420,7 +416,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   <div class="fld"><span class="lbl">Kim ödedi?</span><div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${feHtml('payer')}</div>
   <div class="fld"><span class="lbl" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Kimler arasında bölünsün?</span><span class="mini" id="ph">${esc(perHead())}</span></span>
   <div class="chips" id="parts">${P.map(p=>`<button type="button" class="chip ${f.parts.includes(p.id)?'':'off'}" data-act="part" data-id="${esc(p.id)}" aria-pressed="${f.parts.includes(p.id)}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${feHtml('parts')}
-  <span class="mini">Dahil olmayanın adına dokun, söner. ${f.parts.length<P.length?`<button type="button" class="lnk" style="min-height:32px" data-act="all">Herkesi seç</button>`:''}</span></div>
+  ${f.parts.length<P.length?`<button type="button" class="lnk" style="min-height:44px;align-self:flex-start" data-act="all">Herkesi seç</button>`:''}</div>
   <div class="fld"><label for="fdate">Tarih</label><input class="inp" type="date" id="fdate" value="${esc(f.date)}" ${ro?'disabled':''}></div>
   <div class="acts"><button type="button" class="btn ghost" data-act="cancel">Vazgeç</button>${ro?'':`<button class="btn" type="submit" id="fsave" ${canSave()?'':'disabled'}>Kaydet</button>`}</div>
   ${f.id&&!ro?'<button type="button" class="lnk" style="color:var(--neg);align-self:center" data-act="delexp">Harcamayı sil</button>':''}
@@ -538,8 +534,7 @@ function vVerify(){const v=S.vf||{};const em=AUTH.u&&AUTH.u.email||'';
   return `${topBar('E-postanı doğrula',S.pending&&S.pending.type==='join'?esc(S.pending.name+' defterine katılıyorsun'):'Son bir adım','','vback')}
   <div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:16px">
     ${MAILIC}
-    <div class="col" style="gap:8px"><p style="margin:0;font-size:16px;line-height:1.5"><b>${esc(em)}</b> adresine bir doğrulama bağlantısı gönderdik.</p>
-    <p class="small" style="margin:0">Maildeki bağlantıya bas, sonra buraya dön. Doğrulandığını kendimiz anlayıp devam edeceğiz.</p></div>
+    <div class="col" style="gap:8px"><p style="margin:0;font-size:16px;line-height:1.5"><b>${esc(em)}</b> adresine bir doğrulama bağlantısı gönderdik.</p></div>
     ${v.err?`<p class="err" role="alert" style="margin:0;justify-content:center">${esc(v.err)}</p>`:''}
     ${window.__PROTO?`<button type="button" class="btn dashed w" style="font-size:14px;color:var(--gold);border-color:rgba(255,209,102,.5)" data-act="protoverify">Prototip: maildeki bağlantıya bas</button>`:''}
     <div class="col" style="gap:4px;align-items:center">${resendBtn()}<button type="button" class="lnk" data-act="vchange">E-postayı değiştir</button></div>
@@ -556,7 +551,7 @@ function vActDone(){const a=S.act||{};const ok=a.ok;
   return `<div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:64px">
     ${ok?svgBox('m3',140):MAILIC}
     <div class="col" style="gap:8px"><h1 style="font-size:24px;margin:0">${ok?'E-postan doğrulandı':'Bu bağlantı artık geçerli değil'}</h1>
-    <p class="small" style="margin:0">${ok?'Telefonunda Amel Defteri açıksa ona geri dönebilirsin; kaldığın yerden devam edecek.':'Süresi dolmuş ya da daha önce kullanılmış olabilir. Uygulamada "Bağlantıyı tekrar gönder"e basıp yenisini iste.'}</p></div></div>
+    ${ok?'':'<p class="small" style="margin:0">'+'Süresi dolmuş ya da daha önce kullanılmış olabilir. Uygulamada "Bağlantıyı tekrar gönder"e basıp yenisini iste.</p>'}</div></div>
   <button class="fab" type="button" data-act="actcont">${ok&&AUTH.u&&!S.me?'Devam et':'Amel Defteri\'ni aç'}</button>`}
 function vNewPw(){const n=S.np||{};
   if(n.bad)return `<div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:64px">${MAILIC}<div class="col" style="gap:8px"><h1 style="font-size:24px;margin:0">Bu bağlantı artık geçerli değil</h1><p class="small" style="margin:0">Süresi dolmuş ya da kullanılmış olabilir. Girişte "Şifremi unuttum"a basıp yenisini iste.</p></div></div><button class="fab" type="button" data-act="login">Giriş yap</button>`;
