@@ -1,5 +1,5 @@
 /* Prototip: yolculuk adımına atlama. ?go=<adım> ile açılınca durumu o adıma hazırlar */
-(function(){const m=/[?&#]go=([\w-]+)/.exec(location.search+location.hash);if(!m)return;const go=m[1];window.__GO=go;
+(function(){const m=/[?&#]go=([\w-]+)/.exec(location.search+location.hash);if(!m)return;const go=m[1];window.__GO=go;if(/-ios/.test(go))window.__IOS=true;
  const ME={id:'uBT',name:'Batuhan Temiz',phone:'905321112233',iban:'TR330006100519786457841326'};
  const unverified=['join-verify','new-verify','verify-wait','act-verify','act-expired'];
  const noProfile=[...unverified,'act-reset','splash','welcome','join-sheet','join-account','join-profile','join-error','new-account','new-profile','account-error','login','login-error','pw-reset'];
@@ -16,5 +16,5 @@
   if(go==='created'||go==='empty'){localStorage.setItem('tk_joined',JSON.stringify(['t1','t9']))}
   if(go==='tl')localStorage.setItem('tk_tl','1');
  }catch(e){}
- window.__PRESET={whoami:go==='whoami',linked:!['whoami','autolink'].includes(go)&&!noProfile.includes(go),t9:go==='created'||go==='empty'};
+ window.__PRESET={telmatch:go==='telmatch',whoami:go==='whoami',linked:!['whoami','autolink','telmatch'].includes(go)&&!noProfile.includes(go),t9:go==='created'||go==='empty'};
 })();

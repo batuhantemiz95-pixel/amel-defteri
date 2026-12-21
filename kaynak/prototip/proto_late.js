@@ -20,6 +20,10 @@
   case'new-verify':S.pending={type:'newopen'};P.gateProfile();break;
   case'verify-wait':S.pending={type:'newopen'};P.gateProfile();await wait(150);$('[data-act=vcheck]')?.click();break;
   case'whoami':await openT('t1');break;
+  case'telmatch':await openT('t1');break;
+  case'addp-android':await openT('t1');P.openForm();await wait(200);$('[data-act=addperson]')?.click();break;
+  case'addp-ios':await openT('t1');P.openForm();await wait(200);$('[data-act=addperson]')?.click();break;
+  case'addp-ios-err':await openT('t1');P.openForm();await wait(200);$('[data-act=addperson]')?.click();await wait(300);$('#ap-name').value='Zeynep';$('#ap-phone').value='532 98';$('#faddp button[type=submit]').click();break;
   case'autolink':await openT('t1');break;
   case'trip':await openT('t1');break;
   case'new-form':S.view='new';S.newName='';P.render();break;

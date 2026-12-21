@@ -215,7 +215,7 @@ const lenTxt=dial=>{const[a,b]=phoneLen(dial);return a===b?`${a} haneli`:`${a}�
 const phoneErr=(dial,v)=>{const n=buildPhone(dial,v).slice(dial.length);const[a,b]=phoneLen(dial);if(n.length>=a&&n.length<=b)return null;const ex=dial==='90'?': 5xx xxx xx xx':' (ülke kodu olmadan)';return n.length<a?`Numara eksik. ${dialInfo(dial)[1]} için ${lenTxt(dial)} olmalı${ex}`:`Numara fazla uzun. ${dialInfo(dial)[1]} için ${lenTxt(dial)} olmalı${ex}`};
 // Yazarken üst sınırı aş(tır)ma: +/00 ile yapıştırılan ülke kodunu ve baştaki 0'ı sayma
 const limitPhone=(dial,v)=>{v=String(v||'');let d=v.replace(/\D/g,'');const[,b]=phoneLen(dial);if(/^\s*(\+|00)/.test(v)){d=d.replace(/^00/,'');if(d.startsWith(dial))d=d.slice(dial.length)}else if(d.startsWith(dial)&&d.length>b)d=d.slice(dial.length);const lead=d.startsWith('0')?'0':'';d=d.replace(/^0+/,'').slice(0,b);return lead+d};
-function dialSheetHtml(){const q=(S.dialQ||'').trim().toLocaleLowerCase('tr-TR');const cur=(S.pf&&S.pf.dial)||'90';const key=d=>(d[1]+' '+d[0]+' +'+d[2]).toLocaleLowerCase('tr-TR');
+function dialSheetHtml(){const q=(S.dialQ||'').trim().toLocaleLowerCase('tr-TR');const cur=S.dialCtx==='addp'&&S.addP?S.addP.dial:(S.pf&&S.pf.dial)||'90';const key=d=>(d[1]+' '+d[0]+' +'+d[2]).toLocaleLowerCase('tr-TR');
   return `<div class="ov" data-act="dialclose"><div class="sheet anim" role="dialog" aria-modal="true" aria-label="Ülke kodu seç"><h3>Ülke kodu</h3>
   <input class="inp" id="dq" placeholder="Ara: ülke ya da kod (örn. 995)" value="${esc(S.dialQ||'')}" autocomplete="off" aria-label="Ülke ara">
   <div class="clist" id="dlist">${DIALS.map(d=>`<button type="button" class="crow" data-act="dialpick" data-id="${d[2]}" data-s="${esc(key(d))}" aria-pressed="${d[2]===cur}" ${q&&!key(d).includes(q.replace(/^\+/,''))&&!key(d).includes(q)?'hidden':''}><span class="flag" aria-hidden="true">${isoFlag(d[0])}</span><span class="grow" style="display:flex;flex-direction:column;align-items:flex-start"><b style="font-size:15px">${esc(d[1])}</b></span><span class="mut" style="font-weight:700">+${d[2]}</span><span class="ck">${d[2]===cur?I.check:''}</span></button>`).join('')}</div>
@@ -287,14 +287,14 @@ const appUrl=()=>location.origin+location.pathname;
 function vPeople(){const t=trip();const st=pushState();
   const rows=S.people.map((p,i)=>{const me=p.uid&&S.me&&p.uid===S.me.id;
     const sub=me?'<span class="pos">Sen</span>'+(p.phone?' · '+esc(fmtPhone(p.phone)):'')+(accountsOf(p).length?' · IBAN var':' · IBAN yok')
-      :p.uid?esc(p.phone?fmtPhone(p.phone):'')+(accountsOf(p).length?' · IBAN var':' · IBAN yok'):'Uygulamaya katılmadı';
+      :p.uid?esc(p.phone?fmtPhone(p.phone):'')+(accountsOf(p).length?' · IBAN var':' · IBAN yok'):(p.phone?esc(fmtPhone(p.phone))+' · ':'')+'Henüz katılmadı';
     return `<div class="row" style="gap:12px;padding:12px 0;${i?'border-top:1px solid var(--line)':''}">${pAv(p.id)}
     <div class="grow" style="display:flex;flex-direction:column;min-width:0"><input class="pname" value="${esc(p.name)}" data-pid="${esc(p.id)}" aria-label="${esc(p.name)} adını düzenle" maxlength="40" ${S.canWrite?'':'disabled'}><span class="mini" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</span></div>
     ${S.canWrite?`<button class="rb" style="border-radius:12px;background:transparent" aria-label="${esc(p.name)} kişisini sil" data-act="delp" data-id="${esc(p.id)}">×</button>`:''}</div>`}).join('');
   return `${topBar('Seyahat ayarları',esc(t?.name||''),null,'main')}
   ${codeCard(t)}
   <div class="card" style="gap:0"><div class="hd" style="margin-bottom:8px"><h2>Kişiler</h2><span class="mini">${S.people.length} kişi</span></div>${rows||'<span class="mut">Henüz kimse yok.</span>'}
-    ${S.canWrite?`<form id="fperson" class="col" style="gap:8px;margin-top:12px"><div class="row" style="gap:8px" data-fe-wrap><input class="inp ${fe('pnew')?'bad':''}" id="pnew" placeholder="Uygulaması olmayan birini ekle" maxlength="40" autocomplete="off" aria-label="Kişi adı"><button class="btn sm" type="submit">Ekle</button></div>${feHtml('pnew')}</form>`:''}</div>
+    ${S.canWrite?`<button type="button" class="btn dashed w" style="margin-top:12px" data-act="addperson" data-id="people">${I.plus||''}${hasContacts()?'Rehberden kişi ekle':'Kişi ekle'}</button>`:''}</div>
   <div class="card"><h2>Para birimleri</h2>${curChips(tripCurs(),'tripcur')}</div>
   ${st==='off'||st==='unsupported'?'':`<div class="card" style="gap:8px"><div class="row" style="gap:12px"><div class="grow" style="display:flex;flex-direction:column"><b>Bildirimler</b><span class="mini">${st==='denied'?'Telefon ayarlarından bu uygulamanın bildirim iznini aç.':st==='ios'?'Önce uygulamayı ana ekrana ekle, oradan aç.':'Biri deftere yazınca haber ver'}</span></div>
     ${st==='on'||st==='ask'?`<button class="sw" role="switch" aria-checked="${st==='on'}" aria-label="Bildirimler" data-act="${st==='on'?'pushoff':'pushon'}"></button>`:''}</div>
@@ -395,6 +395,8 @@ const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
 function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
   if(c){$('#sheet').innerHTML=`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;return}
+  if(S.dialOpen&&S.dialCtx==='addp'){$('#sheet').innerHTML=dialSheetHtml();return}
+  if(S.addP){const was=!!document.querySelector('#faddp');$('#sheet').innerHTML=addPSheet();if(was)document.querySelector('#sheet .sheet')?.classList.remove('anim');return}
   if(!f&&S.dialOpen){$('#sheet').innerHTML=dialSheetHtml();return}
   if(!f&&S.curSheet){const keep=document.querySelector('#sheet .clist')?.scrollTop||0;const wasOpen=!!document.querySelector('#sheet .clist');$('#sheet').innerHTML=curSheetHtml();const l=document.querySelector('#sheet .clist');if(l)l.scrollTop=keep;if(wasOpen)document.querySelector('#sheet .sheet')?.classList.remove('anim');return}
   if(!f&&S.joinOpen){$('#sheet').innerHTML=`<div class="ov" data-act="joinclose"><form class="sheet anim" id="fjoin" role="dialog" aria-modal="true" aria-label="Deftere katıl"><h3>Deftere katıl</h3>
@@ -415,7 +417,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   <div class="fld"><span class="lbl">Kategori</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div></div>
   <div class="fld"><span class="lbl">Kim ödedi?</span><div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${feHtml('payer')}</div>
   <div class="fld"><span class="lbl" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Kimler arasında bölünsün?</span><span class="mini" id="ph">${esc(perHead())}</span></span>
-  <div class="chips" id="parts">${P.map(p=>`<button type="button" class="chip ${f.parts.includes(p.id)?'':'off'}" data-act="part" data-id="${esc(p.id)}" aria-pressed="${f.parts.includes(p.id)}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${feHtml('parts')}
+  <div class="chips" id="parts">${P.map(p=>`<button type="button" class="chip ${f.parts.includes(p.id)?'':'off'}" data-act="part" data-id="${esc(p.id)}" aria-pressed="${f.parts.includes(p.id)}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}${ro?'':addChip('form')}</div>${feHtml('parts')}
   ${f.parts.length<P.length?`<button type="button" class="lnk" style="min-height:44px;align-self:flex-start" data-act="all">Herkesi seç</button>`:''}</div>
   <div class="fld"><label for="fdate">Tarih</label><input class="inp" type="date" id="fdate" value="${esc(f.date)}" ${ro?'disabled':''}></div>
   <div class="acts"><button type="button" class="btn ghost" data-act="cancel">Vazgeç</button>${ro?'':`<button class="btn" type="submit" id="fsave" ${canSave()?'':'disabled'}>Kaydet</button>`}</div>
@@ -568,6 +570,40 @@ async function submitNewPw(){const n=S.np||{};const pw=$('#np-pw')?.value||'';n.
   try{AUTH.flow=true;await AUTH.api.signIn(n.email,pw);S.np=null;toast('Şifren değişti');await afterAuth()}catch(e){AUTH.flow=false;S.np=null;S.acct={mode:'login',email:n.email};S.view='account';render();toast('Şifren değişti, şimdi giriş yap')}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='verify')checkVerified(false)});
 
+
+/* ---------- kişi ekleme: Android'de rehberden, iPhone'da ad + telefon (elle sadece isim yok) ----------
+   Rehberden gelen kişi rehberdeki adıyla geçici olarak eklenir. O kişi katılınca telefon numarası eşleşir ve kendi adıyla güncellenir. */
+const CHEVD='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const hasContacts=()=>!window.__IOS&&('contacts' in navigator)&&navigator.contacts&&typeof navigator.contacts.select==='function';
+const myDial=()=>S.me&&S.me.phone?dialOf(S.me.phone):'90';
+const telDigits=v=>String(v||'').replace(/\D/g,'');
+const samePhone=(a,b)=>{a=telDigits(a);b=telDigits(b);return !!a&&a===b};
+function telFromContact(raw){const v=String(raw||'').replace(/[^\d+]/g,'');if(!v)return '';if(v.startsWith('+'))return v.slice(1);if(v.startsWith('00'))return v.slice(2);return buildPhone(myDial(),v)}
+async function addPeople(list,ctx){const tid=S.tripId;const added=[],already=[];
+  for(const c of list){const ex=S.people.find(p=>samePhone(p.phone,c.phone));if(ex){already.push(ex);continue}
+    try{const r=await S.db.collection(`trips/${tid}/people`).add({name:c.name,phone:c.phone,src:c.src||'',addedBy:S.me?S.me.id:'',createdAt:Date.now()});added.push(r.id)}catch(e){}}
+  if(ctx==='form'&&S.form){S.form.parts=[...new Set([...S.form.parts,...added,...already.map(p=>p.id)])];delete S.fe.parts}
+  return{added,already}}
+async function addPerson(ctx){if(!S.canWrite)return;
+  if(hasContacts()){let cs=[];try{cs=await navigator.contacts.select(['name','tel'],{multiple:true})}catch(e){return}
+    if(!cs||!cs.length)return;const ok=[],noTel=[];
+    for(const c of cs){const name=String((c.name&&c.name[0])||'').trim().slice(0,40);const tel=telFromContact(c.tel&&c.tel[0]);if(!tel){noTel.push(name||'Bir kişi');continue}ok.push({name:name||fmtPhone(tel),phone:tel,src:'rehber'})}
+    const r=await addPeople(ok,ctx);if(ctx==='form')renderSheet();else render();
+    toast([r.added.length?`${r.added.length} kişi eklendi`:'',r.already.length?`${r.already.map(p=>first(p.name)).join(', ')} zaten defterde`:'',noTel.length?`${noTel.join(', ')}: rehberde numarası yok`:''].filter(Boolean).join(' · ')||'Kimse eklenmedi');return}
+  S.addP={ctx,name:'',phone:'',dial:myDial()};for(const k of Object.keys(S.fe))if(/^ap-/.test(k))delete S.fe[k];renderSheet();setTimeout(()=>$('#ap-name')?.focus(),260)}
+function addPSheet(){const a=S.addP;const di=dialInfo(a.dial);const eN=fe('ap-name'),eP=fe('ap-phone');
+  return `<div class="ov" data-act="apclose"><form class="sheet anim" id="faddp" role="dialog" aria-modal="true" aria-label="Kişi ekle" novalidate><h3>Kişi ekle</h3>
+  <div class="fld"><label for="ap-name">Ad</label><div class="box ${eN?'bad':''}"><input id="ap-name" value="${esc(a.name)}" maxlength="40" autocomplete="off" placeholder="Örn. Ufuk" ${eN?'aria-invalid="true"':''}></div>${feHtml('ap-name')}</div>
+  <div class="fld"><label for="ap-phone">Telefon</label><div class="box ${eP?'bad':''}"><button type="button" class="pre prebtn" data-act="apdial" aria-label="Ülke kodu: ${esc(di[1])} +${a.dial}. Değiştir"><span class="flag" aria-hidden="true">${isoFlag(di[0])}</span>+${a.dial}${CHEVD}</button><input id="ap-phone" value="${esc(a.phone)}" type="tel" inputmode="tel" autocomplete="off" placeholder="${a.dial==='90'?'5xx xxx xx xx':lenTxt(a.dial)+', ülke kodu olmadan'}" ${eP?'aria-invalid="true"':''}></div>${feHtml('ap-phone')}</div>
+  <button class="btn w" type="submit">Ekle</button><button class="btn ghost w" type="button" data-act="apclose2">Vazgeç</button></form></div>`}
+async function submitAddP(){const a=S.addP;a.name=($('#ap-name')?.value||'').trim().replace(/\s+/g,' ');a.phone=$('#ap-phone')?.value||'';
+  const e={};if(a.name.length<2)e['ap-name']='Adını yaz.';const pe=phoneErr(a.dial,a.phone);if(pe)e['ap-phone']=pe;
+  const tel=buildPhone(a.dial,a.phone);if(!pe){const ex=S.people.find(p=>samePhone(p.phone,tel));if(ex)e['ap-phone']=`Bu numara defterde zaten var: ${ex.name}.`}
+  for(const k of['ap-name','ap-phone']){if(e[k])S.fe[k]=e[k];else delete S.fe[k]}
+  if(Object.keys(e).length){renderSheet();setTimeout(()=>$('#'+Object.keys(e)[0])?.focus(),30);return}
+  const ctx=a.ctx;S.addP=null;await addPeople([{name:a.name,phone:tel,src:'elle'}],ctx);renderSheet();if(ctx!=='form')render();toast(`${first(a.name)} eklendi`)}
+const addChip=ctx=>S.canWrite?`<button type="button" class="chip addp" data-act="addperson" data-id="${ctx}" aria-label="Kişi ekle">${I.plus||'+'}${hasContacts()?'Rehberden ekle':'Kişi ekle'}</button>`:'';
+
 function getJoined(){try{const j=JSON.parse(ls.get('tk_joined')||'null');if(Array.isArray(j))return j.filter(x=>typeof x==='string')}catch(e){}
   const last=ls.get('tk_trip');return last?[last]:[]}
 function setJoined(j){S.joined=[...new Set(j)];ls.set('tk_joined',JSON.stringify(S.joined));syncUser()}
@@ -613,11 +649,12 @@ function checkMe(){const id=S.tripId;if(!S.me||!id||S.peopleReady!==id)return;co
   else if(!S.asked[id]&&S.canWrite){S.asked[id]=1;
     // Adı listede birebir varsa sormadan bağla; boşta kimse yoksa kendini ekle; sadece emin olamazsak sor
     const nm=x=>String(x||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('tr-TR');const free=S.people.filter(p=>!p.uid);
-    const exact=free.filter(p=>nm(p.name)===nm(S.me.name));
-    if(exact.length===1){linkPerson(exact[0].id)}
+    const byTel=free.filter(p=>samePhone(p.phone,S.me.phone));const exact=free.filter(p=>nm(p.name)===nm(S.me.name));
+    if(byTel.length===1){linkPerson(byTel[0].id)}
+    else if(exact.length===1){linkPerson(exact[0].id)}
     else if(!free.length){addMe()}
     else{S.linkSheet=true;if(!S.form&&!S.confirm)renderSheet()}}}
-function linkPerson(pid){const tid=S.tripId;if(!tid||!S.me)return;w(()=>S.db.doc(`trips/${tid}/people/${pid}`).update({uid:S.me.id,phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''}))}
+function linkPerson(pid){const tid=S.tripId;if(!tid||!S.me)return;w(()=>S.db.doc(`trips/${tid}/people/${pid}`).update({uid:S.me.id,name:S.me.name,phone:S.me.phone||'',iban:S.me.iban||'',ibans:S.me.ibans||[],photo:S.me.photo||''}))}
 async function joinCode(c){S.pendingCode=null;toast('Defter aranıyor…');
   try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId){S.joinOpen=true;renderSheet();setFE('jcode','Bu kodla bir defter bulamadık. Rakamları kontrol eder misin?');return}
     const id=g.data().tripId;const t=await timed(S.db.doc(`trips/${id}`).get());if(!t.exists){S.joinOpen=true;renderSheet();setFE('jcode','Bu defter silinmiş.');return}
@@ -646,6 +683,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     (async()=>{try{const g=await timed(S.db.doc(`codes/${c}`).get());if(!g.exists||!g.data().tripId)return setFE('jcode','Bu kodla bir defter bulamadık. Rakamları kontrol eder misin?');
       const t=await timed(S.db.doc(`trips/${g.data().tripId}`).get());if(!t.exists)return setFE('jcode','Bu defter silinmiş.');
       S.pending={type:'join',code:c,name:t.data().name};S.joinOpen=false;renderSheet();gateProfile()}catch(e){toast('Kodu kontrol edemedik, interneti kontrol et')}})()}
+  if(f.id==='faddp'){submitAddP();return}
   if(f.id==='fperson'){const i=$('#pnew'),n=i.value.trim();if(!n)return;
     if(S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n.toLocaleLowerCase('tr-TR')))return setFE('pnew','Bu isim listede zaten var.');
     i.value='';w(()=>S.db.collection(`trips/${S.tripId}/people`).add({name:n,createdAt:Date.now()}))}
@@ -716,6 +754,8 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='famt'){const v=t.value.trim();if(v&&!parseAmt(v))setFE('famt','Sadece rakam yaz, örn. 125,50');else clearFE('famt')}
   if(t.id==='jcode')clearFE('jcode');
   if(t.id==='pnew'){const n=t.value.trim().toLocaleLowerCase('tr-TR');if(n&&S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n))setFE('pnew','Bu isim listede zaten var.');else clearFE('pnew')}
+  if(t.id==='ap-phone'&&S.addP){const lim=limitPhone(S.addP.dial,t.value);if(lim!==t.value.replace(/\D/g,'')&&lim!==t.value)t.value=lim;if(fe('ap-phone')&&!phoneErr(S.addP.dial,t.value))clearFE('ap-phone')}
+  if(t.id==='ap-name'&&fe('ap-name')&&t.value.trim().length>=2)clearFE('ap-name');
   if(t.id==='pf-phone'){const dial=(S.pf&&S.pf.dial)||'90',lim=limitPhone(dial,t.value);if(lim!==t.value.replace(/\D/g,'')&&lim!==t.value){t.value=lim}const n=buildPhone(dial,t.value).slice(dial.length),[,b]=phoneLen(dial);if(n.length===b){const m=pfCheck('phone',t.value);if(m)setFE('pf-phone',m);else clearFE('pf-phone')}}
   if(t.id&&/^pf-(name|phone)$/.test(t.id)&&fe(t.id)){if(!pfCheck(t.id.slice(3),t.value))clearFE(t.id)}
   if(t.id&&t.id.startsWith('acct-v-')){const up=t.value.toUpperCase();if(up!==t.value){const p=t.selectionStart;t.value=up;try{t.setSelectionRange(p,p)}catch(e){}}syncAcctInputs();const pp=t.parentElement.querySelector('.pastepop');if(pp)pp.hidden=!!t.value;if(fe(t.id)&&!acctErr(t.value))clearFE(t.id);return}
@@ -741,7 +781,7 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.dialOpen){S.dia
   if(ev.key==='Escape'&&(S.form||S.confirm||S.joinOpen)){S.confirm?S.confirm=null:S.form?S.form=null:S.joinOpen=false;renderSheet()}
   if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.pid)ev.target.blur()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
-  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose')&&ev.target!==b)return;
+  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose')&&ev.target!==b)return;
   const f=S.form;
   switch(act){
   case'open':openTrip(id,'main');break;
@@ -791,8 +831,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'acctdel':savePfInputs();S.pf.accts.splice(+id,1);for(const k of Object.keys(S.fe))if(k.startsWith('acct-v-'))delete S.fe[k];render();break;
   case'paste':{const i=+id,inp=$('#acct-v-'+i);(async()=>{try{const txt=(await navigator.clipboard.readText()||'').trim();if(!txt)throw 0;inp.value=fmtAcct(txt);{const n=$('#acct-n-'+i);if(n&&!n.value.trim()&&bankOf(txt))n.value=bankOf(txt)}syncAcctInputs();const m=acctErr(txt);if(m)setFE('acct-v-'+i,m);else clearFE('acct-v-'+i);b.hidden=true;inp.focus()}catch(e){inp.focus();setFE('acct-v-'+i,'Pano okunamadı. Alana uzun basıp Yapıştır\'ı seç.')}})();break}
   case'dialsheet':S.pf=S.pf||{};savePfInputs();S.dialOpen=true;S.dialQ='';renderSheet();setTimeout(()=>$('#dq')?.focus({preventScroll:true}),260);break;
-  case'dialpick':S.pf=S.pf||{};S.pf.dial=id;S.dialOpen=false;renderSheet();render();if(($('#pf-phone')?.value||'').trim()){const m=pfCheck('phone',$('#pf-phone')?.value||'');if(!m)clearFE('pf-phone');else setFE('pf-phone',m)}setTimeout(()=>$('#pf-phone')?.focus(),60);break;
-  case'dialclose':S.dialOpen=false;renderSheet();break;
+  case'dialpick':if(S.dialCtx==='addp'&&S.addP){S.addP.dial=id;S.dialOpen=false;S.dialCtx=null;renderSheet();if(($('#ap-phone')?.value||'').trim()){const m=phoneErr(id,$('#ap-phone').value);if(m)setFE('ap-phone',m);else clearFE('ap-phone')}setTimeout(()=>$('#ap-phone')?.focus(),60);break}
+    S.pf=S.pf||{};S.pf.dial=id;S.dialOpen=false;renderSheet();render();if(($('#pf-phone')?.value||'').trim()){const m=pfCheck('phone',$('#pf-phone')?.value||'');if(!m)clearFE('pf-phone');else setFE('pf-phone',m)}setTimeout(()=>$('#pf-phone')?.focus(),60);break;
+  case'dialclose':S.dialOpen=false;S.dialCtx=null;renderSheet();break;
+  case'addperson':addPerson(id||'people');break;
+  case'apdial':S.addP.name=$('#ap-name')?.value||'';S.addP.phone=$('#ap-phone')?.value||'';S.dialCtx='addp';S.dialOpen=true;S.dialQ='';renderSheet();setTimeout(()=>$('#dq')?.focus({preventScroll:true}),260);break;
+  case'apclose':case'apclose2':S.addP=null;renderSheet();break;
   case'cursheet':S.curSheet=id;S.curSheetQ='';S.newName=$('#tname')?.value??S.newName;renderSheet();break;
   case'cursheetclose':case'cursheetclose2':S.curSheet=null;S.curSheetQ='';renderSheet();render();break;
   case'curtoggle':{if(S.curSheet==='tcur'){const c=S.newCurs;S.newCurs=c.includes(id)?c.filter(x=>x!==id):[...c,id];if(S.newCurs.length)delete S.fe.tcur}renderSheet();break}

@@ -50,7 +50,8 @@ Slogan: **"Söz uçar, amel kalır."**
 - `trips/{id}/expenses/{eid}`: amount, cur, title, cat, payer, parts[], date, createdAt, by, editedBy, editedAt
   - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
 - `codes/{6 hane}` → tripId
-- **Kişiyi deftere bağlama** (`checkMe`): Defteri açan, katılmamış arkadaşları adıyla önceden ekleyebilir (uid'siz kişi). Katılan kişinin profil adı bunlardan biriyle birebir aynıysa sorulmadan bağlanır. Boşta kimse yoksa kişi kendiliğinden eklenir. "Sen kimsin?" paneli yalnızca boşta isimler olup adı hiçbiriyle tutmadığında çıkar.
+- **Kişi ekleme (elle sadece isim yok):** Android'de "Rehberden ekle" telefonun rehber seçicisini açar (Contact Picker API, çoklu seçim). Kişi rehberdeki adı ve numarasıyla geçici olarak eklenir; `src:'rehber'`, `addedBy`. iPhone'da (ve rehber API'si olmayan her yerde) "Kişi ekle" paneli açılır: ad + ülke kodlu telefon, ikisi de zorunlu. Aynı numara defterde varsa eklenmez. Harcama formundan eklenen kişi "Kimler arasında bölünsün?" seçimine de girer. Kod: `addPerson`, `addPeople`, `addPSheet`, `telFromContact`.
+- **Kişiyi deftere bağlama** (`checkMe`): Katılan kişinin profil numarası listedeki, henüz kimseye bağlanmamış bir kişinin numarasıyla aynıysa sorulmadan bağlanır ve **adı kişinin kendi profil adıyla güncellenir**. Numara tutmazsa ad birebir aynıysa bağlanır. Boşta kimse yoksa kişi kendiliğinden eklenir. "Sen kimsin?" paneli yalnızca boşta isimler olup adı hiçbiriyle tutmadığında çıkar.
 - `users/{authUid}`: email, `me` (profil: id, name, phone, ibans, photo), `joined[]` (katıldığı defterler), at
   - `me.id` kişinin defterlerdeki kimliği (`people.uid`). Yeni hesapta auth uid'ye eşit; hesabı sonradan bağlayan eski kullanıcılar eski id'lerini korur.
 - localStorage anahtarları: `tk_profile`, `tk_joined`, `tk_trip`, `tk_tl`, `tk_push`, `tk_onb`

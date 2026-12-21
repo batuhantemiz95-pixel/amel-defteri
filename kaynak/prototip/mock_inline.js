@@ -4,6 +4,7 @@ try{store=new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)||'null')||
 if(window.__GO){store=new Map(Object.entries(JSON.parse(JSON.stringify(SEED))));const pr=window.__PRESET||{};
  if(pr.linked){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,uid:'uBT',phone:'905321112233',iban:'TR330006100519786457841326'})}
  if(pr.whoami){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,name:'Batu'})}
+ if(pr.telmatch){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,name:'Batuş (rehber)',phone:'905321112233',src:'rehber'})}
  if(pr.t9){store.set('trips/t9',{name:'Kaş 2026',code:'208914',currencies:['TRY'],createdAt:Date.now()});store.set('codes/208914',{tripId:'t9'});store.set('trips/t9/people/q1',{name:'Batuhan Temiz',uid:'uBT',phone:'905321112233',createdAt:1})}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(store)))}catch(e){}};
 const lis=new Set(),notify=()=>{save();setTimeout(()=>lis.forEach(f=>f()),0)};
@@ -39,3 +40,10 @@ const go=()=>window.__setDb?window.__setDb({doc:D,collection:C}):setTimeout(go,2
   async confirmReset(c,p){await wait();U['demo@amel.app'].pw=p;saveU()},
   async deleteMe(){if(cur){delete U[cur.email];saveU()}setCur(null)}};
  const ga=()=>window.__setAuth?window.__setAuth(api):setTimeout(ga,20);ga()}
+
+/* Prototip: Android rehber seçicisinin taklidi (gerçek telefonda sistemin kendi rehber ekranı açılır) */
+{const FAKE=[['Ufuk Yılmaz','0532 444 55 66'],['Zeynep Kaya','0532 987 65 43'],['Mert İş','+90 555 444 33 22'],['Kuzen Ali',''],['Nino (Batum)','+995 555 12 34 56']];
+ if(!window.__IOS)navigator.contacts={select:()=>new Promise(res=>{const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;font-family:Roboto,Arial,sans-serif';
+  ov.innerHTML='<div style="background:#fff;color:#1f1f1f;width:100%;border-radius:16px 16px 0 0;padding:16px 0 24px;max-height:80%;overflow:auto"><div style="padding:0 20px 8px;font-size:18px;font-weight:600">Kişi seçin</div><div style="padding:0 20px 8px;font-size:12px;color:#666">Prototip: telefonun rehber ekranı</div>'+FAKE.map((c,i)=>'<label style="display:flex;gap:16px;align-items:center;padding:12px 20px;font-size:16px"><input type="checkbox" data-i="'+i+'" style="width:20px;height:20px"><span style="display:flex;flex-direction:column"><span>'+c[0]+'</span><span style="font-size:13px;color:#666">'+(c[1]||'Numara yok')+'</span></span></label>').join('')+'<div style="display:flex;justify-content:flex-end;gap:8px;padding:8px 20px 0"><button data-x style="padding:10px 16px;border:0;background:none;color:#0b57d0;font-size:15px;font-weight:600">İptal</button><button data-ok style="padding:10px 20px;border:0;border-radius:20px;background:#0b57d0;color:#fff;font-size:15px;font-weight:600">Seç</button></div></div>';
+  document.body.appendChild(ov);const done=v=>{ov.remove();res(v)};
+  ov.querySelector('[data-x]').onclick=()=>done([]);ov.querySelector('[data-ok]').onclick=()=>done([...ov.querySelectorAll('input:checked')].map(x=>{const c=FAKE[+x.dataset.i];return{name:[c[0]],tel:c[1]?[c[1]]:[]}}))})}}

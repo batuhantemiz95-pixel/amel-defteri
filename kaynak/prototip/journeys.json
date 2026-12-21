@@ -36,6 +36,10 @@
     "t": "Hatalı profil bilgisi"
    },
    {
+    "id": "telmatch",
+    "t": "Numaran eşleşir: adın güncellenir"
+   },
+   {
     "id": "autolink",
     "t": "Adın listede: otomatik bağlanır"
    },
@@ -129,6 +133,18 @@
    {
     "id": "edit",
     "t": "Harcamayı düzenle"
+   },
+   {
+    "id": "addp-android",
+    "t": "Kişi ekle: rehberden (Android)"
+   },
+   {
+    "id": "addp-ios",
+    "t": "Kişi ekle: ad + telefon (iPhone)"
+   },
+   {
+    "id": "addp-ios-err",
+    "t": "Kişi ekle: eksik numara"
    }
   ]
  },
