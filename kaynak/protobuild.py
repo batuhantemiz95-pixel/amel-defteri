@@ -34,10 +34,5 @@ s=s.replace('<style>','<script>\n'+early+'\n</script>\n<style>',1)
 k="render();init();\n";assert k in s;s=s.replace(k,"window.__P={S,AUTH,openTrip,openForm,gateProfile,addPay,render,renderSheet};render();init();\n",1)
 s=s.replace('</body>\n</html>','<script>\n'+late+'\n</script>\n</body>\n</html>')
 open(P('prototip','app.html'),'w',encoding='utf-8').write(s)
-# telefon çerçevesindeki adım menüsünü journeys.json'dan yeniden üret
-J=json.load(open(P('prototip','journeys.json'),encoding='utf-8'));W=open(P('prototip','index.html'),encoding='utf-8').read()
-nav=''.join(f'<div class="jr"><b>{j["j"]}</b>'+''.join(f'<button data-go="{x["id"]}"><i>{i+1}</i>{x["t"]}</button>' for i,x in enumerate(j['steps']))+'</div>' for j in J)
-opt='<option value="">Bir adımdan başla…</option>'+''.join(f'<optgroup label="{j["j"]}">'+''.join(f'<option value="{x["id"]}">{i+1}. {x["t"]}</option>' for i,x in enumerate(j['steps']))+'</optgroup>' for j in J)
-W=re.sub(r'(<p>Bir adıma dokun, prototip o ekrandan başlasın\.</p>).*?(</nav>)',lambda m:m.group(1)+nav+m.group(2),W,count=1,flags=re.S)
-W=re.sub(r'(<select class="pick" id="pick"[^>]*>).*?(</select>)',lambda m:m.group(1)+opt+m.group(2),W,count=1,flags=re.S)
-open(P('prototip','index.html'),'w',encoding='utf-8').write(W)
+# telefon çerçevesindeki adım menüsü (sekmeli): prototip/nav.py
+exec(open(P('prototip','nav.py'),encoding='utf-8').read(),{'__file__':P('prototip','nav.py')})

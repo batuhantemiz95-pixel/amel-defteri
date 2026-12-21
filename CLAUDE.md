@@ -41,7 +41,8 @@ Slogan: **"Söz uçar, amel kalır."**
 - Prototip `?go=<adım>` ile istenen adımdan başlatılabilir. Örnekler: `splash`, `welcome`, `join-sheet`, `join-profile`, `new-form`, `add`, `settle`, `profile`.
 - Adım ön ayarları `prototip/proto_early.js` (localStorage) ve `prototip/proto_late.js` (UI eylemleri) içinde.
 - Sahte veri: "Batum" defteri, kod **653617**. Push bildirimi kapalı, service worker kapalı.
-- Yeni ekran eklenince `journeys.json`'a ve `proto_*.js` dosyalarına bir adım ekle.
+- Adım menüsü üç sekmeli: **İlk kez** (FTU), **Düzenli** kullanıcı, **Uç durumlar** (hatalar, eski kayıtlar). `journeys.json` gruplu yapıda (`g`, `t`, `d`, `journeys`); menü `prototip/nav.py` ile derlemede üretilir.
+- Yeni ekran eklenince `journeys.json`'da doğru sekmeye ve `proto_*.js` dosyalarına bir adım ekle.
 
 ## Veri modeli (Firestore)
 
