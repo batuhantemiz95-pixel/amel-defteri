@@ -122,6 +122,26 @@
       "t": "Harcama ekle"
      },
      {
+      "id": "add-simple",
+      "t": "Tutar + açıklama (kategori otomatik)"
+     },
+     {
+      "id": "sub-payer",
+      "t": "Ödeyen paneli"
+     },
+     {
+      "id": "sub-split",
+      "t": "Bölüşme paneli"
+     },
+     {
+      "id": "sub-cat",
+      "t": "Kategori paneli"
+     },
+     {
+      "id": "sub-date",
+      "t": "Tarih paneli"
+     },
+     {
       "id": "edit",
       "t": "Harcamayı düzenle"
      },
