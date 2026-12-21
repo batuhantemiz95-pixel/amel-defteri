@@ -52,6 +52,7 @@ Slogan: **"Söz uçar, amel kalır."**
   - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
   - **Bölüşme (`split`):** yoksa eşit (`parts` arasında). `amt`: `w:{pid:tutar}` (toplam = tutar olmalı). `rat`: `w:{pid:pay}` (pay ya da yüzde; tutar oranla bölünür). `adj`: eşit + düzeltme, `adj:{pid:±tutar}` (`parts` arasında). `items`: `items:[{t,amt,ps[]}]` + `extra` (servis/bahşiş, kalemlere oranla dağılır); `amount` = kalemler + extra.
   - **Birden fazla ödeyen:** `pays:{pid:tutar}` (toplam = tutar); `payer` en çok ödeyen (gösterim için). `parts` her zaman pay alanların listesi.
+  - **Harcama formu sırası:** para birimi → tutar → Kimler arasında bölünsün? (bölüşme sekmeleri) → Kim ödedi? → Açıklama → Kategori → Tarih.
   - Hesap `sharesOf(e)` ve `paysOf(e)` üzerinden yapılır (`stats`). Formda: `splitBody`, `payBody`, `formExp`, `splitCheck`, `payCheck`, `updSplit`.
 - `codes/{6 hane}` → tripId
 - **Kişi ekleme (elle sadece isim yok):** Android'de "Rehberden ekle" telefonun rehber seçicisini açar (Contact Picker API, çoklu seçim). Kişi rehberdeki adı ve numarasıyla geçici olarak eklenir; `src:'rehber'`, `addedBy`. iPhone'da (ve rehber API'si olmayan her yerde) "Kişi ekle" paneli açılır: ad + ülke kodlu telefon, ikisi de zorunlu. Aynı numara defterde varsa eklenmez. Harcama formundan eklenen kişi "Kimler arasında bölünsün?" seçimine de girer. Kod: `addPerson`, `addPeople`, `addPSheet`, `telFromContact`.

@@ -488,11 +488,11 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   <h3>${f.id?'Harcamayı düzenle':'Harcama ekle'}</h3>${info?`<p class="info">${info}</p>`:''}
   <div class="chips" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>
   <label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.split==='items'?(itemsTotal(f)?String(itemsTotal(f)).replace('.',','):''):f.amount)}" aria-label="Tutar" autocomplete="off" ${ro||f.split==='items'?'readonly':''} ${ro?'disabled':''}></label>${feHtml('famt')}
-  <div class="fld"><label for="ftitle">Açıklama</label><input class="inp" id="ftitle" placeholder="Örn. Akşam yemeği" value="${esc(f.title)}" maxlength="60" autocomplete="off" ${ro?'disabled':''}></div>
-  <div class="fld"><span class="lbl">Kategori</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div></div>
-  <div class="fld"><span class="lbl">Kim ödedi?</span>${payBody(f,P,ro)}${feHtml('payer')}</div>
   <div class="fld"><span class="lbl" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>Kimler arasında bölünsün?</span><span class="mini" id="ph">${esc(perHead())}</span></span>
   ${splitBody(f,P,ro)}${feHtml('parts')}</div>
+  <div class="fld"><span class="lbl">Kim ödedi?</span>${payBody(f,P,ro)}${feHtml('payer')}</div>
+  <div class="fld"><label for="ftitle">Açıklama</label><input class="inp" id="ftitle" placeholder="Örn. Akşam yemeği" value="${esc(f.title)}" maxlength="60" autocomplete="off" ${ro?'disabled':''}></div>
+  <div class="fld"><span class="lbl">Kategori</span><div class="chips">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div></div>
   <div class="fld"><label for="fdate">Tarih</label><input class="inp" type="date" id="fdate" value="${esc(f.date)}" ${ro?'disabled':''}></div>
   <div class="acts"><button type="button" class="btn ghost" data-act="cancel">Vazgeç</button>${ro?'':`<button class="btn" type="submit" id="fsave" ${canSave()?'':'disabled'}>Kaydet</button>`}</div>
   ${f.id&&!ro?'<button type="button" class="lnk" style="color:var(--neg);align-self:center" data-act="delexp">Harcamayı sil</button>':''}
