@@ -126,6 +126,26 @@
       "t": "Harcamayı düzenle"
      },
      {
+      "id": "split-amt",
+      "t": "Bölüşme: tutarla"
+     },
+     {
+      "id": "split-rat",
+      "t": "Bölüşme: oranla (pay / yüzde)"
+     },
+     {
+      "id": "split-adj",
+      "t": "Bölüşme: eşit + düzeltme"
+     },
+     {
+      "id": "split-items",
+      "t": "Bölüşme: kalem kalem"
+     },
+     {
+      "id": "pay-multi",
+      "t": "Birden fazla kişi ödedi"
+     },
+     {
       "id": "addp-android",
       "t": "Kişi ekle: rehberden (Android)"
      },
@@ -240,6 +260,10 @@
      {
       "id": "pin-error",
       "t": "Şifre: kolay tahmin edilen 6 rakam"
+     },
+     {
+      "id": "split-amt-err",
+      "t": "Tutarla bölüşme: toplam tutmuyor"
      }
     ]
    },

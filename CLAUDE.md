@@ -50,6 +50,9 @@ Slogan: **"Söz uçar, amel kalır."**
 - `trips/{id}/people/{pid}`: name, uid, phone, photo, tokens, `iban` (ilk hesap), `ibans: [{name, v}]` (hesap adı + IBAN; en fazla 5)
 - `trips/{id}/expenses/{eid}`: amount, cur, title, cat, payer, parts[], date, createdAt, by, editedBy, editedAt
   - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
+  - **Bölüşme (`split`):** yoksa eşit (`parts` arasında). `amt`: `w:{pid:tutar}` (toplam = tutar olmalı). `rat`: `w:{pid:pay}` (pay ya da yüzde; tutar oranla bölünür). `adj`: eşit + düzeltme, `adj:{pid:±tutar}` (`parts` arasında). `items`: `items:[{t,amt,ps[]}]` + `extra` (servis/bahşiş, kalemlere oranla dağılır); `amount` = kalemler + extra.
+  - **Birden fazla ödeyen:** `pays:{pid:tutar}` (toplam = tutar); `payer` en çok ödeyen (gösterim için). `parts` her zaman pay alanların listesi.
+  - Hesap `sharesOf(e)` ve `paysOf(e)` üzerinden yapılır (`stats`). Formda: `splitBody`, `payBody`, `formExp`, `splitCheck`, `payCheck`, `updSplit`.
 - `codes/{6 hane}` → tripId
 - **Kişi ekleme (elle sadece isim yok):** Android'de "Rehberden ekle" telefonun rehber seçicisini açar (Contact Picker API, çoklu seçim). Kişi rehberdeki adı ve numarasıyla geçici olarak eklenir; `src:'rehber'`, `addedBy`. iPhone'da (ve rehber API'si olmayan her yerde) "Kişi ekle" paneli açılır: ad + ülke kodlu telefon, ikisi de zorunlu. Aynı numara defterde varsa eklenmez. Harcama formundan eklenen kişi "Kimler arasında bölünsün?" seçimine de girer. Kod: `addPerson`, `addPeople`, `addPSheet`, `telFromContact`.
 - **Kişiyi deftere bağlama** (`checkMe`): Katılan kişinin profil numarası listedeki, henüz kimseye bağlanmamış bir kişinin numarasıyla aynıysa sorulmadan bağlanır ve **adı kişinin kendi profil adıyla güncellenir**. Numarası olmayan eski kayıtlar için ad birebir aynıysa bağlanır. Eşleşme yoksa kişi deftere yeni kişi olarak kendiliğinden eklenir. "Sen kimsin?" paneli kaldırıldı; kişiye hiç sorulmaz.
