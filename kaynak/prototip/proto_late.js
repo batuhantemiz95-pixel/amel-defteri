@@ -16,6 +16,9 @@
   case'pw-reset':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';$('[data-act=pwreset]').click();break;
   case'legacy':break;
   case'logout':S.view='profile';P.render();await wait(150);$('[data-act=logout]')?.scrollIntoView({block:'center'});$('[data-act=logout]')?.click();break;
+  case'join-verify':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();break;
+  case'new-verify':S.pending={type:'newopen'};P.gateProfile();break;
+  case'verify-wait':S.pending={type:'newopen'};P.gateProfile();await wait(150);$('[data-act=vcheck]')?.click();break;
   case'whoami':await openT('t1');break;
   case'trip':await openT('t1');break;
   case'new-form':S.view='new';S.newName='';P.render();break;

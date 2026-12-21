@@ -60,11 +60,14 @@ Slogan: **"Söz uçar, amel kalır."**
 - Hesap, ilk gerektiği anda istenir. "Deftere katıl" akışında kod → **Hesap oluştur** → Seni tanıyalım. "Defter aç" akışında **Hesap oluştur** → Seni tanıyalım → form. Karşılama ekranında "Hesabın var mı? Giriş yap" bağlantısı var.
 - Profilde hesap kartı: e-posta ve "Çıkış yap" (onaylı). Hesabı olmayan eski kullanıcılar ana ekranda "Defterlerini güvenceye al" kartı görür.
 - Hatalar alanın altında gösterilir: e-posta biçimi, şifre en az 8 karakter, "Bu e-postayla zaten bir hesap var", "E-posta ya da şifre yanlış". Şifrede göster/gizle var. "Şifremi unuttum" Firebase'den yenileme e-postası yollar.
+- **E-posta doğrulama (bağlantıyla):** Kayıttan sonra "E-postanı doğrula" ekranı açılır. Uygulama 4 saniyede bir ve uygulamaya geri dönülünce doğrulamayı kendisi kontrol eder; doğrulanınca kaldığı adımdan devam eder. "Doğruladım", "Bağlantıyı tekrar gönder" (60 sn bekleme) ve "E-postayı değiştir" (doğrulanmamış hesabı siler) var. Doğrulanmamış hesapla giriş yapan da bu ekrana düşer.
+- **Maildeki bağlantılar uygulamaya gelir:** `?mode=verifyEmail|resetPassword&oobCode=…` (`ACT`, `runAction`). Doğrulama sonucu ekranı `vActDone`, yeni şifre ekranı `vNewPw`; yeni şifre kaydedilince otomatik giriş yapılır. Android'de kurulu uygulama bağlantıyla doğrudan açılır. iPhone'da bağlantı Safari'de açılır; uygulamaya dönülünce doğrulama algılanır.
 - Kod: `kaynak/src/app.js` içinde `AUTH`, `vAccount`, `submitAcct`, `afterAuth`, `syncUser`. Firebase tarafı `module.html` içinde `window.__setAuth`. Prototipte sahte hesap sistemi var (`mock_inline.js`; deneme hesabı demo@amel.app / amel1234).
 - **Canlıya çıkmadan önce Firebase konsolunda yapılacaklar:**
   1. Authentication → Sign-in method → **Email/Password** açılmalı.
-  2. Authentication → Templates bölümünde e-posta dili Türkçe yapılabilir.
-  3. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
+  2. Authentication → Templates: dil Türkçe, gönderen adı "Amel Defteri". **Customize action URL** = `https://batuhantemiz95-pixel.github.io/amel-defteri/` (doğrulama ve şifre bağlantıları uygulamaya gelsin).
+  3. Authentication → Settings → Authorized domains listesinde `batuhantemiz95-pixel.github.io` olmalı.
+  4. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
 
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 

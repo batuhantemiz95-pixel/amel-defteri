@@ -24,6 +24,10 @@
     "t": "Hesap oluştur"
    },
    {
+    "id": "join-verify",
+    "t": "E-postanı doğrula"
+   },
+   {
     "id": "join-profile",
     "t": "Seni tanıyalım"
    },
@@ -47,6 +51,10 @@
    {
     "id": "new-account",
     "t": "Hesap oluştur"
+   },
+   {
+    "id": "new-verify",
+    "t": "E-postanı doğrula"
    },
    {
     "id": "new-profile",
@@ -74,6 +82,18 @@
     "t": "Hesap oluştur: hatalar"
    },
    {
+    "id": "verify-wait",
+    "t": "Doğruladım: henüz değil"
+   },
+   {
+    "id": "act-verify",
+    "t": "Maildeki bağlantı açıldı"
+   },
+   {
+    "id": "act-expired",
+    "t": "Bağlantının süresi dolmuş"
+   },
+   {
     "id": "login",
     "t": "Giriş yap (silip yükledikten sonra)"
    },
@@ -84,6 +104,10 @@
    {
     "id": "pw-reset",
     "t": "Şifremi unuttum"
+   },
+   {
+    "id": "act-reset",
+    "t": "Yeni şifre belirle"
    },
    {
     "id": "legacy",

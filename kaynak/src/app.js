@@ -380,7 +380,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
-  let h=S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
+  let h=S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
   if(!S.canWrite)h='<div class="note">Sadece görüntüleme yetkin var.</div>'+h;
   if(S.err)h=`<div class="note" style="border-color:var(--neg);color:var(--neg)">${esc(S.err)}</div>`+h;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
@@ -472,7 +472,7 @@ async function loadCloud(){const d=userDoc();if(!d)return null;try{const g=await
 function applyCloud(c){if(!c||!c.me||!c.me.name)return false;S.me=c.me;ls.set('tk_profile',JSON.stringify(S.me));S.synced={};
   setJoined([...(c.joined||[]),...(S.joined||[])]);if(S.db)syncTrips();return true}
 async function onAuth(u){const had=AUTH.u;AUTH.u=u;AUTH.ready=true;
-  if(u&&!AUTH.flow){if(!S.me){const c=await loadCloud();if(applyCloud(c)){S.first=true;if(S.view==='account')S.view='trips'}}else if(!had)syncUser()}
+  if(u&&!AUTH.flow&&u.verified!==false){if(!S.me){const c=await loadCloud();if(applyCloud(c)){S.first=true;if(S.view==='account')S.view='trips'}}else if(!had)syncUser()}
   if(!S.dirty){render();if(S.joinOpen||S.form)renderSheet()}}
 function openAcct(mode){S.acct={mode:mode||'signup',email:(S.acct&&S.acct.email)||''};for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];
   S.view='account';render();scrollTo(0,0);setTimeout(()=>$('#ac-email')?.focus(),80)}
@@ -497,8 +497,9 @@ async function submitAcct(){const a=S.acct||(S.acct={mode:'signup'});const em=($
   a.busy=true;AUTH.flow=true;render();
   try{if(a.mode==='signup')await api.signUp(em,pw);else await api.signIn(em,pw)}
   catch(err){AUTH.flow=false;a.busy=false;const m=AUTH_ERR(err&&err.code,a.mode);S.fe[m[0]]=m[1];render();setTimeout(()=>$('#'+m[0])?.focus(),30);return}
-  a.busy=false;await afterAuth()}
+  a.busy=false;if(a.mode==='signup'){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>setTimeout(r,40));S.acct=null;AUTH.flow=false;startVerify(true);return}await afterAuth()}
 async function afterAuth(){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>setTimeout(r,40));
+  if(AUTH.u&&AUTH.u.verified===false){S.acct=null;AUTH.flow=false;startVerify(false);return}
   const p=S.pending;const c=await loadCloud();S.acct=null;AUTH.flow=false;
   if(applyCloud(c)){}else if(S.me){syncUser()}
   if(!S.me){gateProfile();return}
@@ -517,6 +518,60 @@ function logout(){ask('Çıkış yap','Bu telefonda oturumun kapanır. Defterler
   for(const k of['tk_profile','tk_joined','tk_trip','tk_tl'])ls.set(k,'');S.me=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Çıkış yapıldı')},'Çıkış yap')}
 const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div><button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button></div>`
   :AUTH.ready?`<div class="card" style="gap:12px"><div class="col" style="gap:4px"><b>Hesabın yok</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span></div><button type="button" class="btn w" data-act="acctlink">Hesap oluştur</button></div>`:'';
+
+
+/* ---------- e-posta doğrulama ve maildeki bağlantılar ----------
+   Maildeki bağlantılar Firebase'in sayfasına değil uygulamaya gelir (?mode=verifyEmail|resetPassword&oobCode=…).
+   Android'de kurulu uygulama bağlantıyla doğrudan açılır. iPhone'da Safari'de açılır; uygulamaya dönülünce doğrulama kendiliğinden algılanır. */
+const ACT=(()=>{try{const q=new URLSearchParams(location.search);const m=q.get('mode'),c=q.get('oobCode');if(m&&c){history.replaceState(null,'',location.pathname);return{mode:m,code:c}}}catch(e){}return null})();
+const MAILIC='<svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="8" fill="var(--card2)" stroke="var(--ink)" stroke-width="3"/><path d="M9 19l23 17 23-17" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="16" r="9" fill="var(--gold)"/></svg>';
+let vTimer=null;
+function startVerify(sendNow){S.vf={sentAt:sendNow?Date.now():(S.vf&&S.vf.sentAt)||0,err:''};S.view='verify';
+  if(sendNow&&AUTH.api&&AUTH.api.sendVerification)AUTH.api.sendVerification().catch(()=>{});
+  render();scrollTo(0,0);clearInterval(vTimer);vTimer=setInterval(()=>{if(S.view!=='verify'){clearInterval(vTimer);return}checkVerified(false);const r=$('#vresend');if(r)r.outerHTML=resendBtn()},4000)}
+const resendLeft=()=>Math.max(0,60-Math.floor((Date.now()-((S.vf&&S.vf.sentAt)||0))/1000));
+const resendBtn=()=>{const l=resendLeft();return `<button type="button" id="vresend" class="lnk" style="align-self:center" data-act="vresend" ${l?'disabled aria-disabled="true"':''}>${l?`Tekrar gönder <span class="soft">(${l} sn)</span>`:'Bağlantıyı tekrar gönder'}</button>`};
+async function checkVerified(manual){if(!AUTH.api||!AUTH.u)return;let u=null;try{u=await AUTH.api.reload()}catch(e){if(manual){S.vf.err='Kontrol edemedik. İnterneti kontrol edip tekrar dene.';render()}return}
+  if(u)AUTH.u=u;if(u&&u.verified){clearInterval(vTimer);S.vf=null;toast('E-postan doğrulandı');afterAuth();return}
+  if(manual){S.vf.err='Henüz doğrulanmamış görünüyor. Maildeki bağlantıya bastın mı? Gelmediyse gereksiz klasörüne de bak.';render()}}
+function vVerify(){const v=S.vf||{};const em=AUTH.u&&AUTH.u.email||'';
+  return `${topBar('E-postanı doğrula',S.pending&&S.pending.type==='join'?esc(S.pending.name+' defterine katılıyorsun'):'Son bir adım','','vback')}
+  <div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:16px">
+    ${MAILIC}
+    <div class="col" style="gap:8px"><p style="margin:0;font-size:16px;line-height:1.5"><b>${esc(em)}</b> adresine bir doğrulama bağlantısı gönderdik.</p>
+    <p class="small" style="margin:0">Maildeki bağlantıya bas, sonra buraya dön. Doğrulandığını kendimiz anlayıp devam edeceğiz.</p></div>
+    ${v.err?`<p class="err" role="alert" style="margin:0;justify-content:center">${esc(v.err)}</p>`:''}
+    ${window.__PROTO?`<button type="button" class="btn dashed w" style="font-size:14px;color:var(--gold);border-color:rgba(255,209,102,.5)" data-act="protoverify">Prototip: maildeki bağlantıya bas</button>`:''}
+    <div class="col" style="gap:4px;align-items:center">${resendBtn()}<button type="button" class="lnk" data-act="vchange">E-postayı değiştir</button></div>
+  </div>
+  <button class="fab" type="button" data-act="vcheck">Doğruladım</button>`}
+async function runAction(){const a=ACT;if(!a)return;S.first=false;const api=await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),10000))]);
+  if(a.mode==='verifyEmail'){S.view='actdone';S.act={kind:'verify',busy:true};render();
+    try{await api.applyCode(a.code);S.act={kind:'verify',ok:true};if(AUTH.u){try{const u=await api.reload();if(u)AUTH.u=u}catch(e){}}}
+    catch(e){S.act={kind:'verify',ok:false}}render()}
+  else if(a.mode==='resetPassword'){S.view='newpw';S.np={code:a.code,busy:true};render();
+    try{S.np.email=await api.verifyReset(a.code);S.np.busy=false}catch(e){S.np={bad:true}}render();setTimeout(()=>$('#np-pw')?.focus(),80)}}
+function vActDone(){const a=S.act||{};const ok=a.ok;
+  if(a.busy)return `<div class="col" style="gap:16px;align-items:center;text-align:center;padding-top:96px"><span class="mut">Doğrulanıyor…</span></div>`;
+  return `<div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:64px">
+    ${ok?svgBox('m3',140):MAILIC}
+    <div class="col" style="gap:8px"><h1 style="font-size:24px;margin:0">${ok?'E-postan doğrulandı':'Bu bağlantı artık geçerli değil'}</h1>
+    <p class="small" style="margin:0">${ok?'Telefonunda Amel Defteri açıksa ona geri dönebilirsin; kaldığın yerden devam edecek.':'Süresi dolmuş ya da daha önce kullanılmış olabilir. Uygulamada "Bağlantıyı tekrar gönder"e basıp yenisini iste.'}</p></div></div>
+  <button class="fab" type="button" data-act="actcont">${ok&&AUTH.u&&!S.me?'Devam et':'Amel Defteri\'ni aç'}</button>`}
+function vNewPw(){const n=S.np||{};
+  if(n.bad)return `<div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:64px">${MAILIC}<div class="col" style="gap:8px"><h1 style="font-size:24px;margin:0">Bu bağlantı artık geçerli değil</h1><p class="small" style="margin:0">Süresi dolmuş ya da kullanılmış olabilir. Girişte "Şifremi unuttum"a basıp yenisini iste.</p></div></div><button class="fab" type="button" data-act="login">Giriş yap</button>`;
+  const eP=fe('np-pw');
+  return `<div class="top"><div class="ttl"><b>Yeni şifre belirle</b>${n.email?`<span>${esc(n.email)}</span>`:''}</div></div>
+  <form id="fnewpw" class="col" style="gap:24px" novalidate>
+    <div class="fld"><label for="np-pw">Yeni şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="np-pw" type="${n.show?'text':'password'}" autocomplete="new-password" value="${esc(n.pw||'')}" placeholder="En az 8 karakter" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="npshow" aria-label="${n.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${n.show?'true':'false'}">${n.show?EYEOFF:EYE}</button></div>${feHtml('np-pw')}</div>
+    <button class="fab" type="submit" ${n.busy?'disabled aria-busy="true"':''}>${n.busy?'Bekle…':'Şifreyi kaydet'}</button></form>`}
+async function submitNewPw(){const n=S.np||{};const pw=$('#np-pw')?.value||'';n.pw=pw;
+  if(pw.length<8){S.fe['np-pw']=pw?`Şifre en az 8 karakter olmalı. Şu an ${pw.length}.`:'Yeni şifreni yaz, en az 8 karakter.';render();setTimeout(()=>$('#np-pw')?.focus(),30);return}
+  delete S.fe['np-pw'];n.busy=true;render();
+  try{await AUTH.api.confirmReset(n.code,pw)}catch(e){n.busy=false;const c=String(e&&e.code||'');S.fe['np-pw']=c.includes('weak')?'Bu şifre çok zayıf, biraz daha uzun olsun.':c.includes('expired')||c.includes('invalid-action')?'Bağlantının süresi dolmuş. Girişte "Şifremi unuttum"a basıp yenisini iste.':'Kaydedemedik, bir kez daha dener misin?';render();return}
+  // yeni şifreyle hemen giriş yap
+  try{AUTH.flow=true;await AUTH.api.signIn(n.email,pw);S.np=null;toast('Şifren değişti');await afterAuth()}catch(e){AUTH.flow=false;S.np=null;S.acct={mode:'login',email:n.email};S.view='account';render();toast('Şifren değişti, şimdi giriş yap')}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='verify')checkVerified(false)});
 
 function getJoined(){try{const j=JSON.parse(ls.get('tk_joined')||'null');if(Array.isArray(j))return j.filter(x=>typeof x==='string')}catch(e){}
   const last=ls.get('tk_trip');return last?[last]:[]}
@@ -551,6 +606,7 @@ async function init(){
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='Bağlantı kurulamadı. İnterneti kontrol edip uygulamayı yeniden aç.';render();return}
   setJoined(getJoined());
+  if(ACT)runAction();
   Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),10000))]).then(api=>{if(!api){AUTH.api=false;AUTH.ready=true;render();return}AUTH.api=api;api.onChange(onAuth)});
   if(!S.joined.length){S.loading=false;render();return}
   setTimeout(()=>{if(S.loading){S.slow=true;render()}},8000);
@@ -581,6 +637,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     createTrip(n,[...S.newCurs],f.querySelector('button[type=submit]'))}
   if(f.id==='fprofile')saveProfile();
   if(f.id==='facct')submitAcct();
+  if(f.id==='fnewpw')submitNewPw();
   if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){setFE('jcode','Kod 6 haneli olmalı. Şu an '+c.length+' rakam var.');return i.focus()}
     i.blur();if(S.me)return joinCode(c);
     // profil yoksa önce kodu doğrula, sonra adını sor
@@ -591,7 +648,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     if(S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n.toLocaleLowerCase('tr-TR')))return setFE('pnew','Bu isim listede zaten var.');
     i.value='';w(()=>S.db.collection(`trips/${S.tripId}/people`).add({name:n,createdAt:Date.now()}))}
   if(f.id==='fexp')saveExp()});
-function gateProfile(){if(!AUTH.u&&AUTH.api!==false){S.acct=null;openAcct('signup');return}S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);setTimeout(()=>$('#pf-name')?.focus(),80)}
+function gateProfile(){if(!AUTH.u&&AUTH.api!==false){S.acct=null;openAcct('signup');return}if(AUTH.u&&AUTH.u.verified===false){startVerify(false);return}S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);setTimeout(()=>$('#pf-name')?.focus(),80)}
 function createTrip(n,curs,btn){if(btn)btn.disabled=true;toast('Defter açılıyor…');
     (async()=>{try{const id=S.db.collection('trips').doc().id;const code=await claimCode(id);
       await timed(S.db.doc(`trips/${id}`).setWait({name:n,code,disp:'TRY',currencies:curs,rates:Object.fromEntries(curs.filter(k=>k!=='TRY').map(k=>[k,DEF[k]])),createdAt:Date.now()}));S.newCurs=[];S.newName='';
@@ -698,6 +755,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'acctswitch':{const a=S.acct||{};a.email=($('#ac-email')?.value||a.email||'').trim();a.pw='';a.info='';S.acct={mode:a.mode==='login'?'signup':'login',email:a.email};for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];render();setTimeout(()=>$(S.acct.email?'#ac-pw':'#ac-email')?.focus(),40);break}
   case'pwshow':{const a=S.acct||(S.acct={});a.pw=$('#ac-pw')?.value||'';a.email=$('#ac-email')?.value||a.email;a.show=!a.show;render();const i=$('#ac-pw');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}break}
   case'pwreset':pwReset();break;
+  case'vcheck':checkVerified(true);break;
+  case'vresend':if(resendLeft())break;S.vf.sentAt=Date.now();S.vf.err='';AUTH.api&&AUTH.api.sendVerification().catch(()=>{});render();toast('Bağlantıyı tekrar gönderdik');break;
+  case'vchange':case'vback':{clearInterval(vTimer);const em=AUTH.u&&AUTH.u.email||'';(async()=>{try{act==='vchange'?await AUTH.api.deleteMe():await AUTH.api.signOut()}catch(e){try{await AUTH.api.signOut()}catch(e2){}}AUTH.u=null;S.vf=null;if(act==='vchange'){S.acct={mode:'signup',email:em};S.view='account';render();setTimeout(()=>{const i=$('#ac-email');if(i){i.focus();i.select()}},60)}else{const p=S.pending;S.pending=null;S.view='trips';render();if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}}})();break}
+  case'protoverify':window.__protoVerify&&window.__protoVerify();break;
+  case'npshow':{const n=S.np||{};n.pw=$('#np-pw')?.value||'';n.show=!n.show;render();$('#np-pw')?.focus();break}
+  case'actcont':S.act=null;if(AUTH.u&&AUTH.u.verified&&!S.me){afterAuth()}else{S.view='trips';render()}break;
   case'logout':logout();break;
   case'acctcancel':{const p=S.pending;S.pending=null;S.acct=null;for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];S.view=S.tripId?'main':S.me?'profile':'trips';if(S.view==='profile'){S.pf=null}render();scrollTo(0,0);if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}break}
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;

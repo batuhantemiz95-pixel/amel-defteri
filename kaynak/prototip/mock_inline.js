@@ -19,15 +19,22 @@ const C=(path,o)=>({orderBy:f=>C(path,f),onSnapshot:f=>{const g=()=>{let ks=kids
 window.__protoReset=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('tk_')||k===KEY||k==='ad_proto_auth')localStorage.removeItem(k)}catch(e){}location.replace(location.pathname)};
 const go=()=>window.__setDb?window.__setDb({doc:D,collection:C}):setTimeout(go,20);go()}
 
-/* Prototip: sahte hesap sistemi (e-posta + şifre). Hesaplar bu tarayıcıda "sunucu" gibi durur; oturum tk_auth'ta. Deneme hesabı: demo@amel.app / amel1234 */
+/* Prototip: sahte hesap sistemi (e-posta + şifre + doğrulama). Hesaplar bu tarayıcıda "sunucu" gibi durur; oturum tk_auth'ta. Deneme hesabı: demo@amel.app / amel1234 */
 {const AK='ad_proto_auth',SK='tk_auth';let U={};try{U=JSON.parse(localStorage.getItem(AK)||'null')||{}}catch(e){}
- U['demo@amel.app']=U['demo@amel.app']||{uid:'uBT',pw:'amel1234'};const saveU=()=>{try{localStorage.setItem(AK,JSON.stringify(U))}catch(e){}};saveU();
+ U['demo@amel.app']=U['demo@amel.app']||{uid:'uBT',pw:'amel1234',v:true};const saveU=()=>{try{localStorage.setItem(AK,JSON.stringify(U))}catch(e){}};saveU();
  let cur=null;try{cur=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+ const who=e=>({uid:U[e].uid,email:e,verified:!!U[e].v});if(cur&&U[cur.email])cur=who(cur.email);
  const L=new Set(),emit=()=>L.forEach(f=>f(cur)),setCur=c=>{cur=c;try{c?localStorage.setItem(SK,JSON.stringify(c)):localStorage.removeItem(SK)}catch(e){}emit()};
  const err=c=>Object.assign(new Error(c),{code:'auth/'+c}),wait=()=>new Promise(r=>setTimeout(r,450));
+ window.__PROTO=true;window.__protoVerify=()=>{if(cur&&U[cur.email]){U[cur.email].v=true;saveU()}};
  const api={onChange:f=>{L.add(f);setTimeout(()=>f(cur),0);return()=>L.delete(f)},
-  async signUp(e,p){await wait();if(U[e])throw err('email-already-in-use');if(p.length<6)throw err('weak-password');U[e]={uid:'a'+Date.now().toString(36),pw:p};saveU();setCur({uid:U[e].uid,email:e})},
-  async signIn(e,p){await wait();if(!U[e]||U[e].pw!==p)throw err('invalid-credential');setCur({uid:U[e].uid,email:e})},
-  async reset(e){await wait()},
-  async signOut(){setCur(null)}};
+  async signUp(e,p){await wait();if(U[e])throw err('email-already-in-use');if(p.length<6)throw err('weak-password');U[e]={uid:'a'+Date.now().toString(36),pw:p,v:false};saveU();setCur(who(e))},
+  async signIn(e,p){await wait();if(!U[e]||U[e].pw!==p)throw err('invalid-credential');setCur(who(e))},
+  async reset(e){await wait()},async signOut(){setCur(null)},
+  async sendVerification(){},
+  async reload(){if(!cur||!U[cur.email])return null;cur=who(cur.email);try{localStorage.setItem(SK,JSON.stringify(cur))}catch(e){}return cur},
+  async applyCode(c){await wait();if(c==='gecersiz')throw err('invalid-action-code');if(cur&&U[cur.email]){U[cur.email].v=true;saveU();cur=who(cur.email)}},
+  async verifyReset(c){await wait();if(c==='gecersiz')throw err('invalid-action-code');return 'demo@amel.app'},
+  async confirmReset(c,p){await wait();U['demo@amel.app'].pw=p;saveU()},
+  async deleteMe(){if(cur){delete U[cur.email];saveU()}setCur(null)}};
  const ga=()=>window.__setAuth?window.__setAuth(api):setTimeout(ga,20);ga()}

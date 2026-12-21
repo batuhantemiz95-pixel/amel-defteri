@@ -1,11 +1,14 @@
 /* Prototip: yolculuk adımına atlama. ?go=<adım> ile açılınca durumu o adıma hazırlar */
 (function(){const m=/[?&#]go=([\w-]+)/.exec(location.search+location.hash);if(!m)return;const go=m[1];window.__GO=go;
  const ME={id:'uBT',name:'Batuhan Temiz',phone:'905321112233',iban:'TR330006100519786457841326'};
- const noProfile=['splash','welcome','join-sheet','join-account','join-profile','join-error','new-account','new-profile','account-error','login','login-error','pw-reset'];
+ const unverified=['join-verify','new-verify','verify-wait','act-verify','act-expired'];
+ const noProfile=[...unverified,'act-reset','splash','welcome','join-sheet','join-account','join-profile','join-error','new-account','new-profile','account-error','login','login-error','pw-reset'];
  const authOnly=['join-profile','join-error','new-profile'];
  const notJoined=[...noProfile,'new-form'];
  try{for(const k of Object.keys(localStorage))if(k.startsWith('tk_')||k==='ad_proto_store'||k==='ad_proto_auth')localStorage.removeItem(k);
   if(!noProfile.includes(go)&&go!=='legacy')localStorage.setItem('tk_auth',JSON.stringify({uid:'uBT',email:'demo@amel.app'}));
+  if(unverified.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uAli',email:'ali@mail.com',verified:false}));localStorage.setItem('ad_proto_auth',JSON.stringify({'ali@mail.com':{uid:'uAli',pw:'amel1234',v:false}}))}
+  if(go==='act-verify'||go==='act-expired'||go==='act-reset')history.replaceState(null,'',location.pathname+'?mode='+(go==='act-reset'?'resetPassword':'verifyEmail')+'&oobCode='+(go==='act-expired'?'gecersiz':'abc123'));
   if(authOnly.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uYeni',email:'yeni@amel.app'}));localStorage.setItem('ad_proto_auth',JSON.stringify({'yeni@amel.app':{uid:'uYeni',pw:'amel1234'}}))}
   if(!noProfile.includes(go))localStorage.setItem('tk_profile',JSON.stringify(ME));
   if(!notJoined.includes(go)&&!['created','empty','profile','legacy'].includes(go)){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.setItem('tk_trip','t1')}
