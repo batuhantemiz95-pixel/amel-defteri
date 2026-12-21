@@ -64,7 +64,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - **Metin alanları:**
   - Yazarken sağda temizleme ×'i çıkar.
   - IBAN alanında Yapıştır butonu var.
-  - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır.
+  - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır. Hane sayısı ülkeye göre sınırlı (`DIALS` içinde min–max; TR 10, GE 9, DE 10–11…). Fazla hane yazılamaz, eksikse alanın altında hata çıkar.
   - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
 - Metin butonları altı çizili olmaz. Sürüm yazısı ya da altbilgi gösterilmez.
 - **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir.
