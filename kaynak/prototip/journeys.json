@@ -119,31 +119,35 @@
     "steps": [
      {
       "id": "add",
-      "t": "Harcama ekle"
+      "t": "Adım 1: tutar"
      },
      {
       "id": "add-simple",
-      "t": "Tutar + açıklama (kategori otomatik)"
+      "t": "Adım 2: açıklama (kategori otomatik)"
      },
      {
       "id": "sub-payer",
-      "t": "Ödeyen paneli"
+      "t": "Adım 3: kim ödedi?"
      },
      {
       "id": "sub-split",
-      "t": "Bölüşme paneli"
+      "t": "Adım 4: nasıl bölünsün?"
      },
      {
       "id": "sub-cat",
-      "t": "Kategori paneli"
+      "t": "Adım 2: kategori seçilmemiş"
+     },
+     {
+      "id": "sub-sum",
+      "t": "Özet ekranı"
      },
      {
       "id": "sub-date",
-      "t": "Tarih paneli"
+      "t": "Özet: tarih seçimi"
      },
      {
       "id": "edit",
-      "t": "Harcamayı düzenle"
+      "t": "Harcamayı düzenle (özetten)"
      },
      {
       "id": "split-amt",
