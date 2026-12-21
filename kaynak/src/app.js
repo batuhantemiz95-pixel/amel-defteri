@@ -102,6 +102,7 @@ async function w(fn){if(!S.db)return toast('İnternet yok. Yazdıkların bağlan
 
 
 /* ---------- bölüşme yöntemleri: Eşit · Tutar · Oran (pay ya da yüzde) · Düzelt (eşit ± fark) · Kalem; birden fazla ödeyen ---------- */
+const CAMIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const SPLITS=[['eq','Eşit'],['amt','Tutar'],['rat','Oran'],['adj','Düzelt'],['items','Kalem']];
 const SPLIT_LBL={amt:'tutarla',rat:'oranla',adj:'düzeltmeli',items:'kalem kalem'};
 const sgnAmt=v=>{v=String(v??'').trim();if(!v)return 0;const neg=/^[-−]/.test(v);const x=parseAmt(v.replace(/^[-−+]/,''));return x?(neg?-x:x):0};
@@ -459,7 +460,7 @@ function splitBody(f,P,ro){const e=formExp(f),sh=sharesOf(e),tot=e.amount||1;con
   else if(f.split==='amt')b=`<div class="srows" id="parts">${P.map(p=>row(p,f.w[p.id],'0','sw')).join('')}</div>${ro?'':addChip('form')}`;
   else if(f.split==='rat')b=`<div class="srows" id="parts">${P.map(p=>row(p,f.w[p.id],'0','sw')).join('')}</div>${ro?'':addChip('form')}`;
   else if(f.split==='adj')b=chipsHtml+`<div class="srows">${P.filter(p=>f.parts.includes(p.id)).map(p=>row(p,f.adj[p.id],'± 0','sw')).join('')}</div>`;
-  else if(f.split==='items')b=`<div class="col" style="gap:12px" id="parts">${(f.items||[]).map((it,i)=>`<div class="item"><div class="row clrskip" style="gap:8px"><input class="inp grow" data-it="${i}" data-k="t" placeholder="Kalem, örn. Pizza" value="${esc(it.t)}" maxlength="40" autocomplete="off" aria-label="${i+1}. kalem" ${dis}><input class="inp sin" data-it="${i}" data-k="amt" inputmode="decimal" placeholder="0" value="${esc(it.amt)}" aria-label="${i+1}. kalemin tutarı" autocomplete="off" ${dis}>${ro?'':`<button type="button" class="rb" style="border-radius:12px;background:transparent;flex:none" data-act="itdel" data-id="${i}" aria-label="${i+1}. kalemi sil">×</button>`}</div>
+  else if(f.split==='items')b=`<div class="col" style="gap:12px" id="parts">${ro?'':`<button type="button" class="scanbtn" data-act="scan" aria-label="Fişi kamerayla tara (yakında)">${CAMIC}<span class="grow" style="text-align:left">Fişi kamerayla tara</span><span class="soon">Yakında</span></button>`}${(f.items||[]).map((it,i)=>`<div class="item"><div class="row clrskip" style="gap:8px"><input class="inp grow" data-it="${i}" data-k="t" placeholder="Kalem, örn. Pizza" value="${esc(it.t)}" maxlength="40" autocomplete="off" aria-label="${i+1}. kalem" ${dis}><input class="inp sin" data-it="${i}" data-k="amt" inputmode="decimal" placeholder="0" value="${esc(it.amt)}" aria-label="${i+1}. kalemin tutarı" autocomplete="off" ${dis}>${ro?'':`<button type="button" class="rb" style="border-radius:12px;background:transparent;flex:none" data-act="itdel" data-id="${i}" aria-label="${i+1}. kalemi sil">×</button>`}</div>
       <div class="chips">${P.map(p=>`<button type="button" class="chip sm ${it.ps.includes(p.id)?'':'off'}" data-act="itp" data-id="${i}|${esc(p.id)}" aria-pressed="${it.ps.includes(p.id)}">${esc(first(p.name))}</button>`).join('')}</div></div>`).join('')}
     ${ro?'':`<button type="button" class="lnk" style="align-self:flex-start" data-act="itadd">+ Kalem ekle</button>`}
     <div class="fld"><label for="fextra">Servis / bahşiş</label><input class="inp" id="fextra" inputmode="decimal" placeholder="0" value="${esc(f.extra)}" autocomplete="off" ${dis}></div></div>`;
@@ -948,6 +949,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'part':if(S.canWrite){f.parts=f.parts.includes(id)?f.parts.filter(x=>x!==id):[...f.parts,id];if(!f.parts.length)S.fe.parts='En az bir kişi seçili olmalı.';else delete S.fe.parts;renderSheet()}break;
   case'all':f.parts=S.people.map(p=>p.id);delete S.fe.parts;renderSheet();break;
   case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];renderSheet();setTimeout(()=>{const i=document.querySelector('#sheet .sin');if(i&&id!=='eq')i.focus({preventScroll:true})},60)}break;
+  case'scan':toast('Fiş tarama yakında geliyor');break;
   case'itadd':f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
   case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
   case'itp':{const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}

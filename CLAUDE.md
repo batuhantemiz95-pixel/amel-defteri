@@ -104,3 +104,4 @@ Slogan: **"Söz uçar, amel kalır."**
 - [ ] Açık sorular:
   - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.
   - Profil düzenleme ekranında da bilgi kutusu kullanmak.
+- [ ] **Fiş tarama:** "Kalem" bölüşmesinde "Fişi kamerayla tara · Yakında" butonu yer tutucu olarak duruyor (`data-act="scan"`, şimdilik sadece "yakında" bildirimi). Nasıl çalışacağı ayrıca konuşulacak; okunan kalemler `items`'a dolacak.
