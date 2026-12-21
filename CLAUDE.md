@@ -60,7 +60,7 @@ Slogan: **"Söz uçar, amel kalır."**
 ## Hesap (e-posta + şifre, Firebase Auth)
 
 - Oturum cihazda kalıcı (her açılışta açık). Uygulama silinince oturum gider: "Giriş yap" ile profil ve defterler `users/{uid}`'den geri gelir.
-- Hesap, ilk gerektiği anda istenir. "Deftere katıl" akışında kod → **Hesap oluştur** → Seni tanıyalım. "Defter aç" akışında **Hesap oluştur** → Seni tanıyalım → form. Karşılama ekranında "Hesabın var mı? Giriş yap" bağlantısı var.
+- Hesap, ilk gerektiği anda istenir. "Deftere katıl" akışında kod → **Hesap oluştur** → Seni tanıyalım. "Defter aç" akışında **Hesap oluştur** → Seni tanıyalım → form. Karşılama ekranında (hesabı olmayan kişi) "Deftere katıl" ve "Defter aç" yan yana, altında tam genişlikte "Giriş yap" butonu var.
 - Profilde hesap kartı: e-posta ve "Çıkış yap" (onaylı). Hesabı olmayan eski kullanıcılar ana ekranda "Defterlerini güvenceye al" kartı görür.
 - Hatalar alanın altında gösterilir: e-posta biçimi, şifre en az 8 karakter, "Bu e-postayla zaten bir hesap var", "E-posta ya da şifre yanlış". Şifrede göster/gizle var. "Şifremi unuttum" Firebase'den yenileme e-postası yollar.
 - **E-posta doğrulama (bağlantıyla):** Kayıttan sonra "E-postanı doğrula" ekranı açılır. Uygulama 4 saniyede bir ve uygulamaya geri dönülünce doğrulamayı kendisi kontrol eder; doğrulanınca kaldığı adımdan devam eder. "Doğruladım", "Bağlantıyı tekrar gönder" (60 sn bekleme) ve "E-postayı değiştir" (doğrulanmamış hesabı siler) var. Doğrulanmamış hesapla giriş yapan da bu ekrana düşer.

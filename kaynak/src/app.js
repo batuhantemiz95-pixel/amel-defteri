@@ -135,7 +135,9 @@ function vTrips(){
   <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1>${S.me?'':'<p class="small" style="margin:0">'+'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.</p>'}</div>
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
-  <div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}${!S.me&&!AUTH.u?`<button class="lnk" style="align-self:center" data-act="login">Hesabın var mı? <span class="acc">Giriş yap</span></button>`:''}</div>
+  ${!S.me&&!AUTH.u?`<div class="col" style="gap:12px"><div class="row ctarow" style="gap:12px"><button class="btn" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>
+    <button class="btn ghost w" data-act="login">Giriş yap</button></div>`
+  :`<div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>`}
   ${how}${installHint()}${verLine()}`}
 
 /* ---------- karşılama (onboarding): her adım görsel + yazı ---------- */
