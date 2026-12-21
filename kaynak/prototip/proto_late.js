@@ -30,6 +30,12 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
+  case'signup':$('[data-act=acctlink]')?.click();break;
+  case'f-verify':P.gateProfile();break;
+  case'f-profile':P.gateProfile();break;
+  case'f-home':break;
+  case'f-join-sheet':$('[data-act=joinsheet]')?.click();break;
+  case'f-joined':$('[data-act=joinsheet]')?.click();await wait(300);$('#jcode').value='208914';$('#fjoin button[type=submit]').click();break;
   case'r-new-form':$('[data-act=newtrip]')?.click();break;
   case'r-join-sheet':$('[data-act=joinsheet]')?.click();break;
   case'r-joined':$('[data-act=joinsheet]')?.click();await wait(300);$('#jcode').value='208914';$('#fjoin button[type=submit]').click();break;

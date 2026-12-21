@@ -13,23 +13,19 @@
      },
      {
       "id": "welcome",
-      "t": "Hoş geldin ve tanıtım"
+      "t": "Hoş geldin: tanıtım, Hesap oluştur, Giriş yap"
      }
     ]
    },
    {
-    "j": "Deftere katılarak başlama",
+    "j": "Hesap oluşturma",
     "steps": [
      {
-      "id": "join-sheet",
-      "t": "Kod girme paneli"
-     },
-     {
-      "id": "join-account",
+      "id": "signup",
       "t": "Hesap oluştur"
      },
      {
-      "id": "join-verify",
+      "id": "f-verify",
       "t": "E-postanı doğrula"
      },
      {
@@ -37,34 +33,31 @@
       "t": "Maildeki bağlantı açıldı"
      },
      {
-      "id": "join-profile",
+      "id": "f-profile",
       "t": "Seni tanıyalım"
      },
      {
-      "id": "telmatch",
-      "t": "Numaran eşleşir, adın güncellenir"
-     },
-     {
-      "id": "trip",
-      "t": "Defter ekranı"
+      "id": "f-home",
+      "t": "Defterlerim (henüz boş)"
      }
     ]
    },
    {
-    "j": "Defter açarak başlama",
+    "j": "İlk deftere katılma",
     "steps": [
      {
-      "id": "new-account",
-      "t": "Hesap oluştur"
+      "id": "f-join-sheet",
+      "t": "Kod girme paneli"
      },
      {
-      "id": "new-verify",
-      "t": "E-postanı doğrula"
-     },
-     {
-      "id": "new-profile",
-      "t": "Seni tanıyalım"
-     },
+      "id": "f-joined",
+      "t": "Katıldı: numarayla eşleşti"
+     }
+    ]
+   },
+   {
+    "j": "İlk defteri açma",
+    "steps": [
      {
       "id": "new-form",
       "t": "Yeni defter formu"

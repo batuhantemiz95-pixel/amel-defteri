@@ -135,8 +135,7 @@ function vTrips(){
   <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1>${S.me?'':'<p class="small" style="margin:0">'+'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.</p>'}</div>
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
-  ${!S.me&&!AUTH.u?`<div class="col" style="gap:12px"><div class="row ctarow" style="gap:12px"><button class="btn" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>
-    <button class="btn ghost w" data-act="login">Giriş yap</button></div>`
+  ${!S.me&&!AUTH.u?`<div class="row ctarow" style="gap:12px"><button class="btn" data-act="acctlink">${ICO_SIGNUP}Hesap oluştur</button><button class="btn ghost" data-act="login">${ICO_LOGIN}Giriş yap</button></div>`
   :`<div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>`}
   ${how}${installHint()}${verLine()}`}
 
@@ -578,6 +577,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ---------- kişi ekleme: Android'de rehberden, iPhone'da ad + telefon (elle sadece isim yok) ----------
    Rehberden gelen kişi rehberdeki adıyla geçici olarak eklenir. O kişi katılınca telefon numarası eşleşir ve kendi adıyla güncellenir. */
+const ICO_SIGNUP='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg>';
+const ICO_LOGIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/><path d="M3 12h12M11 8l4 4-4 4"/></svg>';
 const CHEVD='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 const hasContacts=()=>!window.__IOS&&('contacts' in navigator)&&navigator.contacts&&typeof navigator.contacts.select==='function';
 const myDial=()=>S.me&&S.me.phone?dialOf(S.me.phone):'90';
