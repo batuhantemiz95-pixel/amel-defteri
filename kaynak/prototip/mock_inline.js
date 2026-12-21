@@ -16,5 +16,18 @@ const D=path=>({id:path.split('/').pop(),set:d=>{store.set(path,{...d});notify()
  onSnapshot:f=>{const g=()=>f(snap(path));lis.add(g);g();return()=>lis.delete(g)}});
 const C=(path,o)=>({orderBy:f=>C(path,f),onSnapshot:f=>{const g=()=>{let ks=kids(path);if(o)ks.sort((a,b)=>(store.get(a)[o]||0)-(store.get(b)[o]||0));f({docs:ks.map(snap),metadata:{fromCache:false}})};lis.add(g);g();return()=>lis.delete(g)},
  get:async()=>({docs:kids(path).map(snap)}),doc:id=>D(path+'/'+(id||nid())),add:async d=>{const p=path+'/'+nid();store.set(p,{...d});notify();return D(p)}});
-window.__protoReset=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('tk_')||k===KEY)localStorage.removeItem(k)}catch(e){}location.replace(location.pathname)};
+window.__protoReset=()=>{try{for(const k of Object.keys(localStorage))if(k.startsWith('tk_')||k===KEY||k==='ad_proto_auth')localStorage.removeItem(k)}catch(e){}location.replace(location.pathname)};
 const go=()=>window.__setDb?window.__setDb({doc:D,collection:C}):setTimeout(go,20);go()}
+
+/* Prototip: sahte hesap sistemi (e-posta + şifre). Hesaplar bu tarayıcıda "sunucu" gibi durur; oturum tk_auth'ta. Deneme hesabı: demo@amel.app / amel1234 */
+{const AK='ad_proto_auth',SK='tk_auth';let U={};try{U=JSON.parse(localStorage.getItem(AK)||'null')||{}}catch(e){}
+ U['demo@amel.app']=U['demo@amel.app']||{uid:'uBT',pw:'amel1234'};const saveU=()=>{try{localStorage.setItem(AK,JSON.stringify(U))}catch(e){}};saveU();
+ let cur=null;try{cur=JSON.parse(localStorage.getItem(SK)||'null')}catch(e){}
+ const L=new Set(),emit=()=>L.forEach(f=>f(cur)),setCur=c=>{cur=c;try{c?localStorage.setItem(SK,JSON.stringify(c)):localStorage.removeItem(SK)}catch(e){}emit()};
+ const err=c=>Object.assign(new Error(c),{code:'auth/'+c}),wait=()=>new Promise(r=>setTimeout(r,450));
+ const api={onChange:f=>{L.add(f);setTimeout(()=>f(cur),0);return()=>L.delete(f)},
+  async signUp(e,p){await wait();if(U[e])throw err('email-already-in-use');if(p.length<6)throw err('weak-password');U[e]={uid:'a'+Date.now().toString(36),pw:p};saveU();setCur({uid:U[e].uid,email:e})},
+  async signIn(e,p){await wait();if(!U[e]||U[e].pw!==p)throw err('invalid-credential');setCur({uid:U[e].uid,email:e})},
+  async reset(e){await wait()},
+  async signOut(){setCur(null)}};
+ const ga=()=>window.__setAuth?window.__setAuth(api):setTimeout(ga,20);ga()}

@@ -50,7 +50,21 @@ Slogan: **"Söz uçar, amel kalır."**
 - `trips/{id}/expenses/{eid}`: amount, cur, title, cat, payer, parts[], date, createdAt, by, editedBy, editedAt
   - Ödemeler `type:'pay'` ile tutulur (TL modunda `mode:'tl'`).
 - `codes/{6 hane}` → tripId
+- `users/{authUid}`: email, `me` (profil: id, name, phone, ibans, photo), `joined[]` (katıldığı defterler), at
+  - `me.id` kişinin defterlerdeki kimliği (`people.uid`). Yeni hesapta auth uid'ye eşit; hesabı sonradan bağlayan eski kullanıcılar eski id'lerini korur.
 - localStorage anahtarları: `tk_profile`, `tk_joined`, `tk_trip`, `tk_tl`, `tk_push`, `tk_onb`
+
+## Hesap (e-posta + şifre, Firebase Auth)
+
+- Oturum cihazda kalıcı (her açılışta açık). Uygulama silinince oturum gider: "Giriş yap" ile profil ve defterler `users/{uid}`'den geri gelir.
+- Hesap, ilk gerektiği anda istenir. "Deftere katıl" akışında kod → **Hesap oluştur** → Seni tanıyalım. "Defter aç" akışında **Hesap oluştur** → Seni tanıyalım → form. Karşılama ekranında "Hesabın var mı? Giriş yap" bağlantısı var.
+- Profilde hesap kartı: e-posta ve "Çıkış yap" (onaylı). Hesabı olmayan eski kullanıcılar ana ekranda "Defterlerini güvenceye al" kartı görür.
+- Hatalar alanın altında gösterilir: e-posta biçimi, şifre en az 8 karakter, "Bu e-postayla zaten bir hesap var", "E-posta ya da şifre yanlış". Şifrede göster/gizle var. "Şifremi unuttum" Firebase'den yenileme e-postası yollar.
+- Kod: `kaynak/src/app.js` içinde `AUTH`, `vAccount`, `submitAcct`, `afterAuth`, `syncUser`. Firebase tarafı `module.html` içinde `window.__setAuth`. Prototipte sahte hesap sistemi var (`mock_inline.js`; deneme hesabı demo@amel.app / amel1234).
+- **Canlıya çıkmadan önce Firebase konsolunda yapılacaklar:**
+  1. Authentication → Sign-in method → **Email/Password** açılmalı.
+  2. Authentication → Templates bölümünde e-posta dili Türkçe yapılabilir.
+  3. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
 
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 

@@ -126,8 +126,9 @@ function vTrips(){
   const how='';const howOld=0?`<div class="card" style="gap:16px"><h2>Nasıl çalışır?</h2>${[['Seyahati aç ya da kodla katıl','Arkadaşın açtıysa 6 haneli kodunu gir.'],['Harcamayı deftere yaz','Kim ödediyse seç, kimler arasında bölüneceğini işaretle.'],['Hesap kendiliğinden çıkar','Kim kime ne borçlu, tek ekranda. Ödeyince "Ödendi"ye bas.']].map((x,i)=>`<div class="row" style="gap:12px;align-items:flex-start"><span class="av m" style="background:var(--card2);color:var(--ink)">${i+1}</span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">${x[0]}</b><span class="mini">${x[1]}</span></div></div>`).join('')}<span class="mini">Bakmak için kayıt gerekmez. Adını sadece bir seyahate katılırken ya da seyahat açarken soracağız.</span></div>`:'';
   return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div>${meBtn()}</div>
   <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1><p class="small" style="margin:0">${S.me?'Arkadaşın defteri açtıysa kodla katıl, yoksa yeni bir defter aç.':'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.'}</p></div>
+  ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
-  <div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>
+  <div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}${!S.me&&!AUTH.u?`<button class="lnk" style="align-self:center" data-act="login">Hesabın var mı? <span class="acc">Giriş yap</span></button>`:''}</div>
   ${how}${installHint()}${verLine()}`}
 
 /* ---------- karşılama (onboarding): her adım görsel + yazı ---------- */
@@ -195,7 +196,7 @@ function vProfile(){const m=S.me||{};const edit=!!S.me;const e={name:fe('pf-name
       ${edit?'<span class="mini">Değiştirince katıldığın tüm defterlerde güncellenir.</span>':''}</div>
     ${edit?'':`<div class="infob" role="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>Telefon ve IBAN sadece defterdekilere görünür.</span></div>`}
     <button class="fab" type="submit">${edit?'Kaydet':S.pending&&S.pending.type==='join'?'Kaydet ve katıl':S.pending&&S.pending.type==='new'?'Kaydet ve oluştur':'Devam et'}</button>
-    ${edit?'<p class="mini" style="text-align:center;margin:0">Telefon ve IBAN sadece defterdekilere görünür.</p>':''}</form>${verLine()}`}
+    ${edit?'<p class="mini" style="text-align:center;margin:0">Telefon ve IBAN sadece defterdekilere görünür.</p>':''}</form>${edit?acctCard():''}${verLine()}`}
 
 function loadMe(){try{const m=JSON.parse(ls.get('tk_profile')||'null');if(m&&m.id&&m.name)return m}catch(e){}return null}
 const normPhone=v=>{let d=String(v||'').replace(/[^\d+]/g,'');const plus=d.startsWith('+');d=d.replace(/\D/g,'');
@@ -379,7 +380,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
-  let h=S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
+  let h=S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
   if(!S.canWrite)h='<div class="note">Sadece görüntüleme yetkin var.</div>'+h;
   if(S.err)h=`<div class="note" style="border-color:var(--neg);color:var(--neg)">${esc(S.err)}</div>`+h;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
@@ -447,9 +448,79 @@ async function fetchRates(force){const t=trip();if(!t)return;const fx=tripCurs()
   catch(e){if(force)toast('Kur alınamadı, kayıtlı kur kullanılıyor')}}
 function autoRates(){setTimeout(()=>fetchRates(false),600)}
 
+
+/* ---------- hesap (e-posta + şifre) ----------
+   Oturum cihazda kalıcıdır (her açılışta açık). Uygulama silinince oturum da silinir; giriş yapınca profil ve defterler users/{uid} belgesinden geri gelir. */
+const AUTH={u:null,ready:false,api:null,flow:false};
+const authReady=new Promise(r=>{window.__setAuth=r});
+const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYEOFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+const AUTH_ERR=(c,mode)=>{c=String(c||'').replace(/^auth\//,'');
+  if(c==='email-already-in-use')return['ac-email','Bu e-postayla zaten bir hesap var. Aşağıdan giriş yapabilirsin.'];
+  if(c==='invalid-email')return['ac-email','E-posta adresi hatalı görünüyor, örn. ad@mail.com'];
+  if(c==='user-not-found'&&mode==='reset')return['ac-email','Bu e-postayla bir hesap bulamadık.'];
+  if(['invalid-credential','wrong-password','user-not-found','invalid-login-credentials'].includes(c))return['ac-pw','E-posta ya da şifre yanlış.'];
+  if(c==='weak-password')return['ac-pw','Bu şifre çok zayıf. En az 8 karakter, biraz daha uzun olsun.'];
+  if(c==='too-many-requests')return['ac-pw','Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.'];
+  if(c==='network-request-failed')return['ac-pw','İnternet bağlantısı yok gibi. Bağlanınca tekrar dene.'];
+  if(c==='operation-not-allowed')return['ac-pw','E-posta ile giriş henüz açılmamış (Firebase ayarı).'];
+  return['ac-pw','Olmadı, bir kez daha dener misin?']};
+const userDoc=()=>AUTH.u&&S.db?S.db.doc('users/'+AUTH.u.uid):null;
+function syncUser(){const d=userDoc();if(!d||!S.me)return;try{d.update({email:AUTH.u.email||'',me:S.me,joined:S.joined||[],at:Date.now()})}catch(e){}}
+async function loadCloud(){const d=userDoc();if(!d)return null;try{const g=await timed(d.get());return g.exists?g.data():null}catch(e){return null}}
+function applyCloud(c){if(!c||!c.me||!c.me.name)return false;S.me=c.me;ls.set('tk_profile',JSON.stringify(S.me));S.synced={};
+  setJoined([...(c.joined||[]),...(S.joined||[])]);if(S.db)syncTrips();return true}
+async function onAuth(u){const had=AUTH.u;AUTH.u=u;AUTH.ready=true;
+  if(u&&!AUTH.flow){if(!S.me){const c=await loadCloud();if(applyCloud(c)){S.first=true;if(S.view==='account')S.view='trips'}}else if(!had)syncUser()}
+  if(!S.dirty){render();if(S.joinOpen||S.form)renderSheet()}}
+function openAcct(mode){S.acct={mode:mode||'signup',email:(S.acct&&S.acct.email)||''};for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];
+  S.view='account';render();scrollTo(0,0);setTimeout(()=>$('#ac-email')?.focus(),80)}
+function vAccount(){const a=S.acct||(S.acct={mode:'signup'});const L=a.mode==='login';const p=S.pending;
+  const sub=p&&p.type==='join'?esc(p.name+' defterine katılıyorsun'):L?'Defterlerin seni bekliyor':'Telefonun değişse de defterlerin kaybolmaz';
+  const eE=fe('ac-email'),eP=fe('ac-pw');
+  return `${topBar(L?'Giriş yap':'Hesap oluştur',sub,null,'acctcancel')}
+  <form id="facct" class="col" style="gap:24px" novalidate>
+    <div class="fld"><label for="ac-email">E-posta</label><div class="box ${eE?'bad':''}"><input id="ac-email" type="email" inputmode="email" autocomplete="${L?'username':'email'}" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.email||'')}" placeholder="ornek@mail.com" ${eE?'aria-invalid="true"':''}></div>${feHtml('ac-email')}${a.info&&!eE?`<p class="okmsg" role="status">${I.check||''}${esc(a.info)}</p>`:''}</div>
+    <div class="fld"><label for="ac-pw">Şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="ac-pw" type="${a.show?'text':'password'}" autocomplete="${L?'current-password':'new-password'}" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.pw||'')}" placeholder="${L?'Şifren':'En az 8 karakter'}" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="pwshow" aria-label="${a.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${a.show?'true':'false'}">${a.show?EYEOFF:EYE}</button></div>${feHtml('ac-pw')}
+      ${L?`<button type="button" class="lnk mut" style="align-self:flex-start" data-act="pwreset">Şifremi unuttum</button>`:''}</div>
+    <button type="button" class="lnk" style="align-self:center" data-act="acctswitch">${L?'Hesabın yok mu? <span class="acc">Hesap oluştur</span>':'Hesabın var mı? <span class="acc">Giriş yap</span>'}</button>
+    <button class="fab" type="submit" ${a.busy?'disabled aria-busy="true"':''}>${a.busy?'Bekle…':L?'Giriş yap':'Devam et'}</button>
+  </form>`}
+async function submitAcct(){const a=S.acct||(S.acct={mode:'signup'});const em=($('#ac-email')?.value||'').trim().toLowerCase(),pw=$('#ac-pw')?.value||'';a.email=em;a.pw=pw;a.info='';
+  const e={};if(!emailOk(em))e['ac-email']=em?'E-posta adresi eksik ya da hatalı görünüyor, örn. ad@mail.com':'E-posta adresini yaz.';
+  if(a.mode==='signup'&&pw.length<8)e['ac-pw']=pw?`Şifre en az 8 karakter olmalı. Şu an ${pw.length}.`:'Bir şifre belirle, en az 8 karakter.';
+  if(a.mode==='login'&&!pw)e['ac-pw']='Şifreni yaz.';
+  for(const k of['ac-email','ac-pw']){if(e[k])S.fe[k]=e[k];else delete S.fe[k]}
+  if(Object.keys(e).length){render();setTimeout(()=>$('#'+Object.keys(e)[0])?.focus(),30);return}
+  const api=AUTH.api||await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),8000))]);if(!api){S.fe['ac-pw']='Bağlantı kurulamadı. İnterneti kontrol et.';render();return}
+  a.busy=true;AUTH.flow=true;render();
+  try{if(a.mode==='signup')await api.signUp(em,pw);else await api.signIn(em,pw)}
+  catch(err){AUTH.flow=false;a.busy=false;const m=AUTH_ERR(err&&err.code,a.mode);S.fe[m[0]]=m[1];render();setTimeout(()=>$('#'+m[0])?.focus(),30);return}
+  a.busy=false;await afterAuth()}
+async function afterAuth(){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>setTimeout(r,40));
+  const p=S.pending;const c=await loadCloud();S.acct=null;AUTH.flow=false;
+  if(applyCloud(c)){}else if(S.me){syncUser()}
+  if(!S.me){gateProfile();return}
+  S.pending=null;S.view=S.tripId?'main':'trips';
+  if(p&&p.type==='join'){render();joinCode(p.code);return}
+  if(p&&p.type==='newopen'){S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);return}
+  if(p&&p.type==='new'){S.view='new';render();createTrip(p.name,p.curs);return}
+  render();scrollTo(0,0);toast(`Hoş geldin ${first(S.me.name)}!`)}
+async function pwReset(){const a=S.acct||(S.acct={mode:'login'});const em=($('#ac-email')?.value||'').trim().toLowerCase();a.email=em;a.pw=$('#ac-pw')?.value||'';
+  if(!emailOk(em)){S.fe['ac-email']=em?'E-posta adresi hatalı görünüyor, örn. ad@mail.com':'Önce e-posta adresini yaz, bağlantıyı oraya gönderelim.';render();setTimeout(()=>$('#ac-email')?.focus(),30);return}
+  delete S.fe['ac-email'];const api=AUTH.api;if(!api)return;
+  try{await api.reset(em);a.info='Şifre yenileme bağlantısını e-postana gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.'}catch(err){const m=AUTH_ERR(err&&err.code,'reset');S.fe[m[0]]=m[1]}
+  render()}
+function logout(){ask('Çıkış yap','Bu telefonda oturumun kapanır. Defterlerin hesabında durur, tekrar giriş yapınca geri gelir.',async()=>{
+  try{AUTH.api&&await AUTH.api.signOut()}catch(e){}AUTH.u=null;unsubAll();S.tripId=null;
+  for(const k of['tk_profile','tk_joined','tk_trip','tk_tl'])ls.set(k,'');S.me=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Çıkış yapıldı')},'Çıkış yap')}
+const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div><button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button></div>`
+  :AUTH.ready?`<div class="card" style="gap:12px"><div class="col" style="gap:4px"><b>Hesabın yok</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span></div><button type="button" class="btn w" data-act="acctlink">Hesap oluştur</button></div>`:'';
+
 function getJoined(){try{const j=JSON.parse(ls.get('tk_joined')||'null');if(Array.isArray(j))return j.filter(x=>typeof x==='string')}catch(e){}
   const last=ls.get('tk_trip');return last?[last]:[]}
-function setJoined(j){S.joined=[...new Set(j)];ls.set('tk_joined',JSON.stringify(S.joined))}
+function setJoined(j){S.joined=[...new Set(j)];ls.set('tk_joined',JSON.stringify(S.joined));syncUser()}
 const tripData={},tripSubs={};
 function syncTrips(){
   for(const id of Object.keys(tripSubs))if(!S.joined.includes(id)){try{tripSubs[id]()}catch(e){};delete tripSubs[id];delete tripData[id]}
@@ -480,6 +551,7 @@ async function init(){
   S.db=await Promise.race([dbReady,new Promise(r=>setTimeout(()=>r(null),15000))]);
   if(!S.db){S.loading=false;S.err='Bağlantı kurulamadı. İnterneti kontrol edip uygulamayı yeniden aç.';render();return}
   setJoined(getJoined());
+  Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),10000))]).then(api=>{if(!api){AUTH.api=false;AUTH.ready=true;render();return}AUTH.api=api;api.onChange(onAuth)});
   if(!S.joined.length){S.loading=false;render();return}
   setTimeout(()=>{if(S.loading){S.slow=true;render()}},8000);
   syncTrips()}
@@ -508,6 +580,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     if(!S.me){S.pending={type:'new',name:n,curs:[...S.newCurs]};gateProfile();return}
     createTrip(n,[...S.newCurs],f.querySelector('button[type=submit]'))}
   if(f.id==='fprofile')saveProfile();
+  if(f.id==='facct')submitAcct();
   if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){setFE('jcode','Kod 6 haneli olmalı. Şu an '+c.length+' rakam var.');return i.focus()}
     i.blur();if(S.me)return joinCode(c);
     // profil yoksa önce kodu doğrula, sonra adını sor
@@ -518,7 +591,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     if(S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n.toLocaleLowerCase('tr-TR')))return setFE('pnew','Bu isim listede zaten var.');
     i.value='';w(()=>S.db.collection(`trips/${S.tripId}/people`).add({name:n,createdAt:Date.now()}))}
   if(f.id==='fexp')saveExp()});
-function gateProfile(){S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);setTimeout(()=>$('#pf-name')?.focus(),80)}
+function gateProfile(){if(!AUTH.u&&AUTH.api!==false){S.acct=null;openAcct('signup');return}S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0);setTimeout(()=>$('#pf-name')?.focus(),80)}
 function createTrip(n,curs,btn){if(btn)btn.disabled=true;toast('Defter açılıyor…');
     (async()=>{try{const id=S.db.collection('trips').doc().id;const code=await claimCode(id);
       await timed(S.db.doc(`trips/${id}`).setWait({name:n,code,disp:'TRY',currencies:curs,rates:Object.fromEntries(curs.filter(k=>k!=='TRY').map(k=>[k,DEF[k]])),createdAt:Date.now()}));S.newCurs=[];S.newName='';
@@ -542,8 +615,8 @@ function saveProfile(){{syncAcctInputs();const raw={name:$('#pf-name').value,pho
     for(const k of['name','phone']){if(e[k])S.fe['pf-'+k]=e[k];else delete S.fe['pf-'+k]}if(Object.keys(e).length||Object.keys(ae).length){render();const k=Object.keys(e)[0];setTimeout(()=>(k?$('#pf-'+k):$('#'+Object.keys(ae)[0]))?.focus(),30);return}
     const ibans=accts.map(a=>({name:(a.name||'').trim()||bankOf(a.v),v:normIban(a.v)})).filter(a=>a.v);const iban=ibans[0]?ibans[0].v:'';
     const photo=S.pf.photo!==undefined?S.pf.photo:(S.me&&S.me.photo)||'';
-    const isNew=!S.me;S.me={id:(S.me&&S.me.id)||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)),name,phone,iban,ibans,photo};
-    ls.set('tk_profile',JSON.stringify(S.me));S.synced={};S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;document.activeElement&&document.activeElement.blur();
+    const isNew=!S.me;S.me={id:(S.me&&S.me.id)||(AUTH.u&&AUTH.u.uid)||('u'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)),name,phone,iban,ibans,photo};
+    ls.set('tk_profile',JSON.stringify(S.me));syncUser();S.synced={};S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;document.activeElement&&document.activeElement.blur();
     const pend=S.pending;S.pending=null;
     if(isNew){S.fresh=true;S.first=false;if(S.tripId)leaveTrip();S.view='trips'}else S.view=S.tripId?'main':'trips';
     if(pend&&pend.type==='joinopen'){render();scrollTo(0,0);S.joinOpen=true;renderSheet();toast(`Hoş geldin ${first(name)}!`);return}
@@ -579,6 +652,8 @@ document.addEventListener('scroll',()=>{if(clrT)clrPos()},true);window.addEventL
 clrB.addEventListener('pointerdown',e=>e.preventDefault());
 clrB.addEventListener('click',()=>{const t=clrT;if(!t)return;t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();clrPos()});
 document.addEventListener('input',ev=>{const t=ev.target;
+  if(t&&(t.id==='ac-email'||t.id==='ac-pw')&&S.acct){if(t.id==='ac-email'){S.acct.email=t.value;if(fe('ac-email')&&emailOk(t.value.trim()))clearFE('ac-email')}else{S.acct.pw=t.value;if(fe('ac-pw')&&(S.acct.mode==='login'?t.value:t.value.length>=8))clearFE('ac-pw')}}
+
   if(t.id==='famt'){const v=t.value.trim();if(v&&!parseAmt(v))setFE('famt','Sadece rakam yaz, örn. 125,50');else clearFE('famt')}
   if(t.id==='jcode')clearFE('jcode');
   if(t.id==='pnew'){const n=t.value.trim().toLocaleLowerCase('tr-TR');if(n&&S.people.some(p=>p.name.toLocaleLowerCase('tr-TR')===n))setFE('pnew','Bu isim listede zaten var.');else clearFE('pnew')}
@@ -618,6 +693,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'home':S.view='trips';leaveTrip();break;
   case'newtrip':if(!S.me){S.pending={type:'newopen'};gateProfile();break}S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);break;
   case'joinsheet':S.joinOpen=true;renderSheet();break;
+  case'login':S.pending=null;S.acct=null;openAcct('login');break;
+  case'acctlink':S.pending=null;S.acct=null;openAcct('signup');break;
+  case'acctswitch':{const a=S.acct||{};a.email=($('#ac-email')?.value||a.email||'').trim();a.pw='';a.info='';S.acct={mode:a.mode==='login'?'signup':'login',email:a.email};for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];render();setTimeout(()=>$(S.acct.email?'#ac-pw':'#ac-email')?.focus(),40);break}
+  case'pwshow':{const a=S.acct||(S.acct={});a.pw=$('#ac-pw')?.value||'';a.email=$('#ac-email')?.value||a.email;a.show=!a.show;render();const i=$('#ac-pw');if(i){i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}break}
+  case'pwreset':pwReset();break;
+  case'logout':logout();break;
+  case'acctcancel':{const p=S.pending;S.pending=null;S.acct=null;for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];S.view=S.tripId?'main':S.me?'profile':'trips';if(S.view==='profile'){S.pf=null}render();scrollTo(0,0);if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}break}
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;
   case'main':S.view='main';render();scrollTo(0,0);break;

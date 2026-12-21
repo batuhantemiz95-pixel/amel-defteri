@@ -9,6 +9,12 @@ const mkCol=(path,o)=>{const ref=collection(fs,path),q=o?query(ref,orderBy(o[0],
   return{path,orderBy:(f,d)=>mkCol(path,[f,d]),onSnapshot:(n,e)=>onSnapshot(q,n,e),get:()=>getDocs(q),
     doc:id=>mkDoc(id?path+'/'+id:doc(ref).path),add:async d=>{const r=doc(ref);fire(setDoc(r,d));return mkDoc(r.path)}}};
 window.__setDb({doc:mkDoc,collection:mkCol});
+// Hesap: e-posta + şifre (Firebase Auth). Oturum IndexedDB'de kalıcı; uygulama silinince gider.
+import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js").then(A=>{const auth=A.getAuth(app);auth.languageCode='tr';
+  const me=u=>u?{uid:u.uid,email:u.email||''}:null;
+  window.__setAuth({onChange:f=>A.onAuthStateChanged(auth,u=>f(me(u))),
+    signUp:(e,p)=>A.createUserWithEmailAndPassword(auth,e,p),signIn:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
+    reset:e=>A.sendPasswordResetEmail(auth,e),signOut:()=>A.signOut(auth)})}).catch(()=>{});
 window.__pushToken=async reg=>{const m=await import("https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js");
   if(!(await m.isSupported()))throw{code:'bu tarayıcı desteklemiyor'};
   return m.getToken(m.getMessaging(app),{vapidKey:"BI4D59aILzj0_v0FynzKpaJAghn1JltqL749cKf7y_hbYMxzJME6UKPzowPgX3NGvS0XWZh8NPDAWdCVhrDJCGc",serviceWorkerRegistration:reg})};

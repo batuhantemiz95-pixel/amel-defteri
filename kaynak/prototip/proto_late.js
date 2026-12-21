@@ -2,12 +2,20 @@
 (function(){const go=window.__GO;if(!go)return;const P=window.__P;const sp=document.getElementById('splash');if(go!=='splash'&&sp)sp.remove();
  const $=s=>document.querySelector(s);const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const until=async(f,ms=3000)=>{const t=Date.now();while(Date.now()-t<ms){if(f())return true;await wait(40)}return false};
- const run=async()=>{await until(()=>P.S.db);await wait(150);const S=P.S;
+ const run=async()=>{await until(()=>P.S.db&&P.AUTH.ready);await wait(150);const S=P.S;
   const openT=async(id,view)=>{if(S.tripId!==id)P.openTrip(id,view||'main');else{S.view=view||'main';P.render()}await until(()=>S.people.length&&S.peopleReady===id);await wait(120)};
   switch(go){
   case'join-sheet':$('[data-act=joinsheet]').click();break;
   case'join-profile':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();break;
-  case'join-error':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();await wait(100);$('#pf-name').value='Batuhan Temiz';$('#pf-phone').value='532 111 22';$('#pf-iban').value='33 0006 1005 1978 6457 8413 2';$('#fprofile button[type=submit]').click();break;
+  case'join-error':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();await wait(100);$('#pf-name').value='Batuhan Temiz';$('#pf-phone').value='532 111 22';$('#acct-v-0').value='TR33 0006 1005 1978 6457 8413 2';$('#fprofile button[type=submit]').click();break;
+  case'join-account':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();break;
+  case'new-account':S.pending={type:'newopen'};P.gateProfile();break;
+  case'account-error':S.pending={type:'newopen'};P.gateProfile();await wait(120);$('#ac-email').value='demo@amel';$('#ac-pw').value='amel';$('#facct button[type=submit]').click();break;
+  case'login':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';S.acct.email='demo@amel.app';$('#ac-pw').focus();break;
+  case'login-error':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';$('#ac-pw').value='yanlis123';$('#facct button[type=submit]').click();break;
+  case'pw-reset':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';$('[data-act=pwreset]').click();break;
+  case'legacy':break;
+  case'logout':S.view='profile';P.render();await wait(150);$('[data-act=logout]')?.scrollIntoView({block:'center'});$('[data-act=logout]')?.click();break;
   case'whoami':await openT('t1');break;
   case'trip':await openT('t1');break;
   case'new-form':S.view='new';S.newName='';P.render();break;

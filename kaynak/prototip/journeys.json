@@ -20,6 +20,10 @@
     "t": "Kod girme paneli"
    },
    {
+    "id": "join-account",
+    "t": "Hesap oluştur"
+   },
+   {
     "id": "join-profile",
     "t": "Seni tanıyalım"
    },
@@ -41,6 +45,10 @@
   "j": "Defter açma",
   "steps": [
    {
+    "id": "new-account",
+    "t": "Hesap oluştur"
+   },
+   {
     "id": "new-profile",
     "t": "Seni tanıyalım"
    },
@@ -55,6 +63,31 @@
    {
     "id": "empty",
     "t": "Boş defter"
+   }
+  ]
+ },
+ {
+  "j": "Hesap ve giriş",
+  "steps": [
+   {
+    "id": "account-error",
+    "t": "Hesap oluştur: hatalar"
+   },
+   {
+    "id": "login",
+    "t": "Giriş yap (silip yükledikten sonra)"
+   },
+   {
+    "id": "login-error",
+    "t": "Yanlış şifre"
+   },
+   {
+    "id": "pw-reset",
+    "t": "Şifremi unuttum"
+   },
+   {
+    "id": "legacy",
+    "t": "Eski kullanıcı: hesap oluştur"
    }
   ]
  },
@@ -106,6 +139,10 @@
    {
     "id": "profile",
     "t": "Profil düzenle"
+   },
+   {
+    "id": "logout",
+    "t": "Çıkış yap onayı"
    }
   ]
  }
