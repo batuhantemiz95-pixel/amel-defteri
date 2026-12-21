@@ -119,11 +119,11 @@
     "steps": [
      {
       "id": "add",
-      "t": "Adım 1: tutar"
+      "t": "Adım 1: harcama bilgileri"
      },
      {
       "id": "add-simple",
-      "t": "Adım 2: açıklama (kategori otomatik)"
+      "t": "Adım 1: tutar + açıklama (kategori otomatik)"
      },
      {
       "id": "sub-payer",
@@ -131,11 +131,11 @@
      },
      {
       "id": "sub-split",
-      "t": "Adım 4: nasıl bölünsün?"
+      "t": "Adım 2: kimler arasında (eşit)"
      },
      {
       "id": "sub-cat",
-      "t": "Adım 2: kategori seçilmemiş"
+      "t": "Adım 1: tutar yazılmış, kategori yok"
      },
      {
       "id": "sub-sum",
@@ -143,7 +143,7 @@
      },
      {
       "id": "sub-date",
-      "t": "Özet: tarih seçimi"
+      "t": "Özetten tarihe dönüş (başka gün)"
      },
      {
       "id": "edit",
