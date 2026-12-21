@@ -24,7 +24,7 @@ s,n=re.subn(r"const installHint=\(\)=>standalone\?'':`.*?`;",lambda m:note,s,cou
 s=re.sub(r'<link rel="(manifest|icon|apple-touch-icon|apple-touch-startup-image)"[^>]*>\n?','',s)
 s=re.sub(r'<meta (property|name)="(og:[a-z:]+|twitter:card)"[^>]*>\n?','',s)
 s=s.replace('<title>Amel Defteri</title>','<title>Amel Defteri uygulama</title>')
-s=s.replace('</style>\n</head>','/* 375×812 cihaz çerçevesi */\n#app{padding-top:64px;padding-bottom:140px}.toast{top:52px}.fab{bottom:34px}.sheet{padding-bottom:44px;max-height:calc(100vh - 54px)}\n::-webkit-scrollbar{display:none}html{scrollbar-width:none}\n</style>\n</head>',1)
+s=s.replace('</style>\n</head>','/* 375×812 cihaz çerçevesi */\n#app{padding-top:64px;padding-bottom:140px}.toast{top:52px}.fab{bottom:34px}.sheet{padding-bottom:44px;max-height:calc(100vh - 54px)}.sheet.page{max-height:none;padding-top:56px;padding-bottom:0}.pfoot{padding-bottom:40px}\n::-webkit-scrollbar{display:none}html{scrollbar-width:none}\n</style>\n</head>',1)
 # prototipte açılış her yüklemede oynasın
 k="try{seen=sessionStorage.getItem('ad_sp')==='1';sessionStorage.setItem('ad_sp','1')}catch(e){}"
 assert k in s;s=s.replace(k,'')

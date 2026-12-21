@@ -93,6 +93,7 @@ Slogan: **"Söz uçar, amel kalır."**
   - IBAN alanında Yapıştır butonu var.
   - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır. Hane sayısı ülkeye göre sınırlı (`DIALS` içinde min–max; TR 10, GE 9, DE 10–11…). Fazla hane yazılamaz, eksikse alanın altında hata çıkar.
   - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
+- **Kaydırma ihtimali olan yerde bottom sheet yok (genel kural).** Uzun ya da büyüyebilen içerik (para birimi listesi, ülke kodu listesi, bölüşme paneli, kim ödedi paneli) tam ekran sayfa olarak açılır: `ov full` + `sheet page`, başlıkta geri oku (`pageHead`), altta sticky `pfoot` buton. Bottom sheet sadece kısa ve sabit içerik için: onay, kod girme, kişi ekleme, kategori, tarih, harcama formunun kendisi.
 - Metin butonları altı çizili olmaz. Sürüm yazısı ya da altbilgi gösterilmez.
 - **Nasıl yapılır / ne olacak anlatan yardım yazısı yok.** Hiçbir ekranda "şuna bas, sonra şu olur" türü açıklama satırı olmaz; yeni ekranlara da eklenmez. Ekran başlık, alanlar ve butonlarla kendini anlatır. İstisnalar: hata mesajları (nasıl düzeltileceğini söyler), boş durum satırı ve gizlilik bilgi kutusu.
 - **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir; yeni defter formunda ve defter ayarlarında aynı bileşen (`curPick`). Ayarlarda sadece defterde seçili para birimleri görünür; yeni defterde TL/Dolar/Euro hazır durur. Ayarlarda harcamada kullanılan ya da son kalan para birimi kaldırılamaz, hata panelin içinde çıkar (`toggleTripCur`).
