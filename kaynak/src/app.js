@@ -38,6 +38,12 @@ const curChip=(k,sel,act)=>{const n=CURNAME[k];return `<button type="button" cla
 // seçili para birimleri + şekilli "+" butonu; ekleme alt panelden (bottom sheet)
 function curPick(sel,act){const top=[...MAIN_CURS,...sel.filter(k=>!MAIN_CURS.includes(k))];
   return `<div class="chips cp" id="${act}">${top.map(k=>curChip(k,sel,act)).join('')}<button type="button" class="addc" data-act="cursheet" data-id="${act}" aria-label="Para birimi ekle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>`}
+function toggleTripCur(id,ek){const t=trip();if(!t||!S.canWrite)return;const c=tripCurs();let next;
+  if(c.includes(id)){if(c.length===1){setFE(ek,'En az bir para birimi seçili olmalı.');return}
+    if(S.expenses.some(e=>eCur(e)===id)){setFE(ek,`${CURNAME[id]} ile girilmiş harcama var, kaldırılamaz.`);return}next=c.filter(x=>x!==id)}
+  else next=[...c,id];clearFE(ek);
+  const upd={currencies:next};if(!c.includes(id)&&id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={[id]:DEF[id]};
+  w(()=>S.db.doc(`trips/${S.tripId}`).update(upd))}
 function curSheetHtml(){const act=S.curSheet,sel=act==='tcur'?S.newCurs:tripCurs(),q=(S.curSheetQ||'').trim().toLocaleLowerCase('tr-TR');
   const all=[...MAIN_CURS,...CURS.map(c=>c[0]).filter(k=>!MAIN_CURS.includes(k))];
   const keyS=k=>(k+' '+CURNAME[k]+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR');
@@ -295,7 +301,7 @@ function vPeople(){const t=trip();const st=pushState();
   ${codeCard(t)}
   <div class="card" style="gap:0"><div class="hd" style="margin-bottom:8px"><h2>Kişiler</h2><span class="mini">${S.people.length} kişi</span></div>${rows||'<span class="mut">Henüz kimse yok.</span>'}
     ${S.canWrite?`<button type="button" class="btn dashed w" style="margin-top:12px" data-act="addperson" data-id="people">${I.plus||''}${hasContacts()?'Rehberden kişi ekle':'Kişi ekle'}</button>`:''}</div>
-  <div class="card"><h2>Para birimleri</h2>${curChips(tripCurs(),'tripcur')}</div>
+  <div class="card"><h2>Para birimleri</h2>${curPick(tripCurs(),'tripcur')}${feHtml('tripcur')}</div>
   ${st==='off'||st==='unsupported'?'':`<div class="card" style="gap:8px"><div class="row" style="gap:12px"><div class="grow" style="display:flex;flex-direction:column"><b>Bildirimler</b><span class="mini">${st==='denied'?'Telefon ayarlarından bu uygulamanın bildirim iznini aç.':st==='ios'?'Önce uygulamayı ana ekrana ekle, oradan aç.':'Biri deftere yazınca haber ver'}</span></div>
     ${st==='on'||st==='ask'?`<button class="sw" role="switch" aria-checked="${st==='on'}" aria-label="Bildirimler" data-act="${st==='on'?'pushoff':'pushon'}"></button>`:''}</div>
     ${st==='on'?'<button class="lnk" style="align-self:flex-start" data-act="pushtest">Test bildirimi gönder</button>':''}</div>`}
@@ -616,7 +622,7 @@ function tripsChanged(){S.trips=S.joined.map(id=>tripData[id]).filter(Boolean).s
   if(S.joined.every(id=>tripData[id]||!tripSubs[id])||S.trips.length){S.loading=false;S.slow=false}
   if(S.first&&S.trips.length&&S.me&&!S.pendingCode&&!S.fresh){S.first=false;const last=ls.get('tk_trip');if(last&&tripData[last]&&!S.tripId){openTrip(last,'main');return}}
   if(S.tripId&&!trip()&&!S.joined.includes(S.tripId)){leaveTrip();return}
-  if(S.dirty)return;render();if(S.form&&!S.confirm)renderSheet()}
+  if(S.dirty)return;render();if((S.form||S.curSheet==='tripcur')&&!S.confirm)renderSheet()}
 const newCode=()=>String(100000+Math.floor((crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]/4294967296:Math.random())*900000));
 const timed=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'zaman aşımı'}),ms||15000))]);
 async function claimCode(tripId){
@@ -834,14 +840,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'apclose':case'apclose2':S.addP=null;renderSheet();break;
   case'cursheet':S.curSheet=id;S.curSheetQ='';S.newName=$('#tname')?.value??S.newName;renderSheet();break;
   case'cursheetclose':case'cursheetclose2':S.curSheet=null;S.curSheetQ='';renderSheet();render();break;
-  case'curtoggle':{if(S.curSheet==='tcur'){const c=S.newCurs;S.newCurs=c.includes(id)?c.filter(x=>x!==id):[...c,id];if(S.newCurs.length)delete S.fe.tcur}renderSheet();break}
+  case'curtoggle':{if(S.curSheet==='tcur'){const c=S.newCurs;S.newCurs=c.includes(id)?c.filter(x=>x!==id):[...c,id];if(S.newCurs.length)delete S.fe.tcur;renderSheet()}else{delete S.fe.cslist;toggleTripCur(id,'cslist');if(S.fe.cslist)renderSheet()}break}
   case'tcur':{const c=S.newCurs;S.newCurs=c.includes(id)?c.filter(x=>x!==id):[...c,id];if(S.newCurs.length)delete S.fe.tcur;render();break}
-  case'tripcur':{const t=trip();if(!t||!S.canWrite)break;const c=tripCurs();let next;
-    if(c.includes(id)){if(c.length===1){setFE('tripcur','En az bir para birimi seçili olmalı.');break}
-      if(S.expenses.some(e=>eCur(e)===id)){setFE('tripcur',`${CURNAME[id]} ile girilmiş harcama var, kaldırılamaz.`);break}next=c.filter(x=>x!==id)}
-    else next=[...c,id];clearFE('tripcur');
-    const upd={currencies:next};if(!c.includes(id)&&id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={[id]:DEF[id]};
-    w(()=>S.db.doc(`trips/${S.tripId}`).update(upd));break}
+  case'tripcur':toggleTripCur(id,'tripcur');break;
   case'pushtest':pushTest();break;
   case'pushon':enablePush();break;
   case'pushoff':toast('Kapatmak için telefon ayarlarından bu uygulamanın bildirim iznini kapat');break;
