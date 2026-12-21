@@ -80,7 +80,7 @@ Slogan: **"Söz uçar, amel kalır."**
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
 - **Keşif önce:** İlk açılışta form yok; tanıtım ve "Hesap oluştur" / "Giriş yap" görünür. Hesap ve profil, defter işlemlerinden önce tamamlanır; deftere katılma ve defter açma Defterlerim ekranından yapılır.
-- Karşılama ekranında, butonların üstünde 3 adımlı görsel ve metinli tanıtım bulunur. Açılışta yaklaşık 1,5 sn'lik animasyonlu splash oynar.
+- Karşılama ekranında (hesabı olmayan kişi), butonların üstünde 3 adımlı görsel ve metinli tanıtım bulunur. Giriş yapmış ama henüz defteri olmayan kişi tanıtımı değil, boş durumu görür: maskot + "Henüz defterin yok" + tek satır. Liste başlığı "Defterlerim". Açılışta yaklaşık 1,5 sn'lik animasyonlu splash oynar.
 - **CTA dili:** Defter aç, Deftere katıl, Defteri kapat, Defteri paylaş, Arkadaşlarını çağır. Kendi ödemesinde "Ödedim", başkasınınkinde "Ödendi".
 - **Aralıklar:** yalnızca 4/8/12/16/24/32/48 px. Sayfa kenarı 20 px. Ana butonlar sticky.
 - **Hatalar:** her zaman ilgili alanın altında, canlı gösterilir; toast kullanılmaz. Seçim gerektiren alanlarda varsayılan seçim olmaz.
