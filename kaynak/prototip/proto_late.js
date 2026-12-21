@@ -28,6 +28,11 @@
   case'new-form':S.view='new';S.newName='';P.render();break;
   case'new-profile':S.pending={type:'newopen'};P.gateProfile();break;
   case'created':await openT('t9','created');break;
+  case'r-created':await openT('t9','created');break;
+  case'home':break;
+  case'r-new-form':$('[data-act=newtrip]')?.click();break;
+  case'r-join-sheet':$('[data-act=joinsheet]')?.click();break;
+  case'r-joined':$('[data-act=joinsheet]')?.click();await wait(300);$('#jcode').value='208914';$('#fjoin button[type=submit]').click();break;
   case'empty':await openT('t9','main');break;
   case'add':await openT('t1');P.openForm();break;
   case'edit':await openT('t1');P.openForm(S.expenses.find(e=>e.id==='e3'));break;

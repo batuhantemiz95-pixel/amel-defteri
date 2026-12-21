@@ -5,7 +5,8 @@ if(window.__GO){store=new Map(Object.entries(JSON.parse(JSON.stringify(SEED))));
  if(pr.linked){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,uid:'uBT',phone:'905321112233',iban:'TR330006100519786457841326'})}
  if(pr.whoami){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,name:'Batu'})}
  if(pr.telmatch){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,name:'Batuş (rehber)',phone:'905321112233',src:'rehber'})}
- if(pr.t9){store.set('trips/t9',{name:'Kaş 2026',code:'208914',currencies:['TRY'],createdAt:Date.now()});store.set('codes/208914',{tripId:'t9'});store.set('trips/t9/people/q1',{name:'Batuhan Temiz',uid:'uBT',phone:'905321112233',createdAt:1})}}
+ if(pr.t9){store.set('trips/t9',{name:'Kaş 2026',code:'208914',currencies:['TRY'],createdAt:Date.now()});store.set('codes/208914',{tripId:'t9'});store.set('trips/t9/people/q1',{name:'Batuhan Temiz',uid:'uBT',phone:'905321112233',createdAt:1})}
+ if(pr.t9join){store.set('trips/t9/people/q1',{name:'Selin Ak',uid:'uSL',phone:'905551112233',createdAt:1});store.set('trips/t9/people/q2',{name:'Batu (rehber)',phone:'905321112233',src:'rehber',createdAt:2});store.set('trips/t9/expenses/k1',{cur:'TRY',amount:2400,title:'Pansiyon',cat:'konaklama',payer:'q1',parts:['q1','q2'],date:'2026-12-20',createdAt:Date.now(),by:'q1'})}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(store)))}catch(e){}};
 const lis=new Set(),notify=()=>{save();setTimeout(()=>lis.forEach(f=>f()),0)};
 const kids=p=>[...store.keys()].filter(k=>k.startsWith(p+'/')&&!k.slice(p.length+1).includes('/'));

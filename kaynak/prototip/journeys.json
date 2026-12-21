@@ -2,7 +2,7 @@
  {
   "g": "ftu",
   "t": "İlk kez",
-  "d": "Uygulamayı ilk kez açan kişi",
+  "d": "Uygulamayı ilk kez açan, hesabı olmayan kişi",
   "journeys": [
    {
     "j": "İlk açılış",
@@ -84,8 +84,43 @@
  {
   "g": "reg",
   "t": "Düzenli",
-  "d": "Hesabı ve defteri olan kişi",
+  "d": "Daha önce hesap oluşturmuş, giriş yapmış kişi",
   "journeys": [
+   {
+    "j": "Ana ekran",
+    "steps": [
+     {
+      "id": "home",
+      "t": "Defterlerim"
+     }
+    ]
+   },
+   {
+    "j": "Yeni defter açma",
+    "steps": [
+     {
+      "id": "r-new-form",
+      "t": "Yeni defter formu"
+     },
+     {
+      "id": "r-created",
+      "t": "Defter hazır, kod"
+     }
+    ]
+   },
+   {
+    "j": "Deftere katılma",
+    "steps": [
+     {
+      "id": "r-join-sheet",
+      "t": "Kod girme paneli"
+     },
+     {
+      "id": "r-joined",
+      "t": "Katıldı: numarayla eşleşti"
+     }
+    ]
+   },
    {
     "j": "Harcama",
     "steps": [

@@ -11,10 +11,11 @@
   if(go==='act-verify'||go==='act-expired'||go==='act-reset')history.replaceState(null,'',location.pathname+'?mode='+(go==='act-reset'?'resetPassword':'verifyEmail')+'&oobCode='+(go==='act-expired'?'gecersiz':'abc123'));
   if(authOnly.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uYeni',email:'yeni@amel.app',verified:true}));localStorage.setItem('ad_proto_auth',JSON.stringify({'yeni@amel.app':{uid:'uYeni',pw:'amel1234',v:true}}))}
   if(!noProfile.includes(go))localStorage.setItem('tk_profile',JSON.stringify(ME));
-  if(!notJoined.includes(go)&&!['created','empty','profile','legacy'].includes(go)){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.setItem('tk_trip','t1')}
-  if(go==='profile'||go==='legacy'){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.removeItem('tk_trip')}
-  if(go==='created'||go==='empty'){localStorage.setItem('tk_joined',JSON.stringify(['t1','t9']))}
+  const regHome=['home','r-new-form','r-created','r-join-sheet','r-joined'];
+  if(!notJoined.includes(go)&&!['created','empty','profile','legacy',...regHome].includes(go)){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.setItem('tk_trip','t1')}
+  if(go==='profile'||go==='legacy'||regHome.includes(go)&&go!=='r-created'){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.removeItem('tk_trip')}
+  if(go==='created'||go==='empty'||go==='r-created'){localStorage.setItem('tk_joined',JSON.stringify(['t1','t9']))}
   if(go==='tl')localStorage.setItem('tk_tl','1');
  }catch(e){}
- window.__PRESET={telmatch:go==='telmatch',whoami:go==='whoami',linked:!['whoami','autolink','telmatch'].includes(go)&&!noProfile.includes(go),t9:go==='created'||go==='empty'};
+ window.__PRESET={telmatch:go==='telmatch',whoami:go==='whoami',linked:!['whoami','autolink','telmatch'].includes(go)&&!noProfile.includes(go),t9:['created','empty','r-created','r-join-sheet','r-joined'].includes(go),t9join:['r-join-sheet','r-joined'].includes(go)};
 })();
