@@ -9,7 +9,7 @@
   if(!noProfile.includes(go)&&go!=='legacy')localStorage.setItem('tk_auth',JSON.stringify({uid:'uBT',email:'demo@amel.app'}));
   if(unverified.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uAli',email:'ali@mail.com',verified:false}));localStorage.setItem('ad_proto_auth',JSON.stringify({'ali@mail.com':{uid:'uAli',pw:'amel1234',v:false}}))}
   if(go==='act-verify'||go==='act-expired'||go==='act-reset')history.replaceState(null,'',location.pathname+'?mode='+(go==='act-reset'?'resetPassword':'verifyEmail')+'&oobCode='+(go==='act-expired'?'gecersiz':'abc123'));
-  if(authOnly.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uYeni',email:'yeni@amel.app'}));localStorage.setItem('ad_proto_auth',JSON.stringify({'yeni@amel.app':{uid:'uYeni',pw:'amel1234'}}))}
+  if(authOnly.includes(go)){localStorage.setItem('tk_auth',JSON.stringify({uid:'uYeni',email:'yeni@amel.app',verified:true}));localStorage.setItem('ad_proto_auth',JSON.stringify({'yeni@amel.app':{uid:'uYeni',pw:'amel1234',v:true}}))}
   if(!noProfile.includes(go))localStorage.setItem('tk_profile',JSON.stringify(ME));
   if(!notJoined.includes(go)&&!['created','empty','profile','legacy'].includes(go)){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.setItem('tk_trip','t1')}
   if(go==='profile'||go==='legacy'){localStorage.setItem('tk_joined',JSON.stringify(['t1']));localStorage.removeItem('tk_trip')}
