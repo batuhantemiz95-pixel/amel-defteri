@@ -87,7 +87,7 @@ Slogan: **"Söz uçar, amel kalır."**
   - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
 - Metin butonları altı çizili olmaz. Sürüm yazısı ya da altbilgi gösterilmez.
 - **Nasıl yapılır / ne olacak anlatan yardım yazısı yok.** Hiçbir ekranda "şuna bas, sonra şu olur" türü açıklama satırı olmaz; yeni ekranlara da eklenmez. Ekran başlık, alanlar ve butonlarla kendini anlatır. İstisnalar: hata mesajları (nasıl düzeltileceğini söyler), boş durum satırı ve gizlilik bilgi kutusu.
-- **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir; yeni defter formunda ve defter ayarlarında aynı bileşen (`curPick`). Ayarlarda harcamada kullanılan ya da son kalan para birimi kaldırılamaz, hata panelin içinde çıkar (`toggleTripCur`).
+- **Para birimleri:** bayrak + sembol + ad şeklinde gösterilir. Yenisi "+" ile açılan bottom sheet'ten eklenir; yeni defter formunda ve defter ayarlarında aynı bileşen (`curPick`). Ayarlarda sadece defterde seçili para birimleri görünür; yeni defterde TL/Dolar/Euro hazır durur. Ayarlarda harcamada kullanılan ya da son kalan para birimi kaldırılamaz, hata panelin içinde çıkar (`toggleTripCur`).
 - Sadece koyu tema kullanılır. Arka plan `#16151d`, birincil buton beyaz, font Manrope.
 
 ## Bekleyenler

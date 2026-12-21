@@ -36,7 +36,8 @@ const flag=k=>FLAG[k]?`<span class="flag" aria-hidden="true">${String.fromCodePo
 const curLabel=k=>`${flag(k)}<span>${esc(curSym(k))} ${esc(CURNAME[k])}</span>`;
 const curChip=(k,sel,act)=>{const n=CURNAME[k];return `<button type="button" class="chip ${sel.includes(k)?'on':''}" data-act="${act}" data-id="${k}" aria-pressed="${sel.includes(k)}" data-s="${esc((k+' '+n+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR'))}">${curLabel(k)}</button>`};
 // seçili para birimleri + şekilli "+" butonu; ekleme alt panelden (bottom sheet)
-function curPick(sel,act){const top=[...MAIN_CURS,...sel.filter(k=>!MAIN_CURS.includes(k))];
+function curPick(sel,act){// defter ayarlarında sadece defterde seçili olanlar; yeni defterde TL/Dolar/Euro da hazır durur
+  const top=act==='tripcur'?[...sel]:[...MAIN_CURS,...sel.filter(k=>!MAIN_CURS.includes(k))];
   return `<div class="chips cp" id="${act}">${top.map(k=>curChip(k,sel,act)).join('')}<button type="button" class="addc" data-act="cursheet" data-id="${act}" aria-label="Para birimi ekle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div>`}
 function toggleTripCur(id,ek){const t=trip();if(!t||!S.canWrite)return;const c=tripCurs();let next;
   if(c.includes(id)){if(c.length===1){setFE(ek,'En az bir para birimi seçili olmalı.');return}
