@@ -19,7 +19,7 @@ mock=open(P('prototip','mock_inline.js'),encoding='utf-8').read().replace('__SEE
 s=s[:s.index('<script type="module">')]+'<script>\n'+mock+'\n</script>\n</body>\n</html>\n'
 s=s.replace("const PUSH_URL='https://amel-bildirim.batuhantemiz95.workers.dev/';","const PUSH_URL='';")
 s=s.replace("if('serviceWorker' in navigator&&location.protocol==='https:'){","if(false){")
-note='''const installHint=()=>`<div class="note" style="border-color:rgba(255,209,102,.4)"><span><b style="color:var(--gold)">Prototip.</b> Veriler sadece bu tarayıcıda durur, gerçek uygulamayı etkilemez. Deneme defter kodu: <b style="color:var(--ink)">653 617</b>. Deneme hesabı: <b style="color:var(--ink)">demo@amel.app</b> / <b style="color:var(--ink)">amel1234</b></span><button class="ob" onclick="__protoReset()">Baştan başla</button></div>`;'''
+note='''const installHint=()=>`<div class="note" style="border-color:rgba(255,209,102,.4)"><span><b style="color:var(--gold)">Prototip.</b> Veriler sadece bu tarayıcıda durur, gerçek uygulamayı etkilemez. Deneme defter kodu: <b style="color:var(--ink)">653 617</b>. Deneme hesabı: <b style="color:var(--ink)">demo@amel.app</b> / <b style="color:var(--ink)">482915</b></span><button class="ob" onclick="__protoReset()">Baştan başla</button></div>`;'''
 s,n=re.subn(r"const installHint=\(\)=>standalone\?'':`.*?`;",lambda m:note,s,count=1,flags=re.S);assert n==1
 s=re.sub(r'<link rel="(manifest|icon|apple-touch-icon|apple-touch-startup-image)"[^>]*>\n?','',s)
 s=re.sub(r'<meta (property|name)="(og:[a-z:]+|twitter:card)"[^>]*>\n?','',s)
@@ -31,7 +31,7 @@ assert k in s;s=s.replace(k,'')
 # yolculuk adımları
 early=open(P('prototip','proto_early.js'),encoding='utf-8').read();late=open(P('prototip','proto_late.js'),encoding='utf-8').read()
 s=s.replace('<style>','<script>\n'+early+'\n</script>\n<style>',1)
-k="render();init();\n";assert k in s;s=s.replace(k,"window.__P={S,AUTH,openTrip,openForm,gateProfile,addPay,render,renderSheet};render();init();\n",1)
+k="render();init();\n";assert k in s;s=s.replace(k,"window.__P={S,AUTH,offerBio,openTrip,openForm,gateProfile,addPay,render,renderSheet};render();init();\n",1)
 s=s.replace('</body>\n</html>','<script>\n'+late+'\n</script>\n</body>\n</html>')
 open(P('prototip','app.html'),'w',encoding='utf-8').write(s)
 # telefon çerçevesindeki adım menüsü (sekmeli): prototip/nav.py

@@ -193,6 +193,27 @@
       "t": "Yeni şifre belirle"
      }
     ]
+   },
+   {
+    "j": "Haftalık oturum ve Face ID",
+    "steps": [
+     {
+      "id": "bio-offer",
+      "t": "Face ID açılsın mı?"
+     },
+     {
+      "id": "bio-profile",
+      "t": "Profilde Face ID anahtarı"
+     },
+     {
+      "id": "lock-bio",
+      "t": "Hafta doldu: Face ID ile açılır"
+     },
+     {
+      "id": "lock-pin",
+      "t": "Hafta doldu: şifreyle aç"
+     }
+    ]
    }
   ]
  },
@@ -215,6 +236,10 @@
      {
       "id": "addp-ios-err",
       "t": "Kişi ekle: eksik numara"
+     },
+     {
+      "id": "pin-error",
+      "t": "Şifre: kolay tahmin edilen 6 rakam"
      }
     ]
    },
@@ -232,6 +257,14 @@
      {
       "id": "act-expired",
       "t": "Bağlantının süresi dolmuş"
+     },
+     {
+      "id": "lock-wrong",
+      "t": "Kilit: yanlış şifre"
+     },
+     {
+      "id": "lock-biofail",
+      "t": "Kilit: Face ID tanımadı"
      }
     ]
    },

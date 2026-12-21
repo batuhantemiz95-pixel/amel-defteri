@@ -385,7 +385,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
-  let h=S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
+  let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
   if(!S.canWrite)h='<div class="note">Sadece görüntüleme yetkin var.</div>'+h;
   if(S.err)h=`<div class="note" style="border-color:var(--neg);color:var(--neg)">${esc(S.err)}</div>`+h;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
@@ -457,13 +457,17 @@ const AUTH={u:null,ready:false,api:null,flow:false};
 const authReady=new Promise(r=>{window.__setAuth=r});
 const EYE='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYEOFF='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const PIN_LEN=6;
+// 6 haneli rakam şifre; çok kolay olanlar (111111, 123456, 654321…) kabul edilmez
+const pinErr=(v,isNew)=>{v=String(v||'');if(!v)return isNew?'6 rakamlık bir şifre belirle.':'Şifreni yaz.';if(/\D/.test(v))return 'Şifre sadece rakamlardan oluşur.';if(v.length!==PIN_LEN)return `Şifre 6 rakam olmalı. Şu an ${v.length}.`;
+  if(isNew&&(/^(\d)\1{5}$/.test(v)||'0123456789'.includes(v)||'9876543210'.includes(v)))return 'Bu şifre kolay tahmin edilir. Tekrarlanan ya da sıralı olmayan 6 rakam seç.';return null};
 const emailOk=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
 const AUTH_ERR=(c,mode)=>{c=String(c||'').replace(/^auth\//,'');
   if(c==='email-already-in-use')return['ac-email','Bu e-postayla zaten bir hesap var. Aşağıdan giriş yapabilirsin.'];
   if(c==='invalid-email')return['ac-email','E-posta adresi hatalı görünüyor, örn. ad@mail.com'];
   if(c==='user-not-found'&&mode==='reset')return['ac-email','Bu e-postayla bir hesap bulamadık.'];
   if(['invalid-credential','wrong-password','user-not-found','invalid-login-credentials'].includes(c))return['ac-pw','E-posta ya da şifre yanlış.'];
-  if(c==='weak-password')return['ac-pw','Bu şifre çok zayıf. En az 8 karakter, biraz daha uzun olsun.'];
+  if(c==='weak-password')return['ac-pw','Bu şifre kabul edilmedi. Başka 6 rakam seç.'];
   if(c==='too-many-requests')return['ac-pw','Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.'];
   if(c==='network-request-failed')return['ac-pw','İnternet bağlantısı yok gibi. Bağlanınca tekrar dene.'];
   if(c==='operation-not-allowed')return['ac-pw','E-posta ile giriş henüz açılmamış (Firebase ayarı).'];
@@ -475,7 +479,7 @@ function applyCloud(c){if(!c||!c.me||!c.me.name)return false;S.me=c.me;ls.set('t
   setJoined([...(c.joined||[]),...(S.joined||[])]);if(S.db)syncTrips();return true}
 async function onAuth(u){const had=AUTH.u;AUTH.u=u;AUTH.ready=true;
   if(u&&!AUTH.flow&&u.verified!==false){if(!S.me){const c=await loadCloud();if(applyCloud(c)){S.first=true;if(S.view==='account')S.view='trips'}}else if(!had)syncUser()}
-  if(!S.dirty){render();if(S.joinOpen||S.form)renderSheet()}}
+  checkLock();if(!S.dirty){render();if(S.joinOpen||S.form)renderSheet()}}
 function openAcct(mode){S.acct={mode:mode||'signup',email:(S.acct&&S.acct.email)||''};for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];
   S.view='account';render();scrollTo(0,0);setTimeout(()=>$('#ac-email')?.focus(),80)}
 function vAccount(){const a=S.acct||(S.acct={mode:'signup'});const L=a.mode==='login';const p=S.pending;
@@ -484,20 +488,19 @@ function vAccount(){const a=S.acct||(S.acct={mode:'signup'});const L=a.mode==='l
   return `${topBar(L?'Giriş yap':'Hesap oluştur',sub,null,'acctcancel')}
   <form id="facct" class="col" style="gap:24px" novalidate>
     <div class="fld"><label for="ac-email">E-posta</label><div class="box ${eE?'bad':''}"><input id="ac-email" type="email" inputmode="email" autocomplete="${L?'username':'email'}" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.email||'')}" placeholder="ornek@mail.com" ${eE?'aria-invalid="true"':''}></div>${feHtml('ac-email')}${a.info&&!eE?`<p class="okmsg" role="status">${I.check||''}${esc(a.info)}</p>`:''}</div>
-    <div class="fld"><label for="ac-pw">Şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="ac-pw" type="${a.show?'text':'password'}" autocomplete="${L?'current-password':'new-password'}" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(a.pw||'')}" placeholder="${L?'Şifren':'En az 8 karakter'}" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="pwshow" aria-label="${a.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${a.show?'true':'false'}">${a.show?EYEOFF:EYE}</button></div>${feHtml('ac-pw')}
+    <div class="fld"><label for="ac-pw">Şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="ac-pw" class="pin" type="${a.show?'text':'password'}" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="${L?'current-password':'new-password'}" value="${esc(a.pw||'')}" placeholder="6 rakam" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="pwshow" aria-label="${a.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${a.show?'true':'false'}">${a.show?EYEOFF:EYE}</button></div>${feHtml('ac-pw')}
       ${L?`<button type="button" class="lnk mut" style="align-self:flex-start" data-act="pwreset">Şifremi unuttum</button>`:''}</div>
     <button type="button" class="lnk" style="align-self:center" data-act="acctswitch">${L?'Hesabın yok mu? <span class="acc">Hesap oluştur</span>':'Hesabın var mı? <span class="acc">Giriş yap</span>'}</button>
     <button class="fab" type="submit" ${a.busy?'disabled aria-busy="true"':''}>${a.busy?'Bekle…':L?'Giriş yap':'Devam et'}</button>
   </form>`}
 async function submitAcct(){const a=S.acct||(S.acct={mode:'signup'});const em=($('#ac-email')?.value||'').trim().toLowerCase(),pw=$('#ac-pw')?.value||'';a.email=em;a.pw=pw;a.info='';
   const e={};if(!emailOk(em))e['ac-email']=em?'E-posta adresi eksik ya da hatalı görünüyor, örn. ad@mail.com':'E-posta adresini yaz.';
-  if(a.mode==='signup'&&pw.length<8)e['ac-pw']=pw?`Şifre en az 8 karakter olmalı. Şu an ${pw.length}.`:'Bir şifre belirle, en az 8 karakter.';
-  if(a.mode==='login'&&!pw)e['ac-pw']='Şifreni yaz.';
+  {const pe=pinErr(pw,a.mode==='signup');if(pe)e['ac-pw']=pe}
   for(const k of['ac-email','ac-pw']){if(e[k])S.fe[k]=e[k];else delete S.fe[k]}
   if(Object.keys(e).length){render();setTimeout(()=>$('#'+Object.keys(e)[0])?.focus(),30);return}
   const api=AUTH.api||await Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),8000))]);if(!api){S.fe['ac-pw']='Bağlantı kurulamadı. İnterneti kontrol et.';render();return}
   a.busy=true;AUTH.flow=true;render();
-  try{if(a.mode==='signup')await api.signUp(em,pw);else await api.signIn(em,pw)}
+  try{if(a.mode==='signup')await api.signUp(em,pw);else await api.signIn(em,pw);markAuth()}
   catch(err){AUTH.flow=false;a.busy=false;const m=AUTH_ERR(err&&err.code,a.mode);S.fe[m[0]]=m[1];render();setTimeout(()=>$('#'+m[0])?.focus(),30);return}
   a.busy=false;if(a.mode==='signup'){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>setTimeout(r,40));S.acct=null;AUTH.flow=false;startVerify(true);return}await afterAuth()}
 async function afterAuth(){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>setTimeout(r,40));
@@ -509,16 +512,17 @@ async function afterAuth(){for(let i=0;i<50&&!AUTH.u;i++)await new Promise(r=>se
   if(p&&p.type==='join'){render();joinCode(p.code);return}
   if(p&&p.type==='newopen'){S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);return}
   if(p&&p.type==='new'){S.view='new';render();createTrip(p.name,p.curs);return}
-  render();scrollTo(0,0);toast(`Hoş geldin ${first(S.me.name)}!`)}
+  render();scrollTo(0,0);toast(`Hoş geldin ${first(S.me.name)}!`);setTimeout(offerBio,900)}
 async function pwReset(){const a=S.acct||(S.acct={mode:'login'});const em=($('#ac-email')?.value||'').trim().toLowerCase();a.email=em;a.pw=$('#ac-pw')?.value||'';
   if(!emailOk(em)){S.fe['ac-email']=em?'E-posta adresi hatalı görünüyor, örn. ad@mail.com':'Önce e-posta adresini yaz, bağlantıyı oraya gönderelim.';render();setTimeout(()=>$('#ac-email')?.focus(),30);return}
   delete S.fe['ac-email'];const api=AUTH.api;if(!api)return;
   try{await api.reset(em);a.info='Şifre yenileme bağlantısını e-postana gönderdik. Gelen kutunu (ve gereksiz klasörünü) kontrol et.'}catch(err){const m=AUTH_ERR(err&&err.code,'reset');S.fe[m[0]]=m[1]}
   render()}
-function logout(){ask('Çıkış yap','Bu telefonda oturumun kapanır. Defterlerin hesabında durur, tekrar giriş yapınca geri gelir.',async()=>{
+async function doLogout(){
   try{AUTH.api&&await AUTH.api.signOut()}catch(e){}AUTH.u=null;unsubAll();S.tripId=null;
-  for(const k of['tk_profile','tk_joined','tk_trip','tk_tl'])ls.set(k,'');S.me=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Çıkış yapıldı')},'Çıkış yap')}
-const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div><button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button></div>`
+  for(const k of['tk_profile','tk_joined','tk_trip','tk_tl','tk_auth_at','tk_bio','tk_bio_asked'])ls.set(k,'');S.me=null;S.locked=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Çıkış yapıldı')}
+function logout(){ask('Çıkış yap','Bu telefonda oturumun kapanır. Defterlerin hesabında durur, tekrar giriş yapınca geri gelir.',doLogout,'Çıkış yap')}
+const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div>${BIO_OK?`<div class="row" style="gap:12px"><b class="grow">${bioName()} ile aç</b><button type="button" class="sw" role="switch" aria-checked="${!!bioCred()}" aria-label="${bioName()} ile aç" data-act="biotoggle"></button></div>`:''}<button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button></div>`
   :AUTH.ready?`<div class="card" style="gap:12px"><div class="col" style="gap:4px"><b>Hesabın yok</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span></div><button type="button" class="btn w" data-act="acctlink">Hesap oluştur</button></div>`:'';
 
 
@@ -564,15 +568,15 @@ function vNewPw(){const n=S.np||{};
   const eP=fe('np-pw');
   return `<div class="top"><div class="ttl"><b>Yeni şifre belirle</b>${n.email?`<span>${esc(n.email)}</span>`:''}</div></div>
   <form id="fnewpw" class="col" style="gap:24px" novalidate>
-    <div class="fld"><label for="np-pw">Yeni şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="np-pw" type="${n.show?'text':'password'}" autocomplete="new-password" value="${esc(n.pw||'')}" placeholder="En az 8 karakter" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="npshow" aria-label="${n.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${n.show?'true':'false'}">${n.show?EYEOFF:EYE}</button></div>${feHtml('np-pw')}</div>
+    <div class="fld"><label for="np-pw">Yeni şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="np-pw" class="pin" type="${n.show?'text':'password'}" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" value="${esc(n.pw||'')}" placeholder="6 rakam" ${eP?'aria-invalid="true"':''}><button type="button" class="eyebtn" data-act="npshow" aria-label="${n.show?'Şifreyi gizle':'Şifreyi göster'}" aria-pressed="${n.show?'true':'false'}">${n.show?EYEOFF:EYE}</button></div>${feHtml('np-pw')}</div>
     <button class="fab" type="submit" ${n.busy?'disabled aria-busy="true"':''}>${n.busy?'Bekle…':'Şifreyi kaydet'}</button></form>`}
 async function submitNewPw(){const n=S.np||{};const pw=$('#np-pw')?.value||'';n.pw=pw;
-  if(pw.length<8){S.fe['np-pw']=pw?`Şifre en az 8 karakter olmalı. Şu an ${pw.length}.`:'Yeni şifreni yaz, en az 8 karakter.';render();setTimeout(()=>$('#np-pw')?.focus(),30);return}
+  {const pe=pinErr(pw,true);if(pe){S.fe['np-pw']=pe;render();setTimeout(()=>$('#np-pw')?.focus(),30);return}}
   delete S.fe['np-pw'];n.busy=true;render();
-  try{await AUTH.api.confirmReset(n.code,pw)}catch(e){n.busy=false;const c=String(e&&e.code||'');S.fe['np-pw']=c.includes('weak')?'Bu şifre çok zayıf, biraz daha uzun olsun.':c.includes('expired')||c.includes('invalid-action')?'Bağlantının süresi dolmuş. Girişte "Şifremi unuttum"a basıp yenisini iste.':'Kaydedemedik, bir kez daha dener misin?';render();return}
+  try{await AUTH.api.confirmReset(n.code,pw)}catch(e){n.busy=false;const c=String(e&&e.code||'');S.fe['np-pw']=c.includes('weak')?'Bu şifre kabul edilmedi. Başka 6 rakam seç.':c.includes('expired')||c.includes('invalid-action')?'Bağlantının süresi dolmuş. Girişte "Şifremi unuttum"a basıp yenisini iste.':'Kaydedemedik, bir kez daha dener misin?';render();return}
   // yeni şifreyle hemen giriş yap
-  try{AUTH.flow=true;await AUTH.api.signIn(n.email,pw);S.np=null;toast('Şifren değişti');await afterAuth()}catch(e){AUTH.flow=false;S.np=null;S.acct={mode:'login',email:n.email};S.view='account';render();toast('Şifren değişti, şimdi giriş yap')}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='verify')checkVerified(false)});
+  try{AUTH.flow=true;await AUTH.api.signIn(n.email,pw);markAuth();S.np=null;toast('Şifren değişti');await afterAuth()}catch(e){AUTH.flow=false;S.np=null;S.acct={mode:'login',email:n.email};S.view='account';render();toast('Şifren değişti, şimdi giriş yap')}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(S.view==='verify')checkVerified(false);checkLock()});
 
 
 /* ---------- kişi ekleme: Android'de rehberden, iPhone'da ad + telefon (elle sadece isim yok) ----------
@@ -610,6 +614,43 @@ async function submitAddP(){const a=S.addP;a.name=($('#ap-name')?.value||'').tri
   const ctx=a.ctx;S.addP=null;await addPeople([{name:a.name,phone:tel,src:'elle'}],ctx);renderSheet();if(ctx!=='form')render();toast(`${first(a.name)} eklendi`)}
 const addChip=ctx=>S.canWrite?`<button type="button" class="chip addp" data-act="addperson" data-id="${ctx}" aria-label="Kişi ekle">${I.plus||'+'}${hasContacts()?'Rehberden ekle':'Kişi ekle'}</button>`:'';
 
+
+/* ---------- haftalık oturum + Face ID / parmak izi ile açma ----------
+   Firebase oturumu cihazda kalır; uygulama ise son girişten 7 gün sonra kilitlenir. Kilit, cihazın Face ID / parmak izi (WebAuthn, platform doğrulayıcı) ya da 6 haneli şifreyle açılır. */
+const WEEK=7*864e5;
+const authAt=()=>+(ls.get('tk_auth_at')||0);
+const markAuth=()=>ls.set('tk_auth_at',String(Date.now()));
+const bioName=()=>window.__PROTO||/iPhone|iPad|Macintosh/.test(navigator.userAgent)?'Face ID':'Parmak izi';
+const BIOIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9v4h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg>';
+let BIO_OK=null;
+async function bioAvailable(){if(BIO_OK!==null)return BIO_OK;try{BIO_OK=!!(window.__bio?await window.__bio.available():(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()))}catch(e){BIO_OK=false}return BIO_OK}
+const bioCred=()=>{try{const b=JSON.parse(ls.get('tk_bio')||'null');return b&&AUTH.u&&b.uid===AUTH.u.uid?b:null}catch(e){return null}};
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))),unb64=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function bioEnable(){if(!AUTH.u)return false;try{let id;
+  if(window.__bio)id=await window.__bio.create();
+  else{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Amel Defteri'},user:{id:rnd(16),name:AUTH.u.email||'kullanici',displayName:(S.me&&S.me.name)||AUTH.u.email||'Amel Defteri'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});id=b64(c.rawId)}
+  if(!id)return false;ls.set('tk_bio',JSON.stringify({uid:AUTH.u.uid,id}));return true}catch(e){return false}}
+async function bioCheck(){const b=bioCred();if(!b)return false;try{if(window.__bio)return await window.__bio.get();
+  await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(b.id)}],userVerification:'required',timeout:60000}});return true}catch(e){return false}}
+async function offerBio(){if(!AUTH.u||!S.me||bioCred()||ls.get('tk_bio_asked')==='1'||S.confirm)return;if(!(await bioAvailable()))return;ls.set('tk_bio_asked','1');
+  ask(`${bioName()} ile açılsın mı?`,`Oturum haftada bir yenilenir. Şifre yerine ${bioName()} kullanılır.`,async()=>{if(await bioEnable()){toast(`${bioName()} açıldı`);render()}else toast(`${bioName()} açılamadı`)},'Aç')}
+function checkLock(){if(!AUTH.u||AUTH.u.verified===false||!S.me||S.locked)return;const at=authAt();if(!at){markAuth();return}
+  if(Date.now()-at>WEEK){S.locked={pin:'',err:''};S.form=null;S.joinOpen=false;S.addP=null;renderSheet();render();if(bioCred())setTimeout(unlockBio,350)}}
+function unlocked(){markAuth();S.locked=null;delete S.fe['lk-pw'];render();toast(`Tekrar hoş geldin ${first(S.me.name)}`)}
+async function unlockBio(){if(!S.locked)return;S.locked.err='';render();if(await bioCheck())unlocked();else if(S.locked){S.locked.err=`${bioName()} doğrulanamadı. Şifrenle aç.`;render();setTimeout(()=>$('#lk-pw')?.focus(),60)}}
+async function unlockPin(){const L=S.locked;if(!L)return;const pw=$('#lk-pw')?.value||'';L.pin=pw;const pe=pinErr(pw,false);if(pe){S.fe['lk-pw']=pe;render();setTimeout(()=>$('#lk-pw')?.focus(),30);return}
+  delete S.fe['lk-pw'];L.busy=true;render();
+  try{await AUTH.api.signIn(AUTH.u.email,pw);unlocked()}catch(e){L.busy=false;L.pin='';const m=AUTH_ERR(e&&e.code,'login');S.fe['lk-pw']=m[1]==='E-posta ya da şifre yanlış.'?'Şifre yanlış.':m[1];render();setTimeout(()=>$('#lk-pw')?.focus(),30)}}
+function vLock(){const L=S.locked;const has=!!bioCred();const eP=fe('lk-pw');
+  return `<div class="col" style="gap:24px;align-items:center;text-align:center;padding-top:48px">${logo(72)}<div class="col" style="gap:4px"><h1 style="font-size:24px;margin:0">Tekrar hoş geldin ${esc(first(S.me.name))}</h1><span class="small">${esc(AUTH.u.email||'')}</span></div></div>
+  <form id="flock" class="col" style="gap:24px" novalidate>
+    ${has?`<button type="button" class="btn w" data-act="lkbio">${BIOIC}${bioName()} ile aç</button>`:''}
+    ${L.err&&!eP?`<p class="err" role="alert" style="margin:0">${esc(L.err)}</p>`:''}
+    <div class="fld"><label for="lk-pw">Şifre</label><div class="box clrskip ${eP?'bad':''}"><input id="lk-pw" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" value="${esc(L.pin||'')}" placeholder="6 rakam" ${eP?'aria-invalid="true"':''}></div>${feHtml('lk-pw')}</div>
+    <button type="button" class="lnk" style="align-self:center" data-act="lkother">Başka hesapla giriş yap</button>
+    <button class="fab ${has?'ghost':''}" type="submit" ${L.busy?'disabled aria-busy="true"':''}>${L.busy?'Bekle…':'Şifreyle aç'}</button></form>`}
+
 function getJoined(){try{const j=JSON.parse(ls.get('tk_joined')||'null');if(Array.isArray(j))return j.filter(x=>typeof x==='string')}catch(e){}
   const last=ls.get('tk_trip');return last?[last]:[]}
 function setJoined(j){S.joined=[...new Set(j)];ls.set('tk_joined',JSON.stringify(S.joined));syncUser()}
@@ -644,6 +685,7 @@ async function init(){
   if(!S.db){S.loading=false;S.err='Bağlantı kurulamadı. İnterneti kontrol edip uygulamayı yeniden aç.';render();return}
   setJoined(getJoined());
   if(ACT)runAction();
+  bioAvailable().then(()=>{if(S.view==='profile')render()});
   Promise.race([authReady,new Promise(r=>setTimeout(()=>r(null),10000))]).then(api=>{if(!api){AUTH.api=false;AUTH.ready=true;render();return}AUTH.api=api;api.onChange(onAuth)});
   if(!S.joined.length){S.loading=false;render();return}
   setTimeout(()=>{if(S.loading){S.slow=true;render()}},8000);
@@ -681,6 +723,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
     createTrip(n,[...S.newCurs],f.querySelector('button[type=submit]'))}
   if(f.id==='fprofile')saveProfile();
   if(f.id==='facct')submitAcct();
+  if(f.id==='flock')unlockPin();
   if(f.id==='fnewpw')submitNewPw();
   if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){setFE('jcode','Kod 6 haneli olmalı. Şu an '+c.length+' rakam var.');return i.focus()}
     i.blur();if(S.me)return joinCode(c);
@@ -725,7 +768,7 @@ function saveProfile(){{syncAcctInputs();const raw={name:$('#pf-name').value,pho
     if(pend&&pend.type==='newopen'){S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);return}
     if(pend&&pend.type==='join'){render();joinCode(pend.code);return}
     if(pend&&pend.type==='new'){S.view='new';render();createTrip(pend.name,pend.curs);return}
-    toast(isNew?`Hoş geldin ${first(name)}!`:'Profil kaydedildi');
+    toast(isNew?`Hoş geldin ${first(name)}!`:'Profil kaydedildi');if(isNew)setTimeout(offerBio,900);
     render();scrollTo(0,0);checkMe()}}
 function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   if(!a){setFE('famt',f.amount.trim()?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.');return $('#famt')?.focus()}
@@ -754,7 +797,8 @@ document.addEventListener('scroll',()=>{if(clrT)clrPos()},true);window.addEventL
 clrB.addEventListener('pointerdown',e=>e.preventDefault());
 clrB.addEventListener('click',()=>{const t=clrT;if(!t)return;t.value='';t.dispatchEvent(new Event('input',{bubbles:true}));t.focus();clrPos()});
 document.addEventListener('input',ev=>{const t=ev.target;
-  if(t&&(t.id==='ac-email'||t.id==='ac-pw')&&S.acct){if(t.id==='ac-email'){S.acct.email=t.value;if(fe('ac-email')&&emailOk(t.value.trim()))clearFE('ac-email')}else{S.acct.pw=t.value;if(fe('ac-pw')&&(S.acct.mode==='login'?t.value:t.value.length>=8))clearFE('ac-pw')}}
+  if(t&&t.classList&&t.classList.contains('pin')){const d=t.value.replace(/\D/g,'').slice(0,PIN_LEN);if(d!==t.value)t.value=d;if(fe(t.id)&&!pinErr(d,t.id!=='ac-pw'||(S.acct&&S.acct.mode==='signup')))clearFE(t.id)}
+  if(t&&(t.id==='ac-email'||t.id==='ac-pw')&&S.acct){if(t.id==='ac-email'){S.acct.email=t.value;if(fe('ac-email')&&emailOk(t.value.trim()))clearFE('ac-email')}else{S.acct.pw=t.value;}}
 
   if(t.id==='famt'){const v=t.value.trim();if(v&&!parseAmt(v))setFE('famt','Sadece rakam yaz, örn. 125,50');else clearFE('famt')}
   if(t.id==='jcode')clearFE('jcode');
@@ -809,6 +853,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'npshow':{const n=S.np||{};n.pw=$('#np-pw')?.value||'';n.show=!n.show;render();$('#np-pw')?.focus();break}
   case'actcont':S.act=null;if(AUTH.u&&AUTH.u.verified&&!S.me){afterAuth()}else{S.view='trips';render()}break;
   case'logout':logout();break;
+  case'lkbio':unlockBio();break;
+  case'lkother':doLogout().then(()=>openAcct('login'));break;
+  case'biotoggle':(async()=>{if(bioCred()){ls.set('tk_bio','');toast(`${bioName()} kapatıldı`);render()}else if(await bioEnable()){toast(`${bioName()} açıldı`);render()}else toast(`${bioName()} açılamadı`)})();break;
   case'acctcancel':{const p=S.pending;S.pending=null;S.acct=null;for(const k of Object.keys(S.fe))if(/^ac-/.test(k))delete S.fe[k];S.view=S.tripId?'main':S.me?'profile':'trips';if(S.view==='profile'){S.pf=null}render();scrollTo(0,0);if(p&&p.type==='join'){S.joinOpen=true;renderSheet()}break}
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;

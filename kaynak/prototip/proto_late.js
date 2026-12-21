@@ -30,6 +30,11 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
+  case'bio-offer':P.offerBio();break;
+  case'bio-profile':case'bio-profile-on':S.view='profile';P.render();await wait(150);$('[data-act=biotoggle]')?.scrollIntoView({block:'center'});break;
+  case'lock-bio':case'lock-pin':case'lock-biofail':break;
+  case'lock-wrong':await wait(200);$('#lk-pw').value='111222';$('#flock button[type=submit]').click();break;
+  case'pin-error':$('[data-act=acctlink]')?.click();await wait(150);$('#ac-email').value='yeni@mail.com';$('#ac-pw').value='123456';$('#facct button[type=submit]').click();break;
   case'signup':$('[data-act=acctlink]')?.click();break;
   case'f-verify':P.gateProfile();break;
   case'f-profile':P.gateProfile();break;

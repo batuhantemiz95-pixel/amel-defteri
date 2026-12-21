@@ -63,15 +63,19 @@ Slogan: **"Söz uçar, amel kalır."**
 - **Karşılama ekranı (hesabı olmayan kişi):** tanıtım + yan yana **"Hesap oluştur"** (dolu) ve **"Giriş yap"** (çerçeveli), simgesiz. Burada "Deftere katıl" / "Defter aç" yok.
 - **Akış:** Hesap oluştur → E-postanı doğrula → Seni tanıyalım → **Defterlerim**. "Deftere katıl" ve "Defter aç" yalnızca Defterlerim ekranında (giriş yapmış kişi) bulunur.
 - Profilde hesap kartı: e-posta ve "Çıkış yap" (onaylı). Hesabı olmayan eski kullanıcılar ana ekranda "Defterlerini güvenceye al" kartı görür.
-- Hatalar alanın altında gösterilir: e-posta biçimi, şifre en az 8 karakter, "Bu e-postayla zaten bir hesap var", "E-posta ya da şifre yanlış". Şifrede göster/gizle var. "Şifremi unuttum" Firebase'den yenileme e-postası yollar.
+- **Şifre 6 rakam** (sayısal klavye, sadece rakam yazılır; 111111, 123456, 654321 gibi tekrarlı/sıralı şifreler kayıtta reddedilir: `pinErr`).
+- **Haftalık oturum:** Son girişten 7 gün sonra uygulama kilitlenir (`tk_auth_at`, `checkLock`, `vLock`): "Tekrar hoş geldin" ekranı, Face ID / parmak izi ya da 6 haneli şifreyle açılır; "Başka hesapla giriş yap" çıkış yapar.
+- **Face ID / parmak izi:** WebAuthn platform doğrulayıcısı (`bioEnable`, `bioCheck`; kimlik `tk_bio`'da, cihaza özel). İlk girişten sonra bir kez "Face ID ile açılsın mı?" sorulur; profildeki hesap kartında aç/kapa anahtarı var. Uygulama silinince ya da çıkış yapılınca kapanır; giriş her zaman şifreyle de yapılabilir. Prototipte Face ID taklidi var.
+- Hatalar alanın altında gösterilir: e-posta biçimi, şifre 6 rakam, "Bu e-postayla zaten bir hesap var", "E-posta ya da şifre yanlış". Şifrede göster/gizle var. "Şifremi unuttum" Firebase'den yenileme e-postası yollar.
 - **E-posta doğrulama (bağlantıyla):** Kayıttan sonra "E-postanı doğrula" ekranı açılır. Uygulama 4 saniyede bir ve uygulamaya geri dönülünce doğrulamayı kendisi kontrol eder; doğrulanınca kaldığı adımdan devam eder. "Doğruladım", "Bağlantıyı tekrar gönder" (60 sn bekleme) ve "E-postayı değiştir" (doğrulanmamış hesabı siler) var. Doğrulanmamış hesapla giriş yapan da bu ekrana düşer.
 - **Maildeki bağlantılar uygulamaya gelir:** `?mode=verifyEmail|resetPassword&oobCode=…` (`ACT`, `runAction`). Doğrulama sonucu ekranı `vActDone`, yeni şifre ekranı `vNewPw`; yeni şifre kaydedilince otomatik giriş yapılır. Android'de kurulu uygulama bağlantıyla doğrudan açılır. iPhone'da bağlantı Safari'de açılır; uygulamaya dönülünce doğrulama algılanır.
-- Kod: `kaynak/src/app.js` içinde `AUTH`, `vAccount`, `submitAcct`, `afterAuth`, `syncUser`. Firebase tarafı `module.html` içinde `window.__setAuth`. Prototipte sahte hesap sistemi var (`mock_inline.js`; deneme hesabı demo@amel.app / amel1234).
+- Kod: `kaynak/src/app.js` içinde `AUTH`, `vAccount`, `submitAcct`, `afterAuth`, `syncUser`. Firebase tarafı `module.html` içinde `window.__setAuth`. Prototipte sahte hesap sistemi var (`mock_inline.js`; deneme hesabı demo@amel.app / 482915).
 - **Canlıya çıkmadan önce Firebase konsolunda yapılacaklar:**
   1. Authentication → Sign-in method → **Email/Password** açılmalı.
   2. Authentication → Templates: dil Türkçe, gönderen adı "Amel Defteri". **Customize action URL** = `https://batuhantemiz95-pixel.github.io/amel-defteri/` (doğrulama ve şifre bağlantıları uygulamaya gelsin).
   3. Authentication → Settings → Authorized domains listesinde `batuhantemiz95-pixel.github.io` olmalı.
-  4. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
+  4. Authentication → Settings → Password policy: "Require" kuralları kapalı kalmalı (6 rakamlık şifreye izin verilsin; minimum uzunluk 6).
+  5. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
 
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
