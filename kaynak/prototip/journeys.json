@@ -119,35 +119,39 @@
     "steps": [
      {
       "id": "add",
-      "t": "Adım 1: harcama bilgileri"
+      "t": "Adım 1: açıklama, kategori, tarih"
      },
      {
       "id": "add-simple",
-      "t": "Adım 1: tutar + açıklama (kategori otomatik)"
+      "t": "Adım 1: açıklama yazılmış (kategori otomatik)"
+     },
+     {
+      "id": "sub-amt",
+      "t": "Adım 2: tutar (tuş takımı)"
      },
      {
       "id": "scan-rcpt",
-      "t": "Adım 1: fiş okunuyor (kamera)"
+      "t": "Adım 2: fiş okunuyor (kamera)"
      },
      {
       "id": "scan-done",
-      "t": "Adım 1: fişten dolduruldu"
+      "t": "Adım 2: fişten dolduruldu"
      },
      {
       "id": "sub-payer",
-      "t": "Adım 3: kim ödedi?"
+      "t": "Adım 3: kim ödedi bölümü"
      },
      {
       "id": "sub-split",
-      "t": "Adım 2: kimler arasında (eşit)"
+      "t": "Adım 3: bölüşme + kim ödedi"
      },
      {
       "id": "sub-cat",
-      "t": "Adım 1: tutar yazılmış, kategori yok"
+      "t": "Adım 1: kategori seçilmemiş"
      },
      {
       "id": "sub-sum",
-      "t": "Özet ekranı"
+      "t": "Adım 4: onay ekranı"
      },
      {
       "id": "sub-date",
