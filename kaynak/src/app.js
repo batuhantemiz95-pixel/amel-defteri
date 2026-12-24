@@ -429,13 +429,13 @@ const EXP_STEPS=['info','split'];
 const SPLIT_TTL={eq:'Kimler arasında?',amt:'Kim ne kadar?',rat:'Hangi oranda?',adj:'Eşit + düzeltme',items:'Kalem kalem'};
 const stepTtl=(st,f)=>st==='info'?'Harcama ekle':st==='amt'?'Ne kadar?':'Nasıl bölünsün?';
 function stepCheck(f,st){
-  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.'];if(!f.multi&&!f.payer)return['payer','Kim ödedi? Birini seç.'];if(!f.cat)return['fcat','Bir kategori seç.']}
+  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.'];if(!pSel(f).length)return['payer','Kim ödedi? En az birini seç.'];if(!f.cat)return['fcat','Bir kategori seç.']}
   if(st==='split'){const m=splitCheck(f);if(m)return['parts',m];if(f.multi){const q=payCheck(f);if(q)return['payer',q]}}
   return null}
 function stepFocus(){const f=S.form;if(!f||!S.canWrite)return;setTimeout(()=>{if(f.step!=='info')return;if(!f.title&&!f.amount)$('#ftitle')?.focus();else if(!f.amount)$('#famt')?.focus()},80)}
 function stepNext(){const f=S.form;if(!f)return;f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;const st=f.step;
   const e=stepCheck(f,st);if(e){setFE(e[0],e[1]);if(st==='split')updSplit();if(e[0]==='famt')$('#famt')?.focus();else $('#'+e[0])?.scrollIntoView({block:'center',behavior:'smooth'});return}
-  const i=EXP_STEPS.indexOf(st);f.step=f.ret||i===EXP_STEPS.length-1?'sum':EXP_STEPS[i+1];f.ret=false;if(f.step==='sum'){const bad=EXP_STEPS.find(k=>stepCheck(f,k));if(bad){f.step=bad;f.ret=true}}S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}
+  const i=EXP_STEPS.indexOf(st);if(st==='info'&&f.multi){const ks=Object.keys(f.pays),a=parseAmt(f.amount);if(a&&ks.length&&!ks.some(k=>parseAmt(f.pays[k]))){const each=Math.floor(a/ks.length*100)/100;ks.forEach((k,n)=>f.pays[k]=String(n===0?Math.round((a-each*(ks.length-1))*100)/100:each).replace('.',','))}}f.step=f.ret||i===EXP_STEPS.length-1?'sum':EXP_STEPS[i+1];f.ret=false;if(f.step==='sum'){const bad=EXP_STEPS.find(k=>stepCheck(f,k));if(bad){f.step=bad;f.ret=true}}S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}
 function stepBack(){const f=S.form;if(!f)return;if(f.ret)return stepNext();
   const i=f.step==='sum'?EXP_STEPS.length:EXP_STEPS.indexOf(f.step);if(f.step==='sum'&&f.id||i<=0){S.form=null;renderSheet();return}
   f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;f.step=EXP_STEPS[i-1];S.subAnim=true;renderSheet();scrollSheetTop()}
@@ -556,14 +556,15 @@ function splitBody(f,P,ro,noTabs){const e=formExp(f),sh=sharesOf(e),tot=e.amount
   const[sc,st]=splitStat(f);
   return `${noTabs?'':`<div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}" ${dis}>${l}</button>`).join('')}</div>`}${b}<p class="mini sstat ${sc}" id="sstat" aria-live="polite">${fe('parts')?'':esc(st)}</p>`}
 const HALO=`<svg class="halo" viewBox="0 0 32 10" aria-hidden="true"><ellipse cx="16" cy="5" rx="13" ry="3.2" fill="none" stroke="var(--gold)" stroke-width="2.4"/></svg>`;
-function whoPaid(f,P){const me=myPid();
-  const t=p=>{const on=!f.multi&&f.payer===p.id;return `<button type="button" class="ptile ${on?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${on}">${on?HALO:''}${pAv(p.id,'m')}<span>${p.id===me?'Sen':esc(first(p.name))}</span></button>`};
+const pSel=f=>f.multi?Object.keys(f.pays||{}):(f.payer?[f.payer]:[]);
+function whoPaid(f,P){const me=myPid(),sel=pSel(f);
+  const t=p=>{const on=sel.includes(p.id);return `<button type="button" class="ptile ${on?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${on}">${on?HALO:''}${pAv(p.id,'m')}<span>${p.id===me?'Sen':esc(first(p.name))}</span></button>`};
   const L=[...P].sort((a,b)=>(b.id===me)-(a.id===me));
-  return `<div class="fld"><span class="lbl plbl" id="fpayl">Kim ödedi?</span><div class="ptiles" id="payer" role="group" aria-labelledby="fpayl">${L.map(t).join('')}<button type="button" class="ptile ${f.multi?'on':''}" data-act="paymulti" aria-pressed="${f.multi}">${f.multi?HALO:''}<span class="av m pmany" aria-hidden="true">+</span><span>Birkaç</span></button></div>${feHtml('payer')}</div>`}
+  return `<div class="fld"><span class="lbl plbl" id="fpayl">Kim ödedi?</span><div class="ptiles" id="payer" role="group" aria-labelledby="fpayl">${L.map(t).join('')}</div>${feHtml('payer')}</div>`}
 function payBody(f,P,ro){const dis=ro?'disabled':'';
-  if(!f.multi)return `<div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${ro?'':`<button type="button" class="lnk" style="align-self:flex-start" data-act="paymulti">Birden fazla kişi ödedi</button>`}`;
+  if(!f.multi)return `<div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>`;
   const[pc,pt]=payStat(f);
-  return `<div class="srows" id="payer">${P.map(p=>`<div class="srow clrskip">${pAv(p.id,'s')}<span class="grow sname">${esc(first(p.name))}</span><input class="inp sin" data-pay="${esc(p.id)}" inputmode="decimal" placeholder="0" value="${esc(f.pays[p.id]||'')}" aria-label="${esc(first(p.name))} ne kadar ödedi" autocomplete="off" ${dis}></div>`).join('')}</div><p class="mini sstat ${pc}" id="pstat" aria-live="polite">${esc(pt)}</p>${ro?'':`<button type="button" class="lnk" style="align-self:flex-start" data-act="paysingle">Tek kişi ödedi</button>`}`}
+  const sel=pSel(f);return `<div class="srows" id="payer">${P.filter(p=>sel.includes(p.id)).map(p=>`<div class="srow clrskip">${pAv(p.id,'s')}<span class="grow sname">${esc(first(p.name))}</span><input class="inp sin" data-pay="${esc(p.id)}" inputmode="decimal" placeholder="0" value="${esc(f.pays[p.id]||'')}" aria-label="${esc(first(p.name))} ne kadar ödedi" autocomplete="off" ${dis}></div>`).join('')}</div><p class="mini sstat ${pc}" id="pstat" aria-live="polite">${esc(pt)}</p>`}
 
 const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
@@ -1077,7 +1078,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
   case'sback':stepBack();break;
   case'sgo':if(f&&S.canWrite&&EXP_STEPS.includes(id)){f.step=id;f.ret=true;f.splitWas=f.split;S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}break;
-  case'payer':if(S.canWrite){f.payer=id;f.multi=false;delete S.fe.payer;renderSheet()}break;
+  case'payer':if(S.canWrite){const sel=pSel(f),k=sel.indexOf(id);if(k<0)sel.push(id);else sel.splice(k,1);const old=f.pays||{};
+    f.multi=sel.length>1;f.payer=sel[0]||null;f.pays=f.multi?Object.fromEntries(sel.map(x=>[x,old[x]||''])):{};
+    if(sel.length)delete S.fe.payer;renderSheet()}break;
   case'part':if(S.canWrite){f.parts=f.parts.includes(id)?f.parts.filter(x=>x!==id):[...f.parts,id];if(!f.parts.length)S.fe.parts='En az bir kişi seçili olmalı.';else delete S.fe.parts;renderSheet()}break;
   case'all':f.parts=S.people.map(p=>p.id);delete S.fe.parts;renderSheet();break;
   case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];renderSheet()}break;
@@ -1092,8 +1095,6 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'itadd':f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
   case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
   case'itp':{const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}
-  case'paymulti':f.multi=true;if(!Object.keys(f.pays).length&&f.payer){const a=parseAmt(f.amount);f.pays={[f.payer]:a?String(a).replace('.',','):''}}renderSheet();break;
-  case'paysingle':{f.multi=false;delete S.fe.payer;const top=Object.entries(f.pays||{}).map(([k,v])=>[k,parseAmt(v)||0]).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1])f.payer=top[0];else f.payer=f.payer||myPid();renderSheet()}break;
   case'tl':S.tl=id==='1';ls.set('tk_tl',S.tl?'1':'0');S.rateEdit=false;render();if(S.tl)autoRates();break;
   case'rateedit':S.rateEdit=!S.rateEdit;render();break;
   case'ratefetch':fetchRates(true);break;
