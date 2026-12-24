@@ -89,6 +89,7 @@ const endsV=w=>/[aeıioöuü]$/i.test(String(w).toLocaleLowerCase('tr-TR'));
 const ea=w=>w+"'"+(endsV(w)?'y':'')+(back(lastV(w))?'a':'e');
 const ela=w=>w+"'"+(endsV(w)?'y':'')+'l'+(back(lastV(w))?'a':'e');
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const dateLong=d=>{const x=new Date((d||today())+'T12:00');const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const l=x.toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:d&&d.slice(0,4)!==today().slice(0,4)?'numeric':undefined});return d===today()||!d?`Bugün · ${l}`:d===y?`Dün · ${l}`:`${l}, ${x.toLocaleDateString('tr-TR',{weekday:'long'})}`};
 const fmtDate=d=>{if(!d)return'';const x=new Date(d+'T12:00');return isNaN(x)?'':x.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})};
 const fmtTs=ts=>{if(!ts)return'';const x=new Date(+ts);return x.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '+x.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
 function parseAmt(s){s=String(s||'').replace(/\s|₺|€|\$|₾/g,'');if(s.includes('.')&&s.includes(','))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');const n=Number(s);return isFinite(n)&&n>0?Math.round(n*100)/100:0}
@@ -441,6 +442,7 @@ function stepBack(){const f=S.form;if(!f)return;if(f.ret)return stepNext();
   f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;f.step=EXP_STEPS[i-1];S.subAnim=true;renderSheet();scrollSheetTop()}
 const HS_POS={};function hsKeep(){for(const r of document.querySelectorAll('#sheet .chips.hs')){const k=r.id||r.getAttribute('aria-label');if(HS_POS[k]!=null)r.scrollLeft=HS_POS[k];else{const on=r.querySelector('.chip.on');if(on)r.scrollLeft=Math.max(0,on.offsetLeft-20)}r.onscroll=()=>{HS_POS[k]=r.scrollLeft}}}
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='ftitle'&&S.form&&S.form.step==='info'){const a=$('#famt');if(a&&!a.readOnly&&!String(S.form.amount||'').trim()){ev.preventDefault();a.focus()}}});
+document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.id==='fdate'){try{t.showPicker?.()}catch(e){}}});
 const scrollSheetTop=()=>{const n=document.querySelector('#sheet .sheet');if(n)n.scrollTop=0};
 const payerSum=f=>{if(f.multi){const ks=Object.keys(formExp(f).pays||{});return ks.length?ks.map(pFirst).join(' + '):'Birden fazla kişi'}return f.payer?(f.payer===myPid()?'Sen':pFirst(f.payer)):'Seç'};
 const splitSum=f=>{const P=S.people,n=f.split==='eq'||f.split==='adj'?f.parts.length:Object.keys(sharesOf(formExp(f))).length;
@@ -532,14 +534,13 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   const anim=focus||S.subAnim?'anim':'';
   if(st!=='sum'&&!ro){const i=EXP_STEPS.indexOf(st);let body='';
     const prog=f.ret?'':`<div class="wprog" role="progressbar" aria-valuemin="1" aria-valuemax="${EXP_STEPS.length}" aria-valuenow="${i+1}" aria-label="Adım ${i+1} / ${EXP_STEPS.length}">${EXP_STEPS.map((_,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div>`;
-    if(st==='info'){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const other=f.dateOther||(f.date!==today()&&f.date!==y);
+    if(st==='info'){
       body=`<input class="inp ttlin" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
       <div class="amtrow wamt"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="${f.split==='items'?'Kalemlerden':'0'}" value="${esc(f.split==='items'?(itemsTotal(f)?String(itemsTotal(f)).replace('.',','):''):f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done" ${f.split==='items'?'readonly':''}></label></div>${feHtml('famt')}
       ${multiCur?`<div class="chips hs" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
       <div class="fld"><span class="lbl" id="fspl">Bölüşme</span><div class="seg seg5" role="group" aria-labelledby="fspl">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div></div>
       <div class="fld"><span class="lbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
-      <div class="fld"><span class="lbl" id="fdl">Tarih</span><div class="chips" role="group" aria-labelledby="fdl"><button type="button" class="chip ${!other&&f.date===today()?'on':''}" data-act="fdate" data-id="${today()}">Bugün</button><button type="button" class="chip ${!other&&f.date===y?'on':''}" data-act="fdate" data-id="${y}">Dün</button><button type="button" class="chip ${other?'on':''}" data-act="fdateo">Başka gün</button></div>
-      ${other?`<input class="inp" type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-label="Tarih">`:''}</div>`}
+      <div class="fld"><span class="lbl" id="fdl">Tarih</span><label class="inp datefld"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>`}
     if(st==='payer')body=`<div class="col" style="gap:12px">${payBody(f,P,ro)}${feHtml('payer')}</div>`;
     if(st==='split')body=`<div class="col" style="gap:12px">${splitBody(f,P,ro,true)}${feHtml('parts')}</div>`;
     const first0=i===0&&!f.ret;
@@ -959,7 +960,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset&&t.dataset.it!==undefined){const it=S.form.items[+t.dataset.it];if(it)it[t.dataset.k]=t.value;updSplit();return}
   if(t.id==='fextra'){S.form.extra=t.value;updSplit();return}
   if(t.id==='ftitle'){S.form.title=t.value;if(!S.form.catManual){const g=guessCat(t.value);if(g&&g!==S.form.cat||g&&!S.form.catAuto){S.form.cat=g;S.form.catAuto=true;for(const b of document.querySelectorAll('#fcat [data-act=cat]')){const on=b.dataset.id===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(fe('fcat'))clearFE('fcat')}}}
-  if(t.id==='fdate'&&t.value){S.form.date=t.value;S.form.dateOther=true}updSave()});
+  if(t.id==='fdate'){if(t.value&&t.value<=today()){S.form.date=t.value;const v=$('#fdatev');if(v)v.textContent=dateLong(t.value)}else t.value=S.form.date}updSave()});
 document.addEventListener('change',async ev=>{const t=ev.target;
   if(t.id==='pf-photo'){const fl=t.files&&t.files[0];if(!fl)return;try{const d=await readPhoto(fl);S.pf=S.pf||{};
       savePfInputs();S.pf.photo=d;render()}catch(e){toast('Bu fotoğraf açılamadı')}t.value='';return}
@@ -1008,8 +1009,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'sub':if(f&&S.canWrite){f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;f.sub=id;S.subAnim=true;renderSheet();if(id==='split'||id==='payer')setTimeout(()=>{const i=document.querySelector('#sheet .sin');if(i&&id==='split'&&f.split!=='eq')i.focus({preventScroll:true})},80)}break;
   case'subok':if(f){if(f.sub==='split'){const m=splitCheck(f);if(m){setFE('parts',m);updSplit();break}}if(f.sub==='payer'){const m=payCheck(f);if(m){setFE('payer',m);updSplit();break}}f.sub=null;renderSheet()}break;
   case'subclose':if(f){f.sub=null;renderSheet()}break;
-  case'fdate':if(f){f.date=id;f.dateOther=false;f.sub=null;renderSheet()}break;
-  case'fdateo':if(f){f.dateOther=true;renderSheet();setTimeout(()=>{const d=$('#fdate');try{d?.showPicker?.()}catch(e){}},60)}break;
+  case'fdate':if(f){f.date=id;f.sub=null;renderSheet()}break;
   case'fcur':if(S.canWrite&&CUR[id]){f.cur=id;f.sub=null;renderSheet()}break;
   case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
   case'sback':stepBack();break;
