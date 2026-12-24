@@ -105,4 +105,5 @@ Slogan: **"Söz uçar, amel kalır."**
 - [ ] Açık sorular:
   - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.
   - Profil düzenleme ekranında da bilgi kutusu kullanmak.
+- [ ] **Fişten doldurma (1. adım):** tutarın sağında kamera butonu (`data-act="scanrcpt"`; tutar boşken görünür, doluyken yerini temizleme ×'i alır). Kamera açılır (`#rcptin`, `capture="environment"`), fotoğraf `readReceipt` ile okunur; tutar, mekân adı (açıklama boşsa), kategori (elle seçilmediyse) ve tarih dolar, dolan alanlar kısa parlar. Okunamazsa hata tutarın altında. Prototipte sahte okuma var (Migros / Kasap Döner / Shell sırayla). **Gerçek okuyucu henüz yok:** `window.RCPT_URL` tanımlanınca fotoğraf oraya POST edilir, `{merchant,total,date,cat}` JSON beklenir (planlanan: Cloudflare worker + görsel okuyabilen bir yapay zekâ API'si). Yoksa "Fiş okunamadı" hatası çıkar.
 - [ ] **Fiş tarama:** "Kalem" bölüşmesinde "Fişi kamerayla tara · Yakında" butonu yer tutucu olarak duruyor (`data-act="scan"`, şimdilik sadece "yakında" bildirimi). Nasıl çalışacağı ayrıca konuşulacak; okunan kalemler `items`'a dolacak.

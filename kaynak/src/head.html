@@ -245,7 +245,12 @@ input.hasclr{padding-right:44px!important}
 .datefld{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;cursor:pointer}.datefld .dv{flex:1;font-weight:700}.datefld svg{color:var(--mut);flex:none}
 .datefld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}.datefld:focus-within{border-color:var(--ink)}
 .sheet.page.fit{overflow:hidden;gap:clamp(12px,2.4dvh,24px)}
-.fit .wprog{margin-top:-4px}.fit .ttlin{min-height:52px}.fit .fld{gap:8px}.fit .fld>.err{margin-top:0}
+.fit .wamt .amt{position:relative}.scanamt{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2,rgba(255,255,255,.08));color:var(--ink);border:0}
+.wamt .amt:has(input:not(:placeholder-shown)) .scanamt{display:none}.scanamt.busy{animation:pulse 1s ease-in-out infinite}
+.scanst{margin:4px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
+@keyframes pulse{50%{opacity:.4}}.flash{animation:flash .8s ease-out}@keyframes flash{from{box-shadow:0 0 0 3px rgba(255,255,255,.35)}}
+@media (prefers-reduced-motion:reduce){.scanamt.busy,.flash{animation:none}}
+.wprog{margin-top:-4px}.fit .ttlin{min-height:52px}.fit .fld{gap:8px}.fit .fld>.err{margin-top:0}
 .fit .wamt{flex:1 1 auto;min-height:56px;display:flex;flex-direction:column;justify-content:center;padding:0}
 .fit .wamt .amt{min-height:0}.fit .wamt .amt input{font-size:clamp(40px,7dvh,56px)}.fit .wamt .amt span{font-size:clamp(30px,5dvh,40px)}
 .fit .datefld{min-height:48px}.fit .pfoot{margin-top:0}

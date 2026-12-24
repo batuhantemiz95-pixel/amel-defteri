@@ -30,6 +30,8 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
+  case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);$('[data-act=scanrcpt]').click();break}
+  case'scan-done':{await openT('t1');P.openForm();await wait(250);$('[data-act=scanrcpt]').click();await wait(1700);break}
   case'add-simple':{await openT('t1');P.openForm();await wait(200);const fa=$('#famt');fa.value='1200';fa.dispatchEvent(new Event('input',{bubbles:true}));const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
   case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'payer'});P.renderSheet();break}
   case'sub-split':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
