@@ -30,11 +30,11 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
-  case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'amt'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();break}
-  case'scan-done':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'amt'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();await wait(1700);break}
+  case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();break}
+  case'scan-done':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();await wait(1700);break}
   case'add-simple':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);P.S.form.amount='1200';const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
   case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
-  case'sub-amt':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'amt'});P.renderSheet();break}
+  case'sub-amt':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'info'});P.renderSheet();break}
   case'sub-split':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
   case'sub-cat':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',step:'info'});P.renderSheet();break}
   case'sub-sum':case'sub-date':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'sum'});P.renderSheet();if(go==='sub-date'){await wait(120);P.S.form.step='info';P.S.form.ret=true;P.S.form.date=new Date(Date.now()-3*864e5).toISOString().slice(0,10);P.renderSheet()}break}
