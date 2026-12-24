@@ -443,6 +443,12 @@ function stepBack(){const f=S.form;if(!f)return;if(f.ret)return stepNext();
 const HS_POS={};function hsKeep(){for(const r of document.querySelectorAll('#sheet .chips.hs')){const k=r.id||r.getAttribute('aria-label');if(HS_POS[k]!=null)r.scrollLeft=HS_POS[k];else{const on=r.querySelector('.chip.on');if(on)r.scrollLeft=Math.max(0,on.offsetLeft-20)}r.onscroll=()=>{HS_POS[k]=r.scrollLeft}}}
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='ftitle'&&S.form&&S.form.step==='info'){const a=$('#famt');if(a&&!a.readOnly&&!String(S.form.amount||'').trim()){ev.preventDefault();a.focus()}}});
 document.addEventListener('click',ev=>{const t=ev.target;if(t&&t.id==='fdate'){try{t.showPicker?.()}catch(e){}}});
+const amtFit=()=>{const a=$('#famt');if(!a||!a.closest('.wamt'))return;const lb=a.closest('.amt'),sp=lb.querySelector('span');
+  const lcs=getComputedStyle(lb);const avail=lb.clientWidth-parseFloat(lcs.paddingLeft)-parseFloat(lcs.paddingRight)-(sp?sp.offsetWidth+4:0)-4;
+  const meas=fs=>{a.style.fontSize=fs+'px';a.style.width='1px';const w=a.scrollWidth;return w};let fs=56,w=meas(fs);
+  for(let k=0;k<3&&w>avail&&fs>28;k++){fs=Math.max(28,Math.floor(fs*avail/w));w=meas(fs)}
+  a.style.fontSize=fs<56?fs+'px':'';a.style.width=Math.ceil(Math.min(w,avail)+2)+'px';a.scrollLeft=0};
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='famt')amtFit()});
 const scrollSheetTop=()=>{const n=document.querySelector('#sheet .sheet');if(n)n.scrollTop=0};
 const payerSum=f=>{if(f.multi){const ks=Object.keys(formExp(f).pays||{});return ks.length?ks.map(pFirst).join(' + '):'Birden fazla kişi'}return f.payer?(f.payer===myPid()?'Sen':pFirst(f.payer)):'Seç'};
 const splitSum=f=>{const P=S.people,n=f.split==='eq'||f.split==='adj'?f.parts.length:Object.keys(sharesOf(formExp(f))).length;
@@ -537,7 +543,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     if(st==='info'){
       body=`<input class="inp ttlin" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
       <div class="amtrow wamt"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="${f.split==='items'?'Kalemlerden':'0'}" value="${esc(f.split==='items'?(itemsTotal(f)?String(itemsTotal(f)).replace('.',','):''):f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done" ${f.split==='items'?'readonly':''}></label></div>${feHtml('famt')}
-      ${multiCur?`<div class="chips hs" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
+      ${multiCur?`<div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
       <div class="fld"><span class="lbl" id="fspl">Bölüşme</span><div class="seg seg5" role="group" aria-labelledby="fspl">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div></div>
       <div class="fld"><span class="lbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl" id="fdl">Tarih</span><label class="inp datefld"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>`}
@@ -545,7 +551,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     if(st==='split')body=`<div class="col" style="gap:12px">${splitBody(f,P,ro,true)}${feHtml('parts')}</div>`;
     const first0=i===0&&!f.ret;
     $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim}" id="fexp" role="dialog" aria-modal="true" aria-label="${esc(stepTtl(st,f))}" novalidate>${pageHead(stepTtl(st,f),first0?'cancel':'sback',first0?'':xBtn)}${prog}${body}
-      <div class="pfoot"><button class="btn w" type="submit" id="fnext">${f.ret?'Tamam':'Devam'}</button></div></form></div>${subHtml}`;S.subAnim=false;hsKeep();return}
+      <div class="pfoot"><button class="btn w" type="submit" id="fnext">${f.ret?'Tamam':'Devam'}</button></div></form></div>${subHtml}`;S.subAnim=false;hsKeep();amtFit();return}
   const ex2=formExp(f),sh=sharesOf(ex2),py=paysOf(ex2);const ids=P.map(p=>p.id).filter(id=>sh[id]||py[id]);
   const row=(k,lbl,val,act)=>`<button type="button" class="srow2" data-act="${act||'sgo'}" data-id="${k}" ${ro?'disabled':''}><span class="k">${lbl}</span><span class="v">${val}</span>${ro?'':chev}</button>`;
   const catL=(CATS.find(c=>c[0]===f.cat)||CATS[5])[1];

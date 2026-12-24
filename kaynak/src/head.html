@@ -245,8 +245,12 @@ input.hasclr{padding-right:44px!important}
 .datefld{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;cursor:pointer}.datefld .dv{flex:1;font-weight:700}.datefld svg{color:var(--mut);flex:none}
 .datefld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}.datefld:focus-within{border-color:var(--ink)}
 .wprog{display:flex;gap:4px;margin-top:-8px}.wprog span{flex:1;height:4px;border-radius:2px;background:var(--line)}.wprog span.on{background:var(--ink)}
-.ttlin{font-size:20px;font-weight:700;min-height:56px}
-.wamt{padding-top:0}.wamt .amt input{font-size:48px}
+.ttlin{font-size:20px;font-weight:700;min-height:56px;flex:none}.wamt{flex:none}
+.wamt{padding:8px 0}.wamt .amt{justify-content:center;gap:4px;border-bottom:0;padding:0 44px;min-height:64px}
+.wamt .amt span{font-size:40px;line-height:1}.wamt .amt input{width:1ch;max-width:100%;min-width:1ch;font-size:56px;line-height:1.1;text-align:left;letter-spacing:-.02em}
+.wamt .amt input.hasclr{padding-right:0}.wamt .amt input::placeholder{color:var(--soft)}
+.wamt .amt.bad input,.wamt .amt.bad span{color:var(--neg)}.wamt>.err{justify-content:center;text-align:center;margin-top:8px}.wamt .amt.bad input::placeholder{color:var(--neg)}
+.chips.hs.ctr>:first-child{margin-left:auto}.chips.hs.ctr>:last-child{margin-right:auto}
 .sumhero{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0}.sumhero b{font-size:40px;font-weight:800;letter-spacing:-.02em}.sumhero span{color:var(--mut);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sumlist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
 .sumrow{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line)}.sumrow:last-child{border-bottom:0}.sumrow small{color:var(--mut);font-size:12px;font-weight:600}
