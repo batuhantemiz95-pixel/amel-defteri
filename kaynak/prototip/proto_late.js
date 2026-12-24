@@ -32,11 +32,11 @@
   case'home':break;
   case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'amt'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();break}
   case'scan-done':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'amt'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();await wait(1700);break}
-  case'add-simple':{await openT('t1');P.openForm();await wait(200);P.S.form.amount='1200';const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
+  case'add-simple':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);P.S.form.amount='1200';const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
   case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
   case'sub-amt':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'amt'});P.renderSheet();break}
   case'sub-split':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
-  case'sub-cat':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200'});P.renderSheet();break}
+  case'sub-cat':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',step:'info'});P.renderSheet();break}
   case'sub-sum':case'sub-date':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'sum'});P.renderSheet();if(go==='sub-date'){await wait(120);P.S.form.step='info';P.S.form.ret=true;P.S.form.date=new Date(Date.now()-3*864e5).toISOString().slice(0,10);P.renderSheet()}break}
   case'split-amt':case'split-amt-err':{await openT('t1');P.openForm();await wait(200);P.S.form.amount='1000';P.S.form.title='Market';P.S.form.cat='market';
     (P.S.form.amount=P.S.form.amount||'1000',P.S.form.cat=P.S.form.cat||'market',P.S.form.step='split',P.renderSheet());await wait(120);(P.S.form.split='amt',('amt'==='items'&&!P.S.form.items.length&&(P.S.form.items=[{t:'',amt:'',ps:[...P.S.form.parts]}])),P.renderSheet());await wait(120);const v=go==='split-amt'?{p1:'400',p2:'300',p3:'200',p4:'100'}:{p1:'400',p2:'300',p3:'200'};for(const[k,x]of Object.entries(v)){const i=$('[data-sw="'+k+'"]');i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}
