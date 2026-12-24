@@ -432,7 +432,7 @@ function stepCheck(f,st){
   if(st==='payer'){const m=payCheck(f);if(m)return['payer',m]}
   if(st==='split'){const m=splitCheck(f);if(m)return['parts',m]}
   return null}
-function stepFocus(){const f=S.form;if(!f||!S.canWrite)return;setTimeout(()=>{if(f.step==='info'&&!f.amount&&f.split!=='items')$('#famt')?.focus()},80)}
+function stepFocus(){const f=S.form;if(!f||!S.canWrite)return;setTimeout(()=>{if(f.step!=='info')return;if(!f.title&&!f.amount)$('#ftitle')?.focus();else if(!f.amount&&f.split!=='items')$('#famt')?.focus()},80)}
 function stepNext(){const f=S.form;if(!f)return;f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;const st=f.step;
   const e=stepCheck(f,st);if(e){setFE(e[0],e[1]);if(st==='split'||st==='payer')updSplit();if(e[0]==='famt')$('#famt')?.focus();else $('#'+e[0])?.scrollIntoView({block:'center',behavior:'smooth'});return}
   const i=EXP_STEPS.indexOf(st);f.step=f.ret||i===EXP_STEPS.length-1?'sum':EXP_STEPS[i+1];f.ret=false;if(st==='info'&&f.step==='sum'&&f.splitWas&&f.splitWas!==f.split){f.step='split';f.ret=true}f.splitWas=null;if(f.step==='sum'){const bad=EXP_STEPS.find(k=>stepCheck(f,k));if(bad){f.step=bad;f.ret=true}}S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}
@@ -440,6 +440,7 @@ function stepBack(){const f=S.form;if(!f)return;if(f.ret)return stepNext();
   const i=f.step==='sum'?EXP_STEPS.length:EXP_STEPS.indexOf(f.step);if(f.step==='sum'&&f.id||i<=0){S.form=null;renderSheet();return}
   f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;f.step=EXP_STEPS[i-1];S.subAnim=true;renderSheet();scrollSheetTop()}
 const HS_POS={};function hsKeep(){for(const r of document.querySelectorAll('#sheet .chips.hs')){const k=r.id||r.getAttribute('aria-label');if(HS_POS[k]!=null)r.scrollLeft=HS_POS[k];else{const on=r.querySelector('.chip.on');if(on)r.scrollLeft=Math.max(0,on.offsetLeft-20)}r.onscroll=()=>{HS_POS[k]=r.scrollLeft}}}
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='ftitle'&&S.form&&S.form.step==='info'){const a=$('#famt');if(a&&!a.readOnly&&!String(S.form.amount||'').trim()){ev.preventDefault();a.focus()}}});
 const scrollSheetTop=()=>{const n=document.querySelector('#sheet .sheet');if(n)n.scrollTop=0};
 const payerSum=f=>{if(f.multi){const ks=Object.keys(formExp(f).pays||{});return ks.length?ks.map(pFirst).join(' + '):'Birden fazla kişi'}return f.payer?(f.payer===myPid()?'Sen':pFirst(f.payer)):'Seç'};
 const splitSum=f=>{const P=S.people,n=f.split==='eq'||f.split==='adj'?f.parts.length:Object.keys(sharesOf(formExp(f))).length;
@@ -532,11 +533,11 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(st!=='sum'&&!ro){const i=EXP_STEPS.indexOf(st);let body='';
     const prog=f.ret?'':`<div class="wprog" role="progressbar" aria-valuemin="1" aria-valuemax="${EXP_STEPS.length}" aria-valuenow="${i+1}" aria-label="Adım ${i+1} / ${EXP_STEPS.length}">${EXP_STEPS.map((_,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div>`;
     if(st==='info'){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);const other=f.dateOther||(f.date!==today()&&f.date!==y);
-      body=`<div class="amtrow wamt"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="${f.split==='items'?'Kalemlerden':'0'}" value="${esc(f.split==='items'?(itemsTotal(f)?String(itemsTotal(f)).replace('.',','):''):f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done" ${f.split==='items'?'readonly':''}></label></div>${feHtml('famt')}
+      body=`<input class="inp ttlin" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
+      <div class="amtrow wamt"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="${f.split==='items'?'Kalemlerden':'0'}" value="${esc(f.split==='items'?(itemsTotal(f)?String(itemsTotal(f)).replace('.',','):''):f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done" ${f.split==='items'?'readonly':''}></label></div>${feHtml('famt')}
       ${multiCur?`<div class="chips hs" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
-      <div class="fld"><label for="ftitle">Açıklama</label><input class="inp" id="ftitle" placeholder="örn. Pizza" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="done"></div>
-      <div class="fld"><span class="lbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl" id="fspl">Bölüşme</span><div class="seg seg5" role="group" aria-labelledby="fspl">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div></div>
+      <div class="fld"><span class="lbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl" id="fdl">Tarih</span><div class="chips" role="group" aria-labelledby="fdl"><button type="button" class="chip ${!other&&f.date===today()?'on':''}" data-act="fdate" data-id="${today()}">Bugün</button><button type="button" class="chip ${!other&&f.date===y?'on':''}" data-act="fdate" data-id="${y}">Dün</button><button type="button" class="chip ${other?'on':''}" data-act="fdateo">Başka gün</button></div>
       ${other?`<input class="inp" type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-label="Tarih">`:''}</div>`}
     if(st==='payer')body=`<div class="col" style="gap:12px">${payBody(f,P,ro)}${feHtml('payer')}</div>`;
