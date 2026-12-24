@@ -244,7 +244,7 @@ input.hasclr{padding-right:44px!important}
 .chips.hs::-webkit-scrollbar{display:none}.chips.hs .chip{flex:none;scroll-snap-align:start;white-space:nowrap}
 .datefld{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;cursor:pointer}.datefld .dv{flex:1;font-weight:700}.datefld svg{color:var(--mut);flex:none}
 .datefld input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;-webkit-appearance:none;appearance:none}.datefld:focus-within{border-color:var(--ink)}
-.sheet.page.fit{overflow:hidden;gap:clamp(12px,2.4dvh,24px)}
+.sheet.page.fit{overflow:hidden;gap:clamp(12px,1.9dvh,24px)}
 .fit .wamt .amt{position:relative}.scanamt{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2,rgba(255,255,255,.08));color:var(--ink);border:0}
 .wamt .amt:has(input:not(:placeholder-shown)) .scanamt{display:none}.scanamt.busy{animation:pulse 1s ease-in-out infinite}
 .scanst{margin:4px 0 0;text-align:center;font-size:13px;font-weight:700;color:var(--mut)}
@@ -303,6 +303,18 @@ input.hasclr{padding-right:44px!important}
 .pastepop[hidden]{display:none}.pastepop svg{width:15px;height:15px}
 .row.acct.bad{border:0}
 .hide{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ptiles{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:0 16px}.ptiles::-webkit-scrollbar{display:none}
+.ptile{flex:none;width:60px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 4px;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;font-weight:700;position:relative;min-height:44px}
+.ptile span:last-child{max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptile .av{transition:box-shadow .2s}.ptile.on{color:var(--ink)}.ptile.on .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold)}
+.ptile .halo{position:absolute;top:0;left:50%;width:32px;height:10px;transform:translateX(-50%);animation:haloIn .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes haloIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+.pmany{background:var(--card2)!important;color:var(--ink)!important;font-size:18px}
+@media (prefers-reduced-motion:reduce){.ptile .halo{animation:none}}
+.fit .xlbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.fit .fld:has(.xlbl){gap:0}
+.fit .fld:has(.plbl){gap:4px}
+@media (max-height:740px){.sheet.page.fit{gap:8px}.fit .rtile{height:56px}.fit .wamt{padding:0}.fit .wamt .amt{min-height:60px}.fit .wamt .amt input{font-size:32px}.fit .ttlin{min-height:48px}.fit .datefld{min-height:44px}.fit .plbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.fit .fld:has(.plbl){gap:0}.ptile{padding-top:10px}}
+@media (max-height:680px){.fit .rtile{height:48px}.fit .wamt .amt{min-height:56px}.fit .ttlin{min-height:44px}.fit .ttlin{font-size:18px}}
 </style>
 </head>
 <body>

@@ -34,7 +34,7 @@
   case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);($('[data-act=rcadd]').click(),await wait(150),$('[data-act=rccam]').click());break}
   case'scan-done':{await openT('t1');P.openForm();await wait(250);($('[data-act=rcadd]').click(),await wait(150),$('[data-act=rccam]').click());await wait(1700);break}
   case'add-simple':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);P.S.form.amount='1200';const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
-  case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
+  case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'info'});P.renderSheet();break}
   case'sub-amt':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'info'});P.renderSheet();break}
   case'sub-split':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
   case'sub-cat':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',step:'info'});P.renderSheet();break}
@@ -48,7 +48,7 @@
     const set=(sel,v)=>{const i=$(sel);i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}))};
     set('[data-it="0"][data-k=t]','Pizza');set('[data-it="0"][data-k=amt]','600');$('[data-act=itadd]').click();await wait(100);set('[data-it="1"][data-k=t]','Şarap');set('[data-it="1"][data-k=amt]','400');
     for(const p of['p1','p4']){$('[data-act=itp][data-id="1|'+p+'"]').click();await wait(40)}set('#fextra','100');break}
-  case'pay-multi':{await openT('t1');P.openForm();await wait(200);P.S.form.amount='1500';(P.S.form.cat=P.S.form.cat||'yemek',P.S.form.step='split',P.renderSheet());await wait(120);$('[data-act=paymulti]').click();await wait(120);
+  case'pay-multi':{await openT('t1');P.openForm();await wait(200);P.S.form.amount='1500';(P.S.form.cat=P.S.form.cat||'yemek',P.S.form.step='info',P.renderSheet());await wait(120);$('[data-act=paymulti]').click();await wait(120);P.S.form.step='split';P.renderSheet();await wait(120);
     for(const[k,x]of Object.entries({p1:'1000',p2:'500'})){const i=$('[data-pay="'+k+'"]');i.value=x;i.dispatchEvent(new Event('input',{bubbles:true}))}break}
   case'bio-offer':P.offerBio();break;
   case'bio-profile':case'bio-profile-on':S.view='profile';P.render();await wait(150);$('[data-act=biotoggle]')?.scrollIntoView({block:'center'});break;

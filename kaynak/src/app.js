@@ -429,8 +429,8 @@ const EXP_STEPS=['info','split'];
 const SPLIT_TTL={eq:'Kimler arasında?',amt:'Kim ne kadar?',rat:'Hangi oranda?',adj:'Eşit + düzeltme',items:'Kalem kalem'};
 const stepTtl=(st,f)=>st==='info'?'Harcama ekle':st==='amt'?'Ne kadar?':'Nasıl bölünsün?';
 function stepCheck(f,st){
-  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.'];if(!f.cat)return['fcat','Bir kategori seç.']}
-  if(st==='split'){const m=splitCheck(f);if(m)return['parts',m];const q=payCheck(f);if(q)return['payer',q]}
+  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.'];if(!f.multi&&!f.payer)return['payer','Kim ödedi? Birini seç.'];if(!f.cat)return['fcat','Bir kategori seç.']}
+  if(st==='split'){const m=splitCheck(f);if(m)return['parts',m];if(f.multi){const q=payCheck(f);if(q)return['payer',q]}}
   return null}
 function stepFocus(){const f=S.form;if(!f||!S.canWrite)return;setTimeout(()=>{if(f.step!=='info')return;if(!f.title&&!f.amount)$('#ftitle')?.focus();else if(!f.amount)$('#famt')?.focus()},80)}
 function stepNext(){const f=S.form;if(!f)return;f.amount=$('#famt')?.value??f.amount;f.title=$('#ftitle')?.value??f.title;const st=f.step;
@@ -555,6 +555,11 @@ function splitBody(f,P,ro,noTabs){const e=formExp(f),sh=sharesOf(e),tot=e.amount
     </div>`;
   const[sc,st]=splitStat(f);
   return `${noTabs?'':`<div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}" ${dis}>${l}</button>`).join('')}</div>`}${b}<p class="mini sstat ${sc}" id="sstat" aria-live="polite">${fe('parts')?'':esc(st)}</p>`}
+const HALO=`<svg class="halo" viewBox="0 0 32 10" aria-hidden="true"><ellipse cx="16" cy="5" rx="13" ry="3.2" fill="none" stroke="var(--gold)" stroke-width="2.4"/></svg>`;
+function whoPaid(f,P){const me=myPid();
+  const t=p=>{const on=!f.multi&&f.payer===p.id;return `<button type="button" class="ptile ${on?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${on}">${on?HALO:''}${pAv(p.id,'m')}<span>${p.id===me?'Sen':esc(first(p.name))}</span></button>`};
+  const L=[...P].sort((a,b)=>(b.id===me)-(a.id===me));
+  return `<div class="fld"><span class="lbl plbl" id="fpayl">Kim ödedi?</span><div class="ptiles" id="payer" role="group" aria-labelledby="fpayl">${L.map(t).join('')}<button type="button" class="ptile ${f.multi?'on':''}" data-act="paymulti" aria-pressed="${f.multi}">${f.multi?HALO:''}<span class="av m pmany" aria-hidden="true">+</span><span>Birkaç</span></button></div>${feHtml('payer')}</div>`}
 function payBody(f,P,ro){const dis=ro?'disabled':'';
   if(!f.multi)return `<div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>${ro?'':`<button type="button" class="lnk" style="align-self:flex-start" data-act="paymulti">Birden fazla kişi ödedi</button>`}`;
   const[pc,pt]=payStat(f);
@@ -593,11 +598,12 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
       <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
       <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done"></label></div>${feHtml('famt')}
       ${multiCur?`<div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
-      <div class="fld"><span class="lbl hlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
-      <div class="fld"><span class="lbl hlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>`}
+      ${whoPaid(f,P)}
+      <div class="fld"><span class="lbl hlbl xlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
+      <div class="fld"><span class="lbl hlbl xlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>`}
     if(st==='split')body=`<div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div>
       <section class="col" style="gap:12px" aria-labelledby="splh"><h2 class="sech" id="splh">${SPLIT_TTL[f.split]}</h2>${splitBody(f,P,ro,true)}${feHtml('parts')}</section>
-      <section class="col" style="gap:12px" aria-labelledby="payh"><h2 class="sech" id="payh">Kim ödedi?</h2>${payBody(f,P,ro)}${feHtml('payer')}</section>`;
+      ${f.multi?`<section class="col" style="gap:12px" aria-labelledby="payh"><h2 class="sech" id="payh">Kim ne kadar ödedi?</h2>${payBody(f,P,ro)}${feHtml('payer')}</section>`:''}`;
     const first0=i===0&&!f.ret;
     $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim} ${st!=='split'?'fit':''} st-${st}" id="fexp" role="dialog" aria-modal="true" aria-label="${esc(stepTtl(st,f))}" novalidate>${pageHead(stepTtl(st,f),first0?'cancel':'sback',first0?'':xBtn)}${prog}${body}
       <div class="pfoot"><button class="btn w" type="submit" id="fnext">${f.ret?'Tamam':'Devam'}</button></div></form></div>${subHtml}`;S.subAnim=false;hsKeep();amtFit();return}
@@ -612,7 +618,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     ${row('info','Tutar',esc(money(ex2.amount||0,f.cur)))}
     ${row('info','Açıklama',esc((f.title.trim()?f.title.trim()+' · ':'')+catL))}
     ${row('split','Bölüşme',esc(splitSum(f)))}
-    ${row('split','Ödeyen',esc(payerSum(f)))}
+    ${row(f.multi?'split':'info','Ödeyen',esc(payerSum(f)))}
     ${row('info','Tarih',esc(dateSum(f.date)))}
     ${(f.rcpts&&f.rcpts.length)||f.rcptLoading?`<button type="button" class="srow2 rcsum" data-act="rcview" data-id="0" ${f.rcpts&&f.rcpts.length?'':'disabled'}><span class="k">Fiş</span><span class="v">${f.rcpts&&f.rcpts.length?`${f.rcpts.slice(0,3).map(x=>`<img src="${x}" alt="">`).join('')}${f.rcpts.length} fiş`:'Yükleniyor…'}</span>${f.rcpts&&f.rcpts.length?chev:''}</button>`:''}
   </div>
@@ -1071,7 +1077,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
   case'sback':stepBack();break;
   case'sgo':if(f&&S.canWrite&&EXP_STEPS.includes(id)){f.step=id;f.ret=true;f.splitWas=f.split;S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}break;
-  case'payer':if(S.canWrite){f.payer=id;delete S.fe.payer;renderSheet()}break;
+  case'payer':if(S.canWrite){f.payer=id;f.multi=false;delete S.fe.payer;renderSheet()}break;
   case'part':if(S.canWrite){f.parts=f.parts.includes(id)?f.parts.filter(x=>x!==id):[...f.parts,id];if(!f.parts.length)S.fe.parts='En az bir kişi seçili olmalı.';else delete S.fe.parts;renderSheet()}break;
   case'all':f.parts=S.people.map(p=>p.id);delete S.fe.parts;renderSheet();break;
   case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];renderSheet()}break;
@@ -1087,7 +1093,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
   case'itp':{const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}
   case'paymulti':f.multi=true;if(!Object.keys(f.pays).length&&f.payer){const a=parseAmt(f.amount);f.pays={[f.payer]:a?String(a).replace('.',','):''}}renderSheet();break;
-  case'paysingle':f.multi=false;delete S.fe.payer;renderSheet();break;
+  case'paysingle':{f.multi=false;delete S.fe.payer;const top=Object.entries(f.pays||{}).map(([k,v])=>[k,parseAmt(v)||0]).sort((a,b)=>b[1]-a[1])[0];if(top&&top[1])f.payer=top[0];else f.payer=f.payer||myPid();renderSheet()}break;
   case'tl':S.tl=id==='1';ls.set('tk_tl',S.tl?'1':'0');S.rateEdit=false;render();if(S.tl)autoRates();break;
   case'rateedit':S.rateEdit=!S.rateEdit;render();break;
   case'ratefetch':fetchRates(true);break;
