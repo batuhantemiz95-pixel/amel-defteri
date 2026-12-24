@@ -397,7 +397,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const el=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=tl&&c0!=='TRY'?`<span>≈ ${esc(money(a*r[c0],'TRY'))}</span>`:'';
     if(e.type==='pay')return `<div class="exp"><span class="cat" style="color:var(--pos)">ÖD</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pFirst(e.payer))} → ${esc(pFirst((e.parts||[])[0]))}</b><span class="mini" style="white-space:nowrap">Ödeme · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b class="pos">${esc(money(a,c0))}</b>${approx}</span>${S.canWrite?`<button class="ob" style="padding:0 12px" data-act="undopay" data-id="${esc(e.id)}" aria-label="Ödemeyi geri al">Geri al</button>`:''}</div>`;
     const c=CATS.find(c=>c[0]===e.cat)||CATS[5];const n=Object.keys(sharesOf(e)).length;
-    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title||c[1])}</b><span class="mini">${esc(payerText(e))} ödedi · ${n===P.length?'herkes':n+' kişi'}${SPLIT_LBL[e.split]?', '+SPLIT_LBL[e.split]:''} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b>${esc(money(a,c0))}</b>${approx}</span></button>`}).join('');
+    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title||c[1])}</b><span class="mini">${esc(payerText(e))} ödedi · ${n===P.length?'herkes':n+' kişi'}${e.rcpt?' · fişli':''}${SPLIT_LBL[e.split]?', '+SPLIT_LBL[e.split]:''} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b>${esc(money(a,c0))}</b>${approx}</span></button>`}).join('');
   return `${head}${seg}${totalBox}${meCard}${vPushNote()}
   <div class="card bars" style="gap:12px"><h2>Kim ne harcadı</h2>${bars}</div>
   ${stHtml}${rateCard}
@@ -415,14 +415,15 @@ function render(){
 
 /* ---------- alt panel ---------- */
 const myPid=()=>{const p=S.me&&S.people.find(x=>x.uid===S.me.id);return p?p.id:null};
-const formKey=f=>JSON.stringify([f.cur,parseAmt(f.amount),f.title.trim(),f.cat,f.payer,[...f.parts].sort(),f.date,f.split,f.w,f.adj,f.items,f.extra,f.multi,f.multi?f.pays:0]);
+const formKey=f=>JSON.stringify([!!f.rcptDirty,f.cur,parseAmt(f.amount),f.title.trim(),f.cat,f.payer,[...f.parts].sort(),f.date,f.split,f.w,f.adj,f.items,f.extra,f.multi,f.multi?f.pays:0]);
 function openForm(e){const P=S.people;const lastPayer=ls.get('tk_payer');
   const str=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,String(v).replace('.',',')]));
   S.form=e?{id:e.id,cur:eCur(e),amount:String(e.amount).replace('.',','),step:'sum',title:e.title||'',cat:e.cat||'yemek',payer:e.payer,parts:[...(e.parts||[])],date:e.date||today(),
       catManual:true,split:e.split==='adj'?'amt':(e.split||'eq'),w:e.split==='adj'?str(Object.fromEntries(Object.entries(sharesOf(e)).map(([k,v])=>[k,Math.round(v*100)/100]))):str(e.w),adj:str(e.adj),items:(e.items||[]).map(i=>({t:i.t||'',amt:String(i.amt||'').replace('.',','),ps:[...(i.ps||[])]})),extra:e.extra?String(e.extra).replace('.',','):'',multi:!!(e.pays&&Object.keys(e.pays).length>1),pays:str(e.pays)}
     :{id:null,step:'info',cur:tripCurs().includes(ls.get('tk_cur'))?ls.get('tk_cur'):tripCurs()[0],amount:'',title:'',cat:null,payer:(myPid()||(P.some(p=>p.id===lastPayer)?lastPayer:P[0]?.id)),parts:P.map(p=>p.id),date:today(),
       split:'eq',w:{},adj:{},items:[],extra:'',multi:false,pays:{}};
-  S.formOrig=e?formKey(S.form):null;for(const k of['famt','fcat','payer','parts'])delete S.fe[k];for(const k in HS_POS)delete HS_POS[k];renderSheet(true);stepFocus()}
+  if(e&&e.rcpt){const f0=S.form;f0.rcptLoading=true;S.db.doc(`trips/${S.tripId}/receipts/${e.id}`).get().then(g=>{f0.rcptLoading=false;const d=g&&g.exists&&g.data();if(d&&d.img)f0.rcpt=d.img;if(S.form===f0)renderSheet()}).catch(()=>{f0.rcptLoading=false;if(S.form===f0)renderSheet()})}
+  S.formOrig=e?formKey(S.form):null;for(const k of['famt','fcat','payer','parts','rcpt'])delete S.fe[k];for(const k in HS_POS)delete HS_POS[k];renderSheet(true);stepFocus()}
 // harcama adım adım: tutar → açıklama+kategori → kim ödedi → bölüşme → özet
 const EXP_STEPS=['info','split'];
 const SPLIT_TTL={eq:'Kimler arasında?',amt:'Kim ne kadar?',rat:'Hangi oranda?',adj:'Eşit + düzeltme',items:'Kalem kalem'};
@@ -451,17 +452,19 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='famt')amtFit()
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.id==='rcptin'&&t.files&&t.files[0])runReceipt(t.files[0])});
 // fiş okuma: fotoğraf → {merchant, total, date, cat}. Gerçek okuyucu: window.RCPT_URL (worker) tanımlanınca POST edilir.
 async function readReceipt(file){
-  if(window.__PROTO){await new Promise(r=>setTimeout(r,1300));const M=[{merchant:'Migros',total:842.5,cat:'market',d:1},{merchant:'Kasap Döner',total:360,cat:'yemek',d:0},{merchant:'Shell Batum',total:1250,cat:'ulasim',d:2}];const m=M[(readReceipt.i=(readReceipt.i||0)+1)%M.length];return{merchant:m.merchant,total:m.total,cat:m.cat,date:new Date(Date.now()-m.d*864e5).toISOString().slice(0,10)}}
+  if(window.__PROTO){await new Promise(r=>setTimeout(r,1300));const M=[{merchant:'Migros',total:842.5,cat:'market',d:1,lines:[['Süt 1L','42,50'],['Peynir','310,00'],['Ekmek x2','30,00'],['Meyve','460,00']]},{merchant:'Kasap Döner',total:360,cat:'yemek',d:0,lines:[['Döner porsiyon x2','300,00'],['Ayran x2','60,00']]},{merchant:'Shell Batum',total:1250,cat:'ulasim',d:2,lines:[['Benzin 95','1.250,00']]}];const m=M[(readReceipt.i=(readReceipt.i||0)+1)%M.length];const date=new Date(Date.now()-m.d*864e5).toISOString().slice(0,10);return{merchant:m.merchant,total:m.total,cat:m.cat,date,img:fakeRcpt({...m,date})}}
   if(!window.RCPT_URL)throw new Error('no-ocr');
   const fd=new FormData();fd.append('img',file);const r=await fetch(window.RCPT_URL,{method:'POST',body:fd});if(!r.ok)throw new Error('ocr');return r.json()}
-async function runReceipt(file){const f=S.form;if(!f)return;f.title=$('#ftitle')?.value??f.title;f.scanning=true;delete S.fe.famt;renderSheet();
-  try{const r=await readReceipt(file);if(S.form!==f)return;
+async function runReceipt(file){const f=S.form;if(!f)return;f.title=$('#ftitle')?.value??f.title;f.amount=$('#famt')?.value??f.amount;f.scanning=true;delete S.fe.famt;delete S.fe.rcpt;renderSheet();
+  let img=null;if(file){try{img=await shrinkImg(file)}catch(e){}}
+  try{const r=await readReceipt(file);if(S.form!==f)return;img=img||r.img||null;
     if(r.total>0)f.amount=String(Math.round(r.total*100)/100).replace('.',',');
     if(r.merchant&&!String(f.title||'').trim())f.title=String(r.merchant).slice(0,60);
     const c=CATS.some(x=>x[0]===r.cat)?r.cat:guessCat(f.title||'');if(c&&!f.catManual){f.cat=c;f.catAuto=true;delete S.fe.fcat}
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date<=today())f.date=r.date;
     f.scanned=Date.now()}
-  catch(e){S.fe.famt='Fiş okunamadı. Fişi düz ve iyi ışıkta çek ya da tutarı elle yaz.'}
+  catch(e){if(S.form===f)S.fe.rcpt=img?'Fiş eklendi ama okunamadı. Bilgileri elle yaz ya da fişi düz ve iyi ışıkta yeniden çek.':'Fiş okunamadı. Fişi düz ve iyi ışıkta yeniden çek.'}
+  if(img){f.rcpt=img;f.rcptDirty=true}
   f.scanning=false;if(S.form===f){renderSheet();const n=document.querySelectorAll('#fexp .flash');n.forEach(x=>x.addEventListener('animationend',()=>x.classList.remove('flash'),{once:true}))}}
 // tutar: uygulamanın kendi tuş takımı (telefon klavyesi açılmaz)
 function kpPress(k){const f=S.form,a=$('#famt');if(!f||!a)return;let v=String(f.amount||'');
@@ -472,6 +475,20 @@ function kpPress(k){const f=S.form,a=$('#famt');if(!f||!a)return;let v=String(f.
 document.addEventListener('keydown',ev=>{const f=S.form;if(!f||f.step!=='amt'||!$('#famt'))return;if(ev.target&&/INPUT|TEXTAREA/.test(ev.target.tagName)&&ev.target.id!=='famt')return;
   if(/^[0-9]$/.test(ev.key)){kpPress(ev.key);ev.preventDefault()}else if(ev.key===','||ev.key==='.'){kpPress(',');ev.preventDefault()}else if(ev.key==='Backspace'){kpPress('del');ev.preventDefault()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='ftitle'&&S.form&&S.form.step==='info'){const a=$('#famt');if(a&&!String(S.form.amount||'').trim()){ev.preventDefault();a.focus()}}});
+const RC_CAM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+function rcptRow(f){
+  if(f.scanning)return `<div class="rcpt busy" role="status">${RC_CAM}<span class="grow">Fiş okunuyor…</span></div>`;
+  if(f.rcpt)return `<div class="rcpt has ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><button type="button" class="rcth" data-act="rcview" aria-label="Fişi büyüt"><img src="${f.rcpt}" alt=""></button><button type="button" class="grow rctx" data-act="rcview"><b>Fiş eklendi</b></button><button type="button" class="rb rcx" data-act="rcretake" aria-label="Fişi yeniden çek">${RC_CAM}</button><button type="button" class="rb rcx" data-act="rcdel" aria-label="Fişi kaldır">×</button></div>${feHtml('rcpt')}`;
+  return `<button type="button" class="rcpt" data-act="scanrcpt">${RC_CAM}<span class="grow">Fişi tara</span></button>${feHtml('rcpt')}`}
+// fotoğrafı küçült: en uzun kenar 1280 px, JPEG ~0.6 (Firestore belgesine sığsın)
+async function shrinkImg(file){const url=URL.createObjectURL(file);try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.62,d=c.toDataURL('image/jpeg',q);while(d.length>700000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(url)}}
+function fakeRcpt(m){const c=document.createElement('canvas');c.width=360;c.height=560;const g=c.getContext('2d');g.fillStyle='#f4f1ea';g.fillRect(0,0,360,560);g.fillStyle='#222';g.textAlign='center';
+  g.font='bold 26px monospace';g.fillText(m.merchant.toUpperCase(),180,60);g.font='15px monospace';g.fillText('Fiş No: 0'+(1000+Math.floor(Math.random()*8999)),180,92);g.fillText(new Date(m.date+'T12:00').toLocaleDateString('tr-TR'),180,114);
+  g.textAlign='left';let y=160;for(const [t,a] of m.lines){g.fillText(t,28,y);g.textAlign='right';g.fillText(a,332,y);g.textAlign='left';y+=28}
+  g.fillRect(28,y,304,2);y+=36;g.font='bold 22px monospace';g.fillText('TOPLAM',28,y);g.textAlign='right';g.fillText(m.total.toFixed(2).replace('.',','),332,y);return c.toDataURL('image/jpeg',.7)}
+function rcView(src){if(!src)return;$('#rcv')?.remove();const d=document.createElement('div');d.id='rcv';d.innerHTML=`<div class="ov full rcv" role="dialog" aria-modal="true" aria-label="Fiş" data-act="rcclose"><div class="rcvbar"><button type="button" class="rb" data-act="rcclose" aria-label="Kapat">×</button></div><img src="${src}" alt="Fiş fotoğrafı"></div>`;document.body.append(d)}
 const scrollSheetTop=()=>{const n=document.querySelector('#sheet .sheet');if(n)n.scrollTop=0};
 const payerSum=f=>{if(f.multi){const ks=Object.keys(formExp(f).pays||{});return ks.length?ks.map(pFirst).join(' + '):'Birden fazla kişi'}return f.payer?(f.payer===myPid()?'Sen':pFirst(f.payer)):'Seç'};
 const splitSum=f=>{const P=S.people,n=f.split==='eq'||f.split==='adj'?f.parts.length:Object.keys(sharesOf(formExp(f))).length;
@@ -563,8 +580,9 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(st!=='sum'&&!ro){const i=EXP_STEPS.indexOf(st);let body='';
     const prog=f.ret?'':`<div class="wprog" role="progressbar" aria-valuemin="1" aria-valuemax="${EXP_STEPS.length+1}" aria-valuenow="${i+1}" aria-label="Adım ${i+1} / ${EXP_STEPS.length+1}">${[...EXP_STEPS,'sum'].map((_,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div>`;
     if(st==='info'){
-      body=`<input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
-      <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done">${`<button type="button" class="scanamt ${f.scanning?'busy':''}" ${f.amount?'hidden':''} data-act="scanrcpt" aria-label="Fişi tara" ${f.scanning?'disabled':''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg></button>`}</label>${f.scanning?'<p class="scanst" role="status">Fiş okunuyor…</p>':''}</div>${feHtml('famt')}<input type="file" id="rcptin" accept="image/*" capture="environment" hidden>
+      body=`${rcptRow(f)}<input type="file" id="rcptin" accept="image/*" capture="environment" hidden>
+      <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
+      <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done"></label></div>${feHtml('famt')}
       ${multiCur?`<div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
       <div class="fld"><span class="lbl hlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl hlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>`}
@@ -587,6 +605,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     ${row('split','Bölüşme',esc(splitSum(f)))}
     ${row('split','Ödeyen',esc(payerSum(f)))}
     ${row('info','Tarih',esc(dateSum(f.date)))}
+    ${f.rcpt||f.rcptLoading?`<button type="button" class="srow2 rcsum" data-act="rcview" ${f.rcpt?'':'disabled'}><span class="k">Fiş</span><span class="v">${f.rcpt?`<img src="${f.rcpt}" alt="">Fişi gör`:'Yükleniyor…'}</span>${f.rcpt?chev:''}</button>`:''}
   </div>
   <div class="col" style="gap:8px"><span class="lbl">Kim ne kadar</span><div class="sumlist">${ids.map(id=>`<div class="sumrow">${pAv(id,'s')}<span class="grow col" style="gap:0"><b>${esc(id===myPid()?'Sen':pFirst(id))}</b>${py[id]?`<small>ödedi ${esc(money(py[id],f.cur))}</small>`:''}</span><b>${esc(money(sh[id]||0,f.cur))}</b></div>`).join('')}</div></div>
   ${ro?'':`<div class="pfoot"><button class="btn w" type="submit" id="fsave" ${canSave()?'':'disabled'}>${f.id?'Kaydet':'Deftere yaz'}</button></div>`}
@@ -941,12 +960,13 @@ function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   const body={cur:f.cur,amount:ex.amount,title:f.title.trim().slice(0,60),cat:f.cat,payer:topPayer?topPayer[0]:f.payer,parts:Object.keys(shr),date:f.date||today(),createdAt:Date.now()};
   if(f.split!=='eq'){body.split=f.split;if(ex.w)body.w=ex.w;if(ex.adj)body.adj=ex.adj;if(ex.items){body.items=ex.items.filter(i=>i.amt);body.extra=ex.extra||0}}
   if(f.multi&&Object.keys(pys).length>1)body.pays=ex.pays;
-  const col=S.db.collection(`trips/${S.tripId}/expenses`);const id=f.id;
-  if(id){const old=S.expenses.find(e=>e.id===id);if(old){if(old.createdAt)body.createdAt=old.createdAt;if(old.by)body.by=old.by}body.editedBy=myPid()||'';body.editedAt=Date.now()}
+  if(f.rcpt)body.rcpt=true;
+  const col=S.db.collection(`trips/${S.tripId}/expenses`);const id=f.id||col.doc().id;const isNew=!f.id;const rc=f.rcptDirty?f.rcpt:undefined;
+  if(!isNew){const old=S.expenses.find(e=>e.id===id);if(old){if(old.createdAt)body.createdAt=old.createdAt;if(old.by)body.by=old.by}body.editedBy=myPid()||'';body.editedAt=Date.now()}
   else body.by=myPid()||'';
   ls.set('tk_payer',f.payer);ls.set('tk_cur',f.cur);S.form=null;renderSheet();
-  w(async()=>{id?await col.doc(id).set(body):await col.add(body);toast(id?'Güncellendi':'Deftere yazıldı');glint()});
-  if(!id){const t=trip();const c=CATS.find(x=>x[0]===body.cat);
+  w(async()=>{await col.doc(id).set(body);if(rc!==undefined){const rd=S.db.doc(`trips/${S.tripId}/receipts/${id}`);rc?await rd.set({img:rc,by:myPid()||'',at:Date.now()}):await rd.delete()}toast(isNew?'Deftere yazıldı':'Güncellendi');glint()});
+  if(isNew){const t=trip();const c=CATS.find(x=>x[0]===body.cat);
     notifyTrip(t?t.name:'Amel Defteri',`${pFirst(body.payer)} deftere yazdı: ${body.title||(c?c[1]:'Harcama')}, ${money(body.amount,body.cur)}`)}}
 // Yazarken her metin alanının sağında "tümünü sil" (×) butonu: tek, yüzen buton; DOM'u bozmaz
 const CLR_TYPES=['text','tel','search','email','number','url',''];
@@ -1048,6 +1068,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];renderSheet()}break;
   case'scan':toast('Fiş tarama yakında geliyor');break;
   case'kp':kpPress(id);break;
+  case'rcview':rcView(f?f.rcpt:null);break;
+  case'rcclose':$('#rcv')?.remove();break;
+  case'rcretake':if(f&&!f.scanning){if(window.__PROTO)runReceipt(null);else $('#rcptin')?.click()}break;
+  case'rcdel':if(f){f.rcpt=null;f.rcptDirty=true;delete S.fe.rcpt;renderSheet()}break;
   case'scanrcpt':if(f&&!f.scanning){if(window.__PROTO)runReceipt(null);else $('#rcptin')?.click()}break;
   case'itadd':f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
   case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
@@ -1057,7 +1081,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'tl':S.tl=id==='1';ls.set('tk_tl',S.tl?'1':'0');S.rateEdit=false;render();if(S.tl)autoRates();break;
   case'rateedit':S.rateEdit=!S.rateEdit;render();break;
   case'ratefetch':fetchRates(true);break;
-  case'delexp':{const eid=f.id;ask('Harcamayı sil','Bu harcama herkes için silinecek.',()=>{S.form=null;w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${eid}`).delete();toast('Silindi')})},'Sil',true);break}
+  case'delexp':{const eid=f.id;ask('Harcamayı sil','Bu harcama herkes için silinecek.',()=>{S.form=null;w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${eid}`).delete();S.db.doc(`trips/${S.tripId}/receipts/${eid}`).delete();toast('Silindi')})},'Sil',true);break}
   case'delp':{const p=S.people.find(x=>x.id===id);if(!p)break;
     if(S.expenses.some(e=>e.payer===id||involved(e).has(id))){toast(`${p.name} harcamalarda geçiyor, önce onları düzenle`);break}
     const tid=S.tripId,keep={name:p.name,createdAt:p.createdAt||Date.now()},ref=S.db.doc(`trips/${tid}/people/${id}`);

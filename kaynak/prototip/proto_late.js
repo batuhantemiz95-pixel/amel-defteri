@@ -30,8 +30,9 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
-  case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();break}
-  case'scan-done':{await openT('t1');P.openForm();await wait(250);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);$('[data-act=scanrcpt]').click();await wait(1700);break}
+  case'rcpt-detail':case'rcpt-view':{await openT('t1');P.openForm();await wait(250);$('[data-act=scanrcpt]').click();await wait(1700);$('#fnext').click();await wait(250);$('#fnext').click();await wait(250);$('#fsave').click();await wait(700);const e=P.S.expenses.slice().sort((a,b)=>b.createdAt-a.createdAt)[0];if(e){const b=document.querySelector(`[data-act=edit][data-id="${e.id}"]`);if(b)b.click();else P.openForm(e)}await wait(400);if(go==='rcpt-view'){$('[data-act=rcview]')?.click()}break}
+  case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);$('[data-act=scanrcpt]').click();break}
+  case'scan-done':{await openT('t1');P.openForm();await wait(250);$('[data-act=scanrcpt]').click();await wait(1700);break}
   case'add-simple':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{step:'info'});P.renderSheet();await wait(100);P.S.form.amount='1200';const t=$('#ftitle');t.value='Pizza';t.dispatchEvent(new Event('input',{bubbles:true}));break}
   case'sub-payer':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'split'});P.renderSheet();break}
   case'sub-amt':{await openT('t1');P.openForm();await wait(200);Object.assign(P.S.form,{amount:'1200',title:'Pizza',cat:'yemek',step:'info'});P.renderSheet();break}

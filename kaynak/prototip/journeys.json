@@ -154,6 +154,14 @@
       "t": "Adım 3: onay ekranı"
      },
      {
+      "id": "rcpt-detail",
+      "t": "Fişli harcamanın detayı"
+     },
+     {
+      "id": "rcpt-view",
+      "t": "Fiş görseli (tam ekran)"
+     },
+     {
       "id": "sub-date",
       "t": "Tarih değiştirilmiş (3 gün önce)"
      },
