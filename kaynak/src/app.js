@@ -106,7 +106,7 @@ async function w(fn){if(!S.db)return toast('İnternet yok. Yazdıkların bağlan
 
 /* ---------- bölüşme yöntemleri: Eşit · Tutar · Oran (pay ya da yüzde) · Düzelt (eşit ± fark) · Kalem; birden fazla ödeyen ---------- */
 const CAMIC='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
-const SPLITS=[['eq','Eşit'],['amt','Tutar'],['rat','Oran'],['adj','Düzelt'],['items','Kalem']];
+const SPLITS=[['eq','Eşit'],['amt','Tutar'],['rat','Oran'],['items','Kalem']];
 const SPLIT_LBL={amt:'tutarla',rat:'oranla',adj:'düzeltmeli',items:'kalem kalem'};
 const sgnAmt=v=>{v=String(v??'').trim();if(!v)return 0;const neg=/^[-−]/.test(v);const x=parseAmt(v.replace(/^[-−+]/,''));return x?(neg?-x:x):0};
 function sharesOf(e){const a=+e.amount||0,o={};const sp=e.split||'eq';
@@ -419,7 +419,7 @@ const formKey=f=>JSON.stringify([f.cur,f.split==='items'?itemsTotal(f):parseAmt(
 function openForm(e){const P=S.people;const lastPayer=ls.get('tk_payer');
   const str=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,String(v).replace('.',',')]));
   S.form=e?{id:e.id,cur:eCur(e),amount:String(e.amount).replace('.',','),step:'sum',title:e.title||'',cat:e.cat||'yemek',payer:e.payer,parts:[...(e.parts||[])],date:e.date||today(),
-      catManual:true,split:e.split||'eq',w:str(e.w),adj:str(e.adj),items:(e.items||[]).map(i=>({t:i.t||'',amt:String(i.amt||'').replace('.',','),ps:[...(i.ps||[])]})),extra:e.extra?String(e.extra).replace('.',','):'',multi:!!(e.pays&&Object.keys(e.pays).length>1),pays:str(e.pays)}
+      catManual:true,split:e.split==='adj'?'amt':(e.split||'eq'),w:e.split==='adj'?str(Object.fromEntries(Object.entries(sharesOf(e)).map(([k,v])=>[k,Math.round(v*100)/100]))):str(e.w),adj:str(e.adj),items:(e.items||[]).map(i=>({t:i.t||'',amt:String(i.amt||'').replace('.',','),ps:[...(i.ps||[])]})),extra:e.extra?String(e.extra).replace('.',','):'',multi:!!(e.pays&&Object.keys(e.pays).length>1),pays:str(e.pays)}
     :{id:null,step:'info',cur:tripCurs().includes(ls.get('tk_cur'))?ls.get('tk_cur'):tripCurs()[0],amount:'',title:'',cat:null,payer:(myPid()||(P.some(p=>p.id===lastPayer)?lastPayer:P[0]?.id)),parts:P.map(p=>p.id),date:today(),
       split:'eq',w:{},adj:{},items:[],extra:'',multi:false,pays:{}};
   S.formOrig=e?formKey(S.form):null;for(const k of['famt','fcat','payer','parts'])delete S.fe[k];for(const k in HS_POS)delete HS_POS[k];renderSheet(true);stepFocus()}
