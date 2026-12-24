@@ -476,11 +476,12 @@ document.addEventListener('keydown',ev=>{const f=S.form;if(!f||f.step!=='amt'||!
   if(/^[0-9]$/.test(ev.key)){kpPress(ev.key);ev.preventDefault()}else if(ev.key===','||ev.key==='.'){kpPress(',');ev.preventDefault()}else if(ev.key==='Backspace'){kpPress('del');ev.preventDefault()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target&&ev.target.id==='ftitle'&&S.form&&S.form.step==='info'){const a=$('#famt');if(a&&!String(S.form.amount||'').trim()){ev.preventDefault();a.focus()}}});
 const RC_CAM='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
-function rcptRow(f){const L=f.rcpts||[];const n=Math.max(3,L.length+1);let h='';
-  for(let k=0;k<n;k++){const src=L[k];
-    if(src)h+=`<button type="button" class="rtile has ${f.scanned&&Date.now()-f.scanned<800&&k===L.length-1?'flash':''}" data-act="rcview" data-id="${k}" aria-label="${k+1}. fişi büyüt"><img src="${src}" alt=""></button>`;
-    else if(k===L.length&&f.scanning)h+=`<div class="rtile busy" role="status" aria-label="Fiş okunuyor">${RC_CAM}</div>`;
-    else h+=`<button type="button" class="rtile" data-act="rcadd" aria-label="Fiş ekle" ${k>L.length?'tabindex="-1"':''}>${k>=3?'<span class="rplus">+</span>':RC_CAM}</button>`}
+function rcptRow(f){const L=f.rcpts||[];let h='';const fl=k=>f.scanned&&Date.now()-f.scanned<800&&k===L.length-1?'flash':'';
+  L.forEach((src,k)=>{h+=`<div class="rtile has ${fl(k)}"><button type="button" class="rimg" data-act="rcview" data-id="${k}" aria-label="${k+1}. fişi büyüt"><img src="${src}" alt=""></button><button type="button" class="rdel" data-act="rcrm" data-id="${k}" aria-label="${k+1}. fişi sil">×</button></div>`});
+  const empt=Math.max(0,2-L.length-(f.scanning?1:0));
+  if(f.scanning)h+=`<div class="rtile busy" role="status" aria-label="Fiş okunuyor">${RC_CAM}</div>`;
+  for(let k=0;k<empt;k++)h+=`<button type="button" class="rtile" data-act="rcadd" aria-label="Fiş ekle">${RC_CAM}</button>`;
+  h+=`<button type="button" class="rtile" data-act="rcadd" aria-label="Fiş ekle"><span class="rplus">+</span></button>`;
   return `<div class="rtiles" role="group" aria-label="Fişler">${h}</div><input type="file" id="rccam" accept="image/*" capture="environment" hidden><input type="file" id="rcgal" accept="image/*" multiple hidden>${feHtml('rcpt')}`}
 async function loadRcpts(e){const n=e.rcpt===true?1:(+e.rcpt||0);const ids=e.rcpt===true?[e.id]:Array.from({length:n},(_,k)=>`${e.id}-${k}`);
   const out=[];for(const id of ids){try{const g=await S.db.doc(`trips/${S.tripId}/receipts/${id}`).get();const d=g&&g.exists&&g.data();if(d&&d.img)out.push(d.img)}catch(x){}}return out}
@@ -1080,7 +1081,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'rcadd':if(f&&!f.scanning){f.sub='rcsrc';S.subAnim=true;f.title=$('#ftitle')?.value??f.title;f.amount=$('#famt')?.value??f.amount;renderSheet()}break;
   case'rccam':case'rcgal':if(f){f.sub=null;renderSheet();if(window.__PROTO)runReceipt(null);else $('#'+act)?.click()}break;
   case'rcclose':$('#rcv')?.remove();break;
-  case'rcdel':if(f){const k=rcIdx();const t=(f.rcTot||[])[k]||0;if(t&&f.rcSum&&parseAmt(f.amount)===f.rcSum){f.rcSum=Math.round((f.rcSum-t)*100)/100;f.amount=f.rcSum?String(f.rcSum).replace('.',','):''}f.rcTot=(f.rcTot||[]).filter((_,i)=>i!==k);f.rcpts=(f.rcpts||[]).filter((_,i)=>i!==k);f.rcptDirty=true;delete S.fe.rcpt;$('#rcv')?.remove();renderSheet();if(f.rcpts.length)rcView(Math.min(k,f.rcpts.length-1))}break;
+  case'rcrm':case'rcdel':if(f){const k=act==='rcrm'?+id:rcIdx();const t=(f.rcTot||[])[k]||0;if(t&&f.rcSum&&parseAmt(f.amount)===f.rcSum){f.rcSum=Math.round((f.rcSum-t)*100)/100;f.amount=f.rcSum?String(f.rcSum).replace('.',','):''}f.rcTot=(f.rcTot||[]).filter((_,i)=>i!==k);f.rcpts=(f.rcpts||[]).filter((_,i)=>i!==k);f.rcptDirty=true;delete S.fe.rcpt;const wasOpen=!!$('#rcv');$('#rcv')?.remove();renderSheet();if(wasOpen&&f.rcpts.length)rcView(Math.min(k,f.rcpts.length-1))}break;
 
   case'itadd':f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
   case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
