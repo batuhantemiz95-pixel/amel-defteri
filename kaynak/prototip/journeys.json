@@ -212,7 +212,7 @@
      },
      {
       "id": "settle",
-      "t": "Kim kime ne borçlu"
+      "t": "Kalan hesaplaşmalar (benimkiler önde, diğerleri geride)"
      },
      {
       "id": "me-info",
@@ -228,7 +228,19 @@
      },
      {
       "id": "paid",
-      "t": "Ödedim onayı"
+      "t": "Ödediğimi bildir onayı"
+     },
+     {
+      "id": "settle-wait",
+      "t": "Bildirdim: alacaklının onayı bekleniyor"
+     },
+     {
+      "id": "settle-in",
+      "t": "Alacaklı gözüyle: \"X ödediğini bildirdi\" + Aldığımı onayla"
+     },
+     {
+      "id": "payok",
+      "t": "Aldığımı onayla onayı"
      },
      {
       "id": "close",

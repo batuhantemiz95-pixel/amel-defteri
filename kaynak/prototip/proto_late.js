@@ -73,9 +73,11 @@
   case'me-tab':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();break;
   case'me-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();await wait(200);$('[data-act=meinfo]').click();break;
   case'cur-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=curinfo]').click();break;
-  case'settle':await openT('t1');await wait(100);P.render();await wait(80);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Hesaplaşma')?.scrollIntoView();break;
+  case'settle':await openT('t1');await wait(100);P.render();await wait(80);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();break;
+  case'settle-wait':{await openT('t1');await wait(100);const x=(S.st||[]).find(z=>z.from===P.myPid());if(x)await P.addPay(x,true);await wait(250);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();break}
+  case'settle-in':case'payok':{await openT('t1');await wait(100);S.me={...S.me,id:'uTN',name:'Tunç'};P.render();await wait(80);const x=(S.st||[]).find(z=>z.from!==P.myPid()&&z.to===P.myPid());if(x)await P.addPay(x,true);await wait(250);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();if(go==='payok')document.querySelector('[data-act=payok]')?.click();break}
   case'tl':await openT('t1');await wait(100);{const s=$('.dcsel select');if(s){s.value='USD';s.dispatchEvent(new Event('change',{bubbles:true}))}}break;
-  case'paid':await openT('t1');await wait(100);$('.st')?.closest('.card')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;
+  case'paid':await openT('t1');await wait(100);$('.stc')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;
   case'close':await openT('t1');await wait(100);$('[data-act=payall]')?.scrollIntoView({block:'center'});$('[data-act=payall]')?.click();break;
   case'settled':await openT('t1');await wait(100);for(const x of [...(S.st||[])])await P.addPay(x);await wait(200);scrollTo(0,0);break;
   case'settings':await openT('t1','people');break;
