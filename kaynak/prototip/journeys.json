@@ -175,7 +175,11 @@
      },
      {
       "id": "split-rat",
-      "t": "Bölüşme: oranla (pay / yüzde)"
+      "t": "Yüzde: birinin yüzdesi değişince kalan yüzde diğerlerine bölünür"
+     },
+     {
+      "id": "split-shr",
+      "t": "Pay: kişi başı pay sayısı (örn. 2 pay / 1 pay)"
      },
      {
       "id": "split-items",
