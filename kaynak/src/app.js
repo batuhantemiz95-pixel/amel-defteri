@@ -398,7 +398,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     return `<div class="p"><div class="row">${pAv(p.id,'m')}<b class="grow" style="font-size:15px">${esc(p.name)}</b><span style="font-weight:800;font-size:15px;white-space:nowrap">${esc(mix(paid).join(' + ')||money(0,dc||tripCurs()[0]))}</span></div>
     <div class="bar"><i style="width:${(paidTL(p.id)/max*100).toFixed(1)}%;background:${pColor(p.id)}"></i></div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">${tag}</div></div>`}).join('');
   const nm=id=>id===mine?'Sen':pFirst(id);
-  const stIcons=x=>{const to=pById(x.to),fr=pById(x.from);let h='';const iPay=fr&&S.me&&fr.uid===S.me.id;const ac=iPay&&to&&acctFor(to,x.cur);
+  const stIcons=x=>{const to=pById(x.to),fr=pById(x.from);let h='';const ac=null;
     if(ac)h+=`<button type="button" class="ib2" data-act="copyiban" data-id="${esc(to.id)}" data-cur="${esc(x.cur)}" aria-label="${esc(to.name)} IBAN'ını kopyala" title="IBAN kopyala">${I.copy}</button>`;
     if(fr&&fr.phone&&!(S.me&&fr.uid===S.me.id)&&!claimOf(x))h+=`<a class="ib2" target="_blank" rel="noopener" href="${esc(waLink(fr.phone,remindText(x)))}" aria-label="${esc(fr.name)} kişisine hatırlat" title="Hatırlat">${I.wa}</a>`;return h};
   const claimOf=x=>S.expenses.find(e=>e.type==='pay'&&e.pend&&e.payer===x.from&&(e.parts||[])[0]===x.to&&eCur(e)===(x.cur||'TRY'));
@@ -409,7 +409,10 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const stHead=(x)=>`<span class="avp">${pAv(x.from,'s')}${pAv(x.to,'s')}</span><span class="grow col" style="gap:2px;min-width:0"><span class="stn">${esc(nm(x.from))} <span class="mut">→</span> ${esc(nm(x.to))}</span><b class="sta">${esc(money(x.amt,x.cur))}</b></span>`;
   const stMine=(x,i)=>{const f=stInfo(x);return `<div class="stm col"><div class="row" style="gap:12px">${stHead(x)}<span class="row" style="gap:4px;flex:none">${stIcons(x)}</span></div>
     <div class="row" style="gap:8px"><span class="spill ${f.hot?'act':''}"><i aria-hidden="true"></i>${esc(f.st)}</span><span class="grow"></span>${S.canWrite&&f.role==='pay'&&f.c?`<button type="button" class="lnk mut" style="font-size:14px;white-space:nowrap" data-act="claimundo" data-id="${esc(f.c.id)}">Geri al</button>`:''}</div>
+    ${f.role==='pay'&&!f.c?ibRow(x):''}
     ${S.canWrite&&f.btn?`<button type="button" class="btn sm w paybtn2" data-act="${f.btn[0]}" data-i="${i}"${f.c?` data-id="${esc(f.c.id)}"`:''}>${f.btn[1]}</button>`:''}</div>`};
+  const ibRow=x=>{const to=pById(x.to);const a=to&&acctFor(to,x.cur);if(!a)return'';const v=normIban(a.v);const mask=v.slice(0,4)+' •••• '+v.slice(-4);
+    return `<button type="button" class="ibrow" data-act="copyiban" data-id="${esc(to.id)}" data-cur="${esc(x.cur)}" aria-label="${esc(pFirst(to.id))} IBAN'ını kopyala"><span class="col grow" style="gap:2px;min-width:0;text-align:left"><b>IBAN${a.name?` <span class="mut" style="font-weight:700">· ${esc(a.name)}</span>`:''}</b><span class="ibn">${esc(mask)}</span></span><span class="ibc">${I.copy}Kopyala</span></button>`};
   const stOther=(x,i)=>{const f=stInfo(x);return `<div class="st2 oth">${stHead(x)}<span class="sts">${esc(f.st)}</span></div>`};
   const stRow=(x,i)=>x.from===mine||x.to===mine?stMine(x,i):stOther(x,i);
   const myRows=st.map((s,i)=>[s,i]).filter(([s])=>mine&&(s.from===mine||s.to===mine));
