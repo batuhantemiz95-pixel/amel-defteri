@@ -652,7 +652,6 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     ${row('info','Tarih',esc(dateSum(f.date)))}
     ${(f.rcpts&&f.rcpts.length)||f.rcptLoading?`<button type="button" class="srow2 rcsum" data-act="rcview" data-id="0" ${f.rcpts&&f.rcpts.length?'':'disabled'}><span class="k">Fiş</span><span class="v">${f.rcpts&&f.rcpts.length?`${f.rcpts.slice(0,3).map(x=>`<img src="${x}" alt="">`).join('')}${f.rcpts.length} fiş`:'Yükleniyor…'}</span>${f.rcpts&&f.rcpts.length?chev:''}</button>`:''}
   </div>
-  <div class="col" style="gap:8px"><span class="lbl">Kim ne kadar</span><div class="sumlist">${ids.map(id=>`<div class="sumrow">${pAv(id,'s')}<span class="grow col" style="gap:0"><b>${esc(id===myPid()?'Sen':pFirst(id))}</b>${py[id]?`<small>ödedi ${esc(money(py[id],f.cur))}</small>`:''}</span><b>${esc(money(sh[id]||0,f.cur))}</b></div>`).join('')}</div></div>
   ${ro?'':`<div class="pfoot"><button class="btn w" type="submit" id="fsave" ${canSave()?'':'disabled'}>${f.id?'Kaydet':'Deftere yaz'}</button></div>`}
   </form></div>${subHtml}`;S.subAnim=false;
   if(!focus&&top){const n=document.querySelector('#sheet .sheet');if(n)n.scrollTop=top}}
