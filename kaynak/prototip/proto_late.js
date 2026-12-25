@@ -73,7 +73,7 @@
   case'me-tab':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();break;
   case'me-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();await wait(200);$('[data-act=meinfo]').click();break;
   case'cur-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=curinfo]').click();break;
-  case'settle':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=msec][data-id=st]').click();break;
+  case'settle':await openT('t1');await wait(100);P.render();await wait(80);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Hesaplaşma')?.scrollIntoView();break;
   case'tl':await openT('t1');await wait(100);{const s=$('.dcsel select');if(s){s.value='USD';s.dispatchEvent(new Event('change',{bubbles:true}))}}break;
   case'paid':await openT('t1');await wait(100);$('.st')?.closest('.card')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;
   case'close':await openT('t1');await wait(100);$('[data-act=payall]')?.scrollIntoView({block:'center'});$('[data-act=payall]')?.click();break;
