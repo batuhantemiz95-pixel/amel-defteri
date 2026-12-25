@@ -360,7 +360,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const head=topBar(t?.name||'',sub,`<button class="rb" aria-label="Kişiler ve ayarlar" data-act="people">${I.people}</button>`,'home');
   if(!P.length)return head+`<div class="card empty">${svgBox('m1',120)}<b style="font-size:18px">Seyahat hazırlanıyor…</b></div>`;
   const seg=tlLock?`<div class="note"><span>Bu seyahatte borçlar TL ile kapatılıyor, o yüzden her şey TL olarak gösteriliyor.</span></div>`:hasFx?`<div class="seg" role="group" aria-label="Para birimi görünümü"><button aria-pressed="${!tl}" data-act="tl" data-id="0">${esc(tripCurs().map(curSym).join(' '))}</button><button aria-pressed="${tl}" data-act="tl" data-id="1">₺ TL'ye çevir</button></div>`:'';
-  if(!nExp)return head+`<div class="col empty" style="flex:1;justify-content:center;padding:32px 12px">${svgBox('m2',150)}<b style="font-size:22px">Defter boş</b><span class="small">İlk harcamayı sen yaz. Kim ödediyse onu seç, kalanını uygulama böler.</span>${t&&t.code?`<a class="ob" style="min-height:46px;margin-top:4px" target="_blank" rel="noopener" href="${esc(waLink('',inviteText(t)))}">${I.wa}Arkadaşlarını çağır</a>`:''}</div>${vPushNote()}${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`;
+  if(!nExp)return head+`<div class="col empty" style="flex:1;justify-content:center;padding:32px 12px">${svgBox('m2',150)}<b style="font-size:22px">Defter boş</b><span class="small">İlk harcamayı sen yaz. Kim ödediyse onu seç, kalanını uygulama böler.</span>${t&&t.code?`<a class="ob" style="min-height:46px;margin-top:4px" target="_blank" rel="noopener" href="${esc(waLink('',inviteText(t)))}">${I.wa}Arkadaşlarını çağır</a>`:''}</div>${vPushNote()}${S.canWrite?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`;
   // toplam
   let total;
   const byC=ORDER.map(c=>[c,S.expenses.filter(e=>e.type!=='pay'&&eCur(e)===c).reduce((t,e)=>t+(+e.amount||0),0)]).filter(x=>x[1]>0.009);
@@ -373,7 +373,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mine=myPid();let meCard='';
   const myBal=mine&&dc&&C[dc]?Math.round(bal(C[dc].m[mine]||{paid:0,share:0,out:0,in:0})*100)/100:null;
   const flags=multi&&!tlLock?`<div class="mhflags" role="group" aria-label="Para birimi">${usedC.map(k=>`<button type="button" class="mhf ${k===dc?'on':''}" data-act="dcur" data-id="${k}" aria-pressed="${k===dc}" aria-label="${esc(CURNAME[k]||k)}">${flag(k)||esc(curSym(k))}</button>`).join('')}</div>`:'';
-  if(!st.length){meCard=`<div class="card mehero pos"><div class="mhtop"><span class="mhl">Durumun</span>${flags}</div><span class="mhv" style="color:var(--pos)">Amel tamam</span><span class="small">Kimsenin kimseye borcu yok.</span></div>`}
+  if(!st.length){meCard=`<div class="card mehero pos">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}<span class="mhl">Durumun</span><span class="mhv" style="color:var(--pos)">Amel tamam</span><span class="small">Kimsenin kimseye borcu yok.</span></div>`}
   else if(mine){const gets=st.filter(s=>s.to===mine),owes=st.filter(s=>s.from===mine);
     const sumBy=a=>{const o={};for(const s of a)o[s.cur]=(o[s.cur]||0)+s.amt;return mix(o).join(' + ')};
     const byP=(a,key)=>{const m=new Map();for(const s of a){const k=s[key];if(!m.has(k))m.set(k,[]);m.get(k).push(s)}return [...m.entries()].map(([id,l])=>({id,txt:sumBy(l)}))};
@@ -382,8 +382,8 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     else{neg=owes.length>0;big=owes.length?'−'+sumBy(owes):gets.length?'+'+sumBy(gets):'Amel tamam'}
     sub=owes.length?byP(owes,'to').map(x=>`${ea(pFirst(x.id))} ${x.txt}`).join(', ')+' ödeyeceksin':gets.length?byP(gets,'from').map(x=>`${pFirst(x.id)} ${x.txt}`).join(', ')+' ödeyecek':'Kimseyle hesabın kalmadı.';
     const zero=big==='Amel tamam';
-    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}"><div class="mhtop"><span class="mhl">Durumun</span>${flags}</div><span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span><span class="small">${esc(sub)}</span></div>`}
-  else if(flags){meCard=`<div class="card mehero"><div class="mhtop"><span class="mhl">Para birimi</span>${flags}</div></div>`}
+    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}<span class="mhl">Durumun</span><span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span><span class="small">${esc(sub)}</span></div>`}
+  else if(flags){meCard=`<div class="card mehero">${flags.replace('class="mhflags"','class="mhflags tf"')}</div>`}
   // kim ne harcadı
   const paidTL=id=>ORDER.reduce((s,c)=>s+(C[c]?C[c].m[id].paid*(tl?1:r[c]):0),0);
   const max=Math.max(1,...P.map(p=>paidTL(p.id)));
@@ -428,7 +428,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mePane=`${meCard}${vPushNote()}${bodyS}${myStats}`;
   const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
-  ${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
+  ${S.canWrite?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
 
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
