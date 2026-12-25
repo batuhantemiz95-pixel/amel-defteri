@@ -68,7 +68,7 @@ const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Kona
 const COLORS=['#7c74ff','#5fd3a5','#ffb86b','#ff8f80','#7cc4ff','#f28bd2','#c3e88d','#b9a4ff','#7fe0d0','#ffa3a3'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
-const S={curOpen:{},curQ:{},newCurs:[],pushToken:null,pendingCode:null,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',fe:{},unsubs:[],form:null,confirm:null,dirty:false,first:true,tl:ls.get('tk_tl')==='1',perr:{},pf:null};
+const S={curOpen:{},curQ:{},newCurs:[],pushToken:null,pendingCode:null,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',fe:{},unsubs:[],form:null,confirm:null,dirty:false,first:true,tl:ls.get('tk_tl')==='1',perr:{},pf:null,dcur:ls.get('tk_dcur')||''};
 const trip=()=>S.trips.find(t=>t.id===S.tripId);
 const DEF={TRY:1,EUR:54.8,USD:47.7,GBP:63.5,CHF:59,GEL:18.1,AZN:28,AMD:0.124,RON:10.8,HUF:0.143,CZK:2.2,PLN:12.9,RSD:0.468,MKD:0.89,ALL:0.565,BAM:28,DKK:7.35,SEK:5,NOK:4.7,AED:13};// yaklaşık başlangıç kurları
 const eCur=e=>CUR[e.cur]?e.cur:(CUR[trip()?.currency]?trip().currency:'TRY');
@@ -123,10 +123,10 @@ const payerText=e=>{const k=Object.keys(paysOf(e));return k.length>1?k.map(pFirs
 const ORDER=Object.keys(CUR);
 const mix=(o)=>ORDER.filter(c=>Math.abs(o[c]||0)>0.009).map(c=>money(o[c],c));
 // tl=true: her harcama günün kuruyla TL'ye çevrilip tek para biriminde hesaplanır
-function stats(tl){const C={},r=rates();const blank=()=>Object.fromEntries(S.people.map(p=>[p.id,{paid:0,share:0,out:0,in:0}]));
-  for(const e of S.expenses){const c0=eCur(e),c=tl?'TRY':c0,a=(+e.amount||0)*(tl?r[c0]:1);const g=C[c]||(C[c]={total:0,m:blank()}),m=g.m;
+function stats(tl){const tc=tl===true?'TRY':(tl||null);const C={},r=rates();const blank=()=>Object.fromEntries(S.people.map(p=>[p.id,{paid:0,share:0,out:0,in:0}]));
+  for(const e of S.expenses){const c0=eCur(e),c=tc||c0,a=(+e.amount||0)*(tc?r[c0]/r[tc]:1);const g=C[c]||(C[c]={total:0,m:blank()}),m=g.m;
     if(e.type==='pay'){if(m[e.payer])m[e.payer].out+=a;const to=(e.parts||[])[0];if(m[to])m[to].in+=a;continue}
-    g.total+=a;const fx=tl?r[c0]:1;
+    g.total+=a;const fx=tc?r[c0]/r[tc]:1;
     for(const[k,v]of Object.entries(paysOf(e)))if(m[k])m[k].paid+=v*fx;
     for(const[k,v]of Object.entries(sharesOf(e)))if(m[k])m[k].share+=v*fx}
   return C}
@@ -345,8 +345,9 @@ function summaryText(st){const t=trip();let x=`${t?t.name+' ':''}defteri kapanı
   return x+`\n\nÖdeyen "Ödedim"e bassın, amel tamam olsun.\n${appUrl()}`}
 function joinList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' ve '+a[a.length-1]}
 
-function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.expenses.some(e=>e.type==='pay'&&e.mode==='tl');const tl=S.tl||tlLock;S.tlNow=tl;
-  const C=stats(tl);const curs=ORDER.filter(c=>C[c]&&C[c].total>0.009).sort((a,b)=>C[b].total*r[b]-C[a].total*r[a]);
+function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.expenses.some(e=>e.type==='pay'&&e.mode==='tl');const usedC=[...new Set([...tripCurs(),...S.expenses.map(eCur)])];const multi=usedC.length>1;
+  const dc=tlLock?'TRY':multi?(usedC.includes(S.dcur)?S.dcur:usedC.includes('TRY')?'TRY':usedC[0]):null;const tl=!!dc;S.tlNow=dc==='TRY';S.dcNow=dc;
+  const C=stats(dc);const curs=ORDER.filter(c=>C[c]&&C[c].total>0.009).sort((a,b)=>C[b].total*r[b]-C[a].total*r[a]);
   const nExp=S.expenses.filter(e=>e.type!=='pay').length;
   const hasFx=tripCurs().some(k=>k!=='TRY')||S.expenses.some(e=>eCur(e)!=='TRY');
   const sub=`${t&&t.createdAt?'':''}${P.length} kişi${t&&t.code?' · Kod '+esc(fmtCode(t.code)):''}`;
@@ -357,31 +358,34 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   // toplam
   let total;
   if(tl){const orig=ORDER.filter(c=>S.expenses.some(e=>e.type!=='pay'&&eCur(e)===c)).map(c=>money(S.expenses.filter(e=>e.type!=='pay'&&eCur(e)===c).reduce((s,e)=>s+(+e.amount||0),0),c));
-    total=`<span class="big">${esc(money(C.TRY?C.TRY.total:0,'TRY'))}</span></div><span class="small">${esc(orig.join(' + '))} · ${nExp} harcama</span>`}
+    total=`<span class="big">${esc(money(C[dc]?C[dc].total:0,dc))}</span></div><span class="small">${esc(orig.join(' + '))} · ${nExp} harcama</span>`}
   else{const parts=curs.map(c=>money(C[c].total,c));const tlAll=curs.reduce((s,c)=>s+C[c].total*r[c],0);
     total=`<span class="big">${esc(parts[0]||money(0,'TRY'))}</span>${parts.length>1?`<span class="plus">+ ${esc(parts.slice(1).join(' + '))}</span>`:''}</div><span class="small">${parts.length>1||curs[0]!=='TRY'?'Hepsi TL olarak yaklaşık '+esc(money(tlAll,'TRY'))+' · ':''}${nExp} harcama</span>`}
   const totalBox=`<div class="col total" style="gap:4px"><span style="font-size:13px;font-weight:800;color:var(--mut)">Toplam harcama</span><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">${total}</div>`;
   // hesaplaşma
   const st=ORDER.filter(c=>C[c]).flatMap(c=>settle(C[c].m,c));S.st=st;
   const mine=myPid();let meCard='';
-  if(!st.length){meCard=`<div class="card tamam">${svgBox('m3',140)}<b style="font-size:24px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok. Bir sonraki seyahatte görüşürüz.</span></div>`}
+  const myBal=mine&&dc&&C[dc]?Math.round(bal(C[dc].m[mine]||{paid:0,share:0,out:0,in:0})*100)/100:null;
+  const flags=multi&&!tlLock?`<div class="mhflags" role="group" aria-label="Para birimi">${usedC.map(k=>`<button type="button" class="mhf ${k===dc?'on':''}" data-act="dcur" data-id="${k}" aria-pressed="${k===dc}" aria-label="${esc(CURNAME[k]||k)}">${flag(k)||esc(curSym(k))}</button>`).join('')}</div>`:'';
+  if(!st.length){meCard=`<div class="card mehero pos"><div class="mhtop"><span class="mhl">Durumun</span>${flags}</div><span class="mhv" style="color:var(--pos)">Amel tamam</span><span class="small">Kimsenin kimseye borcu yok.</span></div>`}
   else if(mine){const gets=st.filter(s=>s.to===mine),owes=st.filter(s=>s.from===mine);
     const sumBy=a=>{const o={};for(const s of a)o[s.cur]=(o[s.cur]||0)+s.amt;return mix(o).join(' + ')};
     const byP=(a,key)=>{const m=new Map();for(const s of a){const k=s[key];if(!m.has(k))m.set(k,[]);m.get(k).push(s)}return [...m.entries()].map(([id,l])=>({id,txt:sumBy(l)}))};
-    let ic,col,line,txt;
-    if(owes.length){ic=I.down;col='var(--neg)';line='Borç: '+sumBy(owes);txt=joinList(byP(owes,'to').map(x=>`${ea(pFirst(x.id))} ${x.txt}`))+' ödeyeceksin.'+(gets.length?' '+joinList(byP(gets,'from').map(x=>`${pFirst(x.id)} sana ${x.txt}`))+' ödeyecek.':'')}
-    else if(gets.length){ic=I.up;col='var(--pos)';line='Alacak: '+sumBy(gets);{const g=byP(gets,'from');txt=joinList(g.map(x=>`${pFirst(x.id)}${g.length>1?'':' sana'} ${x.txt}`))+(g.length>1?' sana':'')+' ödeyecek.'}}
-    else{ic=I.check;col='var(--pos)';line='Amel tamam ✓';txt='Senin kimseyle hesabın kalmadı.'}
-    const lbl=owes.length?'Borcun':gets.length?'Alacağın':'Senin durumun';const big=owes.length?sumBy(owes):gets.length?sumBy(gets):'Amel tamam ✓';
-    meCard=`<div class="card mehero ${owes.length?'neg':'pos'}"><span class="mhl">${lbl}</span><span class="mhv" style="color:${col}">${esc(big)}</span><span class="small">${esc(owes.length?byP(owes,'to').map(x=>`${pFirst(x.id)} · ${x.txt}`).join('   '):gets.length?byP(gets,'from').map(x=>`${pFirst(x.id)} · ${x.txt}`).join('   '):'Kimseyle hesabın kalmadı.')}</span>${owes.length&&gets.length?`<span class="small" style="color:var(--pos);font-weight:700">Alacağın: ${esc(sumBy(gets))}</span>`:''}</div>`}
+    let big,neg,sub;
+    if(myBal!==null){neg=myBal<-0.009;big=Math.abs(myBal)<0.01?'Amel tamam':(neg?'−':'+')+money(Math.abs(myBal),dc)}
+    else{neg=owes.length>0;big=owes.length?'−'+sumBy(owes):gets.length?'+'+sumBy(gets):'Amel tamam'}
+    sub=owes.length?byP(owes,'to').map(x=>`${ea(pFirst(x.id))} ${x.txt}`).join(', ')+' ödeyeceksin':gets.length?byP(gets,'from').map(x=>`${pFirst(x.id)} ${x.txt}`).join(', ')+' ödeyecek':'Kimseyle hesabın kalmadı.';
+    const zero=big==='Amel tamam';
+    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}"><div class="mhtop"><span class="mhl">Durumun</span>${flags}</div><span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span><span class="small">${esc(sub)}</span></div>`}
+  else if(flags){meCard=`<div class="card mehero"><div class="mhtop"><span class="mhl">Para birimi</span>${flags}</div></div>`}
   // kim ne harcadı
   const paidTL=id=>ORDER.reduce((s,c)=>s+(C[c]?C[c].m[id].paid*(tl?1:r[c]):0),0);
   const max=Math.max(1,...P.map(p=>paidTL(p.id)));
   const bars=P.map(p=>{const paid={},b={};for(const c of ORDER)if(C[c]){paid[c]=C[c].m[p.id].paid;b[c]=bal(C[c].m[p.id])}
     const bl=ORDER.filter(c=>Math.abs(b[c]||0)>0.009);const tag=bl.length?bl.map(c=>`<span class="${b[c]>0?'pos':'neg'}" style="font-weight:800;font-size:13px;white-space:nowrap">${b[c]>0?'Alacak: ':'Borç: '}${esc(money(Math.abs(b[c]),c))}</span>`).join(' '):'<span class="pos" style="font-weight:800;font-size:13px">Tamam ✓</span>';
-    return `<div class="p"><div class="row">${pAv(p.id,'m')}<b class="grow" style="font-size:15px">${esc(p.name)}</b><span style="font-weight:800;font-size:15px;white-space:nowrap">${esc(mix(paid).join(' + ')||money(0,tl?'TRY':tripCurs()[0]))}</span></div>
+    return `<div class="p"><div class="row">${pAv(p.id,'m')}<b class="grow" style="font-size:15px">${esc(p.name)}</b><span style="font-weight:800;font-size:15px;white-space:nowrap">${esc(mix(paid).join(' + ')||money(0,dc||tripCurs()[0]))}</span></div>
     <div class="bar"><i style="width:${(paidTL(p.id)/max*100).toFixed(1)}%;background:${pColor(p.id)}"></i></div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">${tag}</div></div>`}).join('');
-  const stHtml=st.length?`<div class="card" style="gap:0"><div class="hd" style="margin-bottom:4px"><span class="mini">${st.length} ödeme${tl?' · hepsi TL':''}</span></div>
+  const stHtml=st.length?`<div class="card" style="gap:0"><div class="hd" style="margin-bottom:4px"><span class="mini">${st.length} ödeme${dc&&multi?' · hepsi '+esc(CURNAME[dc]||dc):''}</span></div>
     ${st.map((s,i)=>`<div class="st"><div class="row" style="gap:8px">${pAv(s.from,'s')}<b style="font-size:15px">${esc(pFirst(s.from))}</b>${I.arrow}${pAv(s.to,'s')}<b style="font-size:15px">${esc(pFirst(s.to))}</b><span class="grow"></span><b style="font-size:16px;white-space:nowrap">${esc(money(s.amt,s.cur))}</b></div>
     <div class="acts">${settleExtras(s)}${S.canWrite?`<button class="ob" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800" data-act="paid" data-i="${i}">${s.from===mine?'Ödedim':'Ödendi'}</button>`:''}</div></div>`).join('')}
     <a class="btn ghost sm w" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a>
@@ -395,12 +399,12 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     <span class="mini">Harcamalar kendi para biriminde kalır. Kur değişirse herkes için güncellenir.</span></div>`:'';
   // harcamalar
   const exps=[...S.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.createdAt||0)-(+a.createdAt||0));
-  const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=tl&&c0!=='TRY'?`<span>≈ ${esc(money(a*r[c0],'TRY'))}</span>`:'';
+  const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=dc&&c0!==dc?`<span>≈ ${esc(money(a*r[c0]/r[dc],dc))}</span>`:'';
     if(e.type==='pay')return `<div class="exp"><span class="cat" style="color:var(--pos)">ÖD</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pFirst(e.payer))} → ${esc(pFirst((e.parts||[])[0]))}</b><span class="mini" style="white-space:nowrap">Ödeme · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b class="pos">${esc(money(a,c0))}</b>${approx}</span>${S.canWrite?`<button class="ob" style="padding:0 12px" data-act="undopay" data-id="${esc(e.id)}" aria-label="Ödemeyi geri al">Geri al</button>`:''}</div>`;
     const c=CATS.find(c=>c[0]===e.cat)||CATS[5];const n=Object.keys(sharesOf(e)).length;
     return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title||c[1])}</b><span class="mini">${esc(payerText(e))} ödedi · ${n===P.length?'herkes':n+' kişi'}${e.rcpt?' · fişli':''}${SPLIT_LBL[e.split]?', '+SPLIT_LBL[e.split]:''} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b>${esc(money(a,c0))}</b>${approx}</span></button>`});const el=elA.join('');
   const chip=(k,l)=>`<button type="button" class="chip" data-act="msec" data-id="${k}" aria-haspopup="dialog">${l}</button>`;
-  const tlChip=!tlLock&&hasFx?`<span class="chsep" aria-hidden="true"></span><button type="button" class="chip tlc ${tl?'on':''}" data-act="tl" data-id="${tl?0:1}" aria-pressed="${tl}">₺ TL'ye çevir</button>`:'';
+  const tlChip='';
   const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('exp','Harcamalar')}${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
   S.msecHtml={exp:['Harcamalar',`<div class="card" style="gap:0">${el}</div>`],
     st:['Hesaplaşma',stHtml||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
@@ -705,7 +709,7 @@ function openTrip(id,view){unsubAll();S.peopleReady=null;S.tripId=id;S.people=[]
     if(!s.metadata.fromCache){S.peopleReady=id;checkMe()}
     render();if(S.form&&!S.confirm)renderSheet()},()=>{}));
   S.unsubs.push(S.db.collection(base+'/expenses').onSnapshot(s=>{S.expenses=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{}));
-  render();scrollTo(0,0);if(S.tl)autoRates()}
+  render();scrollTo(0,0);autoRates()}
 function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expenses=[];ls.set('tk_trip','');render();scrollTo(0,0)}
 // günün kuru: ücretsiz kur servisi (TL bazlı); başarısız olursa kayıtlı kur kullanılır
 async function fetchRates(force){const t=trip();if(!t)return;const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return;
@@ -1189,6 +1193,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'itadd':f.itemsAuto=false;f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
   case'itdel':f.itemsAuto=false;f.items.splice(+id,1);renderSheet();updSplit();break;
   case'itp':{f.itemsAuto=false;const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}
+  case'dcur':S.dcur=id;ls.set('tk_dcur',id);S.rateEdit=false;render();autoRates();break;
   case'tl':S.tl=id==='1';ls.set('tk_tl',S.tl?'1':'0');S.rateEdit=false;render();if(S.tl)autoRates();break;
   case'rateedit':S.rateEdit=!S.rateEdit;render();break;
   case'ratefetch':fetchRates(true);break;

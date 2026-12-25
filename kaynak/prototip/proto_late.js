@@ -71,7 +71,7 @@
   case'add':await openT('t1');P.openForm();break;
   case'edit':await openT('t1');P.openForm(S.expenses.find(e=>e.id==='e3'));break;
   case'settle':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=msec][data-id=st]').click();break;
-  case'tl':await openT('t1');await wait(100);P.S.tl=true;P.render();await wait(80);$('[data-act=msec][data-id=tot]').click();break;
+  case'tl':await openT('t1');await wait(100);$('.mhf[data-id=USD]')?.click();break;
   case'paid':await openT('t1');await wait(100);$('.st')?.closest('.card')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;
   case'close':await openT('t1');await wait(100);$('[data-act=payall]')?.scrollIntoView({block:'center'});$('[data-act=payall]')?.click();break;
   case'settled':await openT('t1');await wait(100);for(const x of [...(S.st||[])])await P.addPay(x);await wait(200);scrollTo(0,0);break;

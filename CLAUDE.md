@@ -95,9 +95,9 @@ Slogan: **"Söz uçar, amel kalır."**
 
 ## Defter ana sayfası (`vMain`)
 
-- En üstte **Borcun / Alacağın** kartı (en önemli bilgi): büyük renkli tutar (borç kırmızı, alacak yeşil), altında kime/kimden ne kadar tek satır; hem borç hem alacak varsa altında yeşil "Alacağın: …". Borç yoksa "Amel tamam".
-- Üstteki para birimi / "TL'ye çevir" seçici ve en üstteki toplam harcama kaldırıldı.
-- Altında yana kaydırmalı chip sırası (`.msecs`, `S.msec`): **Harcamalar** (varsayılan) · **Hesaplaşma · N** · **Kim ne harcadı** · **Toplam harcama** · ayırıcı · **₺ TL'ye çevir** (aç/kapa, açıkken altın; sadece yabancı para varsa, TL'yle kapatılmış defterde yok). Bölüm chip'lerine dokununca o bölüm **aşağıdan yukarı açılan tam ekran sayfada** açılır (`S.msheet`, `S.msecHtml`, `#msh`; başlıkta geri oku, Escape kapatır); içinden harcama düzenleme ya da "Ödendi" onayı açılınca kapanınca aynı sayfaya, aynı kaydırma yerine dönülür. Toplam harcama sayfasında TL açıkken kur kartı da çıkar. Chip'lerin altında ana sayfada **Son harcamalar** (en yeni 5 kayıt; fazlası varsa "Tümü · N" → Harcamalar sayfası).
+- En üstte **Durumun** kartı (en önemli bilgi): kişinin defterdeki **net** durumu tek tutar olarak, işaretli: eksideyse `−₺X` kırmızı, artıdaysa `+₺X` yeşil, sıfırsa "Amel tamam". Altında tek satır: kime ödeyeceği ya da kimin ona ödeyeceği. Ayrı "Borcun / Alacağın" satırları yok.
+- Defterde birden fazla para birimi varsa kartın sağ üstünde her para biriminin **bayrağı** (`.mhf`, `data-act="dcur"`, `S.dcur`, `tk_dcur`): seçilen para birimi bütün defterin gösterim birimi olur (net durum, hesaplaşma, kim ne harcadı, toplam; `stats(dc)` kurla çevirir). Varsayılan TL (yoksa ilk para birimi). Tek para birimli defterde bayrak yok. TL ile kapatılmış (`mode:'tl'`) defterde TL'ye sabit. "TL'ye çevir" butonu kaldırıldı.
+- Altında yana kaydırmalı chip sırası (`.msecs`, `S.msec`): **Harcamalar** (varsayılan) · **Hesaplaşma · N** · **Kim ne harcadı** · **Toplam harcama**. Bölüm chip'lerine dokununca o bölüm **aşağıdan yukarı açılan tam ekran sayfada** açılır (`S.msheet`, `S.msecHtml`, `#msh`; başlıkta geri oku, Escape kapatır); içinden harcama düzenleme ya da "Ödendi" onayı açılınca kapanınca aynı sayfaya, aynı kaydırma yerine dönülür. Toplam harcama sayfasında (çok para birimli defterde) kullanılan kur kartı da çıkar. Chip'lerin altında ana sayfada **Son harcamalar** (en yeni 5 kayıt; fazlası varsa "Tümü · N" → Harcamalar sayfası).
 
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
