@@ -97,7 +97,7 @@ Slogan: **"Söz uçar, amel kalır."**
 
 - En üstte **Borcun / Alacağın** kartı (en önemli bilgi): büyük renkli tutar (borç kırmızı, alacak yeşil), altında kime/kimden ne kadar tek satır; hem borç hem alacak varsa altında yeşil "Alacağın: …". Borç yoksa "Amel tamam".
 - Üstteki para birimi / "TL'ye çevir" seçici ve en üstteki toplam harcama kaldırıldı.
-- Altında yana kaydırmalı chip sırası (`.msecs`, `S.msec`): **Harcamalar** (varsayılan) · **Hesaplaşma · N** · **Kim ne harcadı** · **Toplam harcama** · ayırıcı · **₺ TL'ye çevir** (aç/kapa, açıkken altın; sadece yabancı para varsa, TL'yle kapatılmış defterde yok). Seçilen chip'in bölümü altında gösterilir; Toplam harcama bölümünde TL açıkken kur kartı da çıkar.
+- Altında yana kaydırmalı chip sırası (`.msecs`, `S.msec`): **Harcamalar** (varsayılan) · **Hesaplaşma · N** · **Kim ne harcadı** · **Toplam harcama** · ayırıcı · **₺ TL'ye çevir** (aç/kapa, açıkken altın; sadece yabancı para varsa, TL'yle kapatılmış defterde yok). Bölüm chip'lerine dokununca o bölüm **aşağıdan yukarı açılan tam ekran sayfada** açılır (`S.msheet`, `S.msecHtml`, `#msh`; başlıkta geri oku, Escape kapatır); içinden harcama düzenleme ya da "Ödendi" onayı açılınca kapanınca aynı sayfaya, aynı kaydırma yerine dönülür. Toplam harcama sayfasında TL açıkken kur kartı da çıkar. Chip'lerin altında ana sayfada **Son harcamalar** (en yeni 5 kayıt; fazlası varsa "Tümü · N" → Harcamalar sayfası).
 
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
