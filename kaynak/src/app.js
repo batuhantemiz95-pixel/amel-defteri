@@ -419,7 +419,7 @@ const formKey=f=>JSON.stringify([!!f.rcptDirty,f.cur,parseAmt(f.amount),f.title.
 function openForm(e){const P=S.people;const lastPayer=ls.get('tk_payer');
   const str=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,String(v).replace('.',',')]));
   S.form=e?{id:e.id,cur:eCur(e),amount:String(e.amount).replace('.',','),step:'sum',title:e.title||'',cat:e.cat||'yemek',payer:e.payer,parts:[...(e.parts||[])],date:e.date||today(),
-      catManual:true,split:(e.split==='adj'||e.split==='amt')?'eq':(e.split||'eq'),lock:(e.split==='adj'||e.split==='amt')?str(Object.fromEntries(Object.entries(sharesOf(e)).map(([k,v])=>[k,Math.round(v*100)/100]))):{},w:str(e.w),adj:str(e.adj),items:(e.items||[]).map(i=>({t:i.t||'',amt:String(i.amt||'').replace('.',','),ps:[...(i.ps||[])]})),extra:e.extra?String(e.extra).replace('.',','):'',multi:!!(e.pays&&Object.keys(e.pays).length>1),pays:str(e.pays)}
+      catManual:true,split:(e.split==='adj'||e.split==='amt')?'eq':(e.split||'eq'),lock:(e.split==='adj'||e.split==='amt')?str(Object.fromEntries(Object.entries(sharesOf(e)).map(([k,v])=>[k,Math.round(v*100)/100]))):{},w:e.split==='rat'?(()=>{const t=Object.values(e.w||{}).reduce((x,v)=>x+(+v||0),0)||1;return str(Object.fromEntries(Object.entries(e.w||{}).map(([k,v])=>[k,Math.round((+v||0)/t*10000)/100])))})():str(e.w),adj:str(e.adj),items:(e.items||[]).map(i=>({t:i.t||'',amt:String(i.amt||'').replace('.',','),ps:[...(i.ps||[])]})),extra:e.extra?String(e.extra).replace('.',','):'',multi:!!(e.pays&&Object.keys(e.pays).length>1),pays:str(e.pays)}
     :{id:null,step:'info',cur:tripCurs().includes(ls.get('tk_cur'))?ls.get('tk_cur'):tripCurs()[0],amount:'',title:'',cat:null,payer:(myPid()||(P.some(p=>p.id===lastPayer)?lastPayer:P[0]?.id)),parts:P.map(p=>p.id),date:today(),
       split:'eq',lock:{},w:{},adj:{},items:[],extra:'',multi:false,pays:{}};
   S.form.rcpts=[];if(e&&e.rcpt){const f0=S.form;f0.rcptLoading=true;loadRcpts(e).then(a=>{f0.rcptLoading=false;f0.rcpts=a;if(S.form===f0)renderSheet()})}
@@ -452,19 +452,19 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='famt')amtFit()
 document.addEventListener('change',async e=>{const t=e.target;if(t&&(t.id==='rccam'||t.id==='rcgal')&&t.files&&t.files.length){const fs=[...t.files];t.value='';for(const x of fs)await runReceipt(x)}});
 // fiş okuma: fotoğraf → {merchant, total, date, cat}. Gerçek okuyucu: window.RCPT_URL (worker) tanımlanınca POST edilir.
 async function readReceipt(file){
-  if(window.__PROTO){await new Promise(r=>setTimeout(r,1300));const M=[{merchant:'Migros',total:842.5,cat:'market',d:1,lines:[['Süt 1L','42,50'],['Peynir','310,00'],['Ekmek x2','30,00'],['Meyve','460,00']]},{merchant:'Kasap Döner',total:360,cat:'yemek',d:0,lines:[['Döner porsiyon x2','300,00'],['Ayran x2','60,00']]},{merchant:'Shell Batum',total:1250,cat:'ulasim',d:2,lines:[['Benzin 95','1.250,00']]}];const m=M[(readReceipt.i=(readReceipt.i||0)+1)%M.length];const date=new Date(Date.now()-m.d*864e5).toISOString().slice(0,10);return{merchant:m.merchant,total:m.total,cat:m.cat,date,img:fakeRcpt({...m,date})}}
+  if(window.__PROTO){await new Promise(r=>setTimeout(r,1300));const M=[{merchant:'Migros',total:842.5,cat:'market',d:1,lines:[['Süt 1L','42,50'],['Peynir','310,00'],['Ekmek x2','30,00'],['Meyve','460,00']]},{merchant:'Kasap Döner',total:360,cat:'yemek',d:0,lines:[['Döner porsiyon x2','300,00'],['Ayran x2','60,00']]},{merchant:'Shell Batum',total:1250,cat:'ulasim',d:2,lines:[['Benzin 95','1.250,00']]}];const m=M[(readReceipt.i=(readReceipt.i||0)+1)%M.length];const date=new Date(Date.now()-m.d*864e5).toISOString().slice(0,10);return{merchant:m.merchant,total:m.total,cat:m.cat,date,items:m.lines.map(([t,a])=>({t,amt:parseAmt(a)})),img:fakeRcpt({...m,date})}}
   if(!window.RCPT_URL)throw new Error('no-ocr');
   const fd=new FormData();fd.append('img',file);const r=await fetch(window.RCPT_URL,{method:'POST',body:fd});if(!r.ok)throw new Error('ocr');return r.json()}
 async function runReceipt(file){const f=S.form;if(!f)return;f.title=$('#ftitle')?.value??f.title;f.amount=$('#famt')?.value??f.amount;f.scanning=true;f.sub=null;delete S.fe.famt;delete S.fe.rcpt;renderSheet();
   let img=null;if(file){try{img=await shrinkImg(file)}catch(e){}}
-  let tot=0;try{const r=await readReceipt(file);if(S.form!==f)return;img=img||r.img||null;tot=r.total>0?r.total:0;
+  let tot=0,its=[];try{const r=await readReceipt(file);if(S.form!==f)return;img=img||r.img||null;tot=r.total>0?r.total:0;its=Array.isArray(r.items)?r.items.filter(i=>i&&i.t&&+i.amt>0).map(i=>({t:String(i.t).slice(0,40),amt:+i.amt})):[];
     if(r.total>0){const cur=f.rcSum&&parseAmt(f.amount)===f.rcSum?f.rcSum:0;f.rcSum=Math.round((cur+r.total)*100)/100;f.amount=String(f.rcSum).replace('.',',')}
     if(r.merchant&&!String(f.title||'').trim())f.title=String(r.merchant).slice(0,60);
     const c=CATS.some(x=>x[0]===r.cat)?r.cat:guessCat(f.title||'');if(c&&!f.catManual){f.cat=c;f.catAuto=true;delete S.fe.fcat}
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date<=today())f.date=r.date;
     f.scanned=Date.now()}
   catch(e){if(S.form===f)S.fe.rcpt=img?'Fiş eklendi ama okunamadı. Bilgileri elle yaz ya da fişi düz ve iyi ışıkta yeniden çek.':'Fiş okunamadı. Fişi düz ve iyi ışıkta yeniden çek.'}
-  if(img){f.rcpts=[...(f.rcpts||[]),img];f.rcTot=[...(f.rcTot||[]),tot];f.rcptDirty=true}
+  if(img){f.rcpts=[...(f.rcpts||[]),img];f.rcTot=[...(f.rcTot||[]),tot];f.rcIt=[...(f.rcIt||[]),its];f.rcptDirty=true}
   f.scanning=false;if(S.form===f){renderSheet();const n=document.querySelectorAll('#fexp .flash');n.forEach(x=>x.addEventListener('animationend',()=>x.classList.remove('flash'),{once:true}))}}
 // tutar: uygulamanın kendi tuş takımı (telefon klavyesi açılmaz)
 function kpPress(k){const f=S.form,a=$('#famt');if(!f||!a)return;let v=String(f.amount||'');
@@ -518,6 +518,10 @@ function eqShares(f){const a=parseAmt(f.amount)||0,inc=f.parts,L=f.lock||{},o={}
   rem=Math.round(rem*100)/100;if(free.length){const each=Math.max(0,Math.floor(rem/free.length*100)/100);free.forEach((k,i)=>o[k]=i===0?Math.max(0,Math.round((rem-each*(free.length-1))*100)/100):each)}
   return{o,rem,free}}
 const hasLock=f=>f.split==='eq'&&f.parts.some(k=>String((f.lock||{})[k]??'').trim()!=='');
+function autoItems(f){const L=(f.rcIt||[]).flat();if(f.split!=='items'||!L.length)return;if(f.items.length&&!f.itemsAuto)return;
+  f.items=L.map(i=>({t:i.t,amt:String(i.amt).replace('.',','),ps:[...f.parts]}));f.itemsAuto=true}
+function ratFill(f){const n=f.parts.length||S.people.length,ids=f.parts.length?f.parts:S.people.map(p=>p.id);const sum=ids.reduce((x,k)=>x+(parseAmt(f.w[k])||0),0);if(Math.abs(sum-100)<0.06)return;
+  const each=Math.floor(100/n*100)/100;f.w={};ids.forEach((k,i)=>f.w[k]=String(i===0?Math.round((100-each*(n-1))*100)/100:each).replace('.',','))}
 function formExp(f){const a=parseAmt(f.amount);const nums=o=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,parseAmt(v)]).filter(([,v])=>v));
   const e={amount:a,split:f.split,parts:[...f.parts],payer:f.payer};
   if(hasLock(f)){e.split='amt';e.w=Object.fromEntries(Object.entries(eqShares(f).o).filter(([,v])=>v))}
@@ -529,7 +533,7 @@ function splitCheck(f){const e=formExp(f),a=e.amount,sh=sharesOf(e);
   if(f.split==='eq'&&!f.parts.length)return'En az bir kişi seçili olmalı.';
   if(hasLock(f)){const{rem,free}=eqShares(f);if(rem<-0.009)return`Yazdığın tutarlar toplamı ${money(-rem,f.cur)} aşıyor.`;if(!free.length&&Math.abs(rem)>0.009)return`Toplam tutmuyor: ${money(rem,f.cur)} kaldı.`}
   if(f.split==='amt'){const sum=Object.values(e.w).reduce((x,v)=>x+v,0),d=Math.round((a-sum)*100)/100;if(!Object.keys(e.w).length)return'Kişilerin tutarını yaz.';if(Math.abs(d)>0.009)return d>0?`Toplam tutmuyor: ${money(d,f.cur)} kaldı.`:`Toplam tutmuyor: ${money(-d,f.cur)} fazla.`}
-  if(f.split==='rat'&&!Object.keys(e.w).length)return'En az bir kişiye oran yaz, örn. 1 ya da 50.';
+  if(f.split==='rat'){const t=Object.values(e.w).reduce((x,v)=>x+v,0);if(!t)return'En az bir kişiye oran yaz, örn. %50.';if(Math.abs(t-100)>0.05)return`Oranların toplamı %100 olmalı, şu an %${String(Math.round(t*100)/100).replace('.',',')}.`}
   if(f.split==='adj'){if(!f.parts.length)return'En az bir kişi seçili olmalı.';if(Object.values(sh).some(v=>v<-0.009))return'Düzeltmeler tutarı aşıyor, birinin payı eksiye düştü.'}
   if(f.split==='items'){const its=e.items.filter(i=>i.amt);if(!its.length)return'En az bir kalem ve tutarını yaz.';if(its.some(i=>!i.ps.length))return'Her kalemde en az bir kişi seçili olmalı.';const sub=its.reduce((x,i)=>x+i.amt,0);if(sub>(e.amount||0)+0.009)return`Kalemlerin toplamı (${money(sub,f.cur)}) tutarı (${money(e.amount||0,f.cur)}) aşıyor.`}
   return null}
@@ -538,12 +542,12 @@ function payCheck(f){if(!f.multi)return f.payer?null:'Kim ödedi? Birini seç.';
 function splitStat(f){const e=formExp(f),a=e.amount,sh=sharesOf(e);
   if(f.split==='eq'){if(!f.parts.length)return['',''];if(hasLock(f)){const{rem,free}=eqShares(f);return rem<-0.009?['neg',`${money(-rem,f.cur)} fazla`]:!free.length&&rem>0.009?['',`${money(rem,f.cur)} kaldı`]:['pos','Toplam tutuyor']}return['',`${f.parts.length} kişiye eşit`]}
   if(f.split==='amt'){const sum=Object.values(e.w).reduce((x,v)=>x+v,0),d=Math.round((a-sum)*100)/100;return Math.abs(d)<0.01&&sum?['pos','Toplam tutuyor']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
-  if(f.split==='rat'){const t=Object.values(e.w).reduce((x,v)=>x+v,0);return t?['',`Toplam ${String(Math.round(t*100)/100).replace('.',',')} pay`]:['','']}
+  if(f.split==='rat'){const t=Object.values(e.w).reduce((x,v)=>x+v,0),d=Math.round((100-t)*100)/100,fm=x=>String(x).replace('.',',');return Math.abs(d)<=0.05&&t?['pos','Toplam %100']:d>0?['',`%${fm(d)} kaldı`]:['neg',`%${fm(-d)} fazla`]}
   if(f.split==='adj'){const n=f.parts.length,sum=Object.values(e.adj).reduce((x,v)=>x+v,0);return n?[(a-sum)<0?'neg':'',`Düzeltmesiz kişi başı ${money((a-sum)/n,f.cur)}`]:['','']}
   if(f.split==='items'){const sub=(e.items||[]).reduce((x,i)=>x+i.amt,0);return[sub>a+0.009?'neg':'',`Kalemler ${money(sub,f.cur)} / ${money(a,f.cur)}${sub<a-0.009?` · fark ${money(a-sub,f.cur)} kalemlere oranla eklenir`:''}`]}
   return['','']}
 function payStat(f){const e=formExp(f),sum=Object.values(e.pays||{}).reduce((x,v)=>x+v,0),d=Math.round((e.amount-sum)*100)/100;return Math.abs(d)<0.01&&sum?['pos','Toplam tutuyor']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
-function scText(f,k,sh,tot){const v=sh[k];if(f.split==='rat'&&v)return `%${Math.round(v/tot*100)} · ${money(v,f.cur)}`;return v?money(v,f.cur):''}
+function scText(f,k,sh,tot){const v=sh[k];if(f.split==='rat'&&v)return money(v,f.cur);return v?money(v,f.cur):''}
 function updSplit(){const f=S.form;if(!f)return;if(fe('parts')&&!splitCheck(f))clearFE('parts');if(fe('payer')&&!payCheck(f))clearFE('payer');const e=formExp(f),sh=sharesOf(e),tot=e.amount||1;
   for(const el of document.querySelectorAll('#sheet [data-sc]'))el.textContent=scText(f,el.dataset.sc,sh,tot);
   if(f.split==='eq'){const q=eqShares(f).o;for(const el of document.querySelectorAll('#sheet [data-eqw]')){const k=el.dataset.eqw,lk=String((f.lock||{})[k]??'').trim()!=='';el.classList.toggle('lk',lk);if(!lk&&el!==document.activeElement)el.value=f.parts.includes(k)&&q[k]!=null?String(q[k]).replace('.',','):''}}
@@ -557,9 +561,9 @@ function splitBody(f,P,ro,noTabs){const e=formExp(f),sh=sharesOf(e),tot=e.amount
   if(f.split==='eq'){const q=eqShares(f).o;b=`<div class="srows" id="parts">${P.map(p=>{const inc=f.parts.includes(p.id),lk=String((f.lock||{})[p.id]??'').trim()!=='';const v=!inc?'':lk?f.lock[p.id]:String(q[p.id]??'').replace('.',',');
     return `<div class="srow eqrow clrskip ${inc?'':'off'}"><button type="button" class="eqp" data-act="part" data-id="${esc(p.id)}" aria-pressed="${inc}" ${dis}>${pAv(p.id,'s')}<span class="sname">${esc(p.id===myPid()?'Sen':first(p.name))}</span></button><input class="inp sin ${lk?'lk':''}" data-eqw="${esc(p.id)}" inputmode="decimal" placeholder="—" value="${esc(v)}" aria-label="${esc(first(p.name))} payı" autocomplete="off" ${inc&&!ro?'':'disabled'}></div>`}).join('')}</div>${ro?'':addChip('form')}`}
   else if(f.split==='amt')b=`<div class="srows" id="parts">${P.map(p=>row(p,f.w[p.id],'0','sw')).join('')}</div>${ro?'':addChip('form')}`;
-  else if(f.split==='rat')b=`<div class="srows" id="parts">${P.map(p=>row(p,f.w[p.id],'0','sw')).join('')}</div>${ro?'':addChip('form')}`;
+  else if(f.split==='rat')b=`<div class="srows" id="parts">${P.map(p=>row(p,f.w[p.id],'0','sw').replace('<span class="sc"','<span class="pct" aria-hidden="true">%</span><span class="sc"')).join('')}</div>${ro?'':addChip('form')}`;
   else if(f.split==='adj')b=chipsHtml+`<div class="srows">${P.filter(p=>f.parts.includes(p.id)).map(p=>row(p,f.adj[p.id],'± 0','sw')).join('')}</div>`;
-  else if(f.split==='items')b=`<div class="col" style="gap:12px" id="parts">${ro?'':`<button type="button" class="scanbtn" data-act="scan" aria-label="Fişi kamerayla tara (yakında)">${CAMIC}<span class="grow" style="text-align:left">Fişi kamerayla tara</span><span class="soon">Yakında</span></button>`}${(f.items||[]).map((it,i)=>`<div class="item"><div class="row clrskip" style="gap:8px"><input class="inp grow" data-it="${i}" data-k="t" placeholder="Kalem, örn. Pizza" value="${esc(it.t)}" maxlength="40" autocomplete="off" aria-label="${i+1}. kalem" ${dis}><input class="inp sin" data-it="${i}" data-k="amt" inputmode="decimal" placeholder="0" value="${esc(it.amt)}" aria-label="${i+1}. kalemin tutarı" autocomplete="off" ${dis}>${ro?'':`<button type="button" class="rb" style="border-radius:12px;background:transparent;flex:none" data-act="itdel" data-id="${i}" aria-label="${i+1}. kalemi sil">×</button>`}</div>
+  else if(f.split==='items')b=`<div class="col" style="gap:12px" id="parts">${(f.rcpts||[]).length?`<div class="itrc" role="group" aria-label="Fişler">${f.rcpts.map((x,k)=>`<button type="button" class="itrcb" data-act="rcview" data-id="${k}" aria-label="${k+1}. fişi büyüt"><img src="${x}" alt=""></button>`).join('')}</div>`:''}${(f.items||[]).map((it,i)=>`<div class="item"><div class="row clrskip" style="gap:8px"><input class="inp grow" data-it="${i}" data-k="t" placeholder="Kalem, örn. Pizza" value="${esc(it.t)}" maxlength="40" autocomplete="off" aria-label="${i+1}. kalem" ${dis}><input class="inp sin" data-it="${i}" data-k="amt" inputmode="decimal" placeholder="0" value="${esc(it.amt)}" aria-label="${i+1}. kalemin tutarı" autocomplete="off" ${dis}>${ro?'':`<button type="button" class="rb" style="border-radius:12px;background:transparent;flex:none" data-act="itdel" data-id="${i}" aria-label="${i+1}. kalemi sil">×</button>`}</div>
       <div class="chips">${P.map(p=>`<button type="button" class="chip sm ${it.ps.includes(p.id)?'':'off'}" data-act="itp" data-id="${i}|${esc(p.id)}" aria-pressed="${it.ps.includes(p.id)}">${esc(first(p.name))}</button>`).join('')}</div></div>`).join('')}
     ${ro?'':`<button type="button" class="lnk" style="align-self:flex-start" data-act="itadd">+ Kalem ekle</button>`}
     </div>`;
@@ -605,12 +609,13 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(st!=='sum'&&!ro){const i=EXP_STEPS.indexOf(st);let body='';
     const prog=f.ret?'':`<div class="wprog" role="progressbar" aria-valuemin="1" aria-valuemax="${EXP_STEPS.length+1}" aria-valuenow="${i+1}" aria-label="Adım ${i+1} / ${EXP_STEPS.length+1}">${[...EXP_STEPS,'sum'].map((_,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div>`;
     if(st==='info'){
-      body=`      <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
+      body=`${rcptRow(f)}
+      <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
       <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done"></label></div>${feHtml('famt')}
       ${multiCur?`<div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
       <div class="fld"><span class="lbl hlbl xlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl hlbl xlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>
-      ${rcptRow(f)}`}
+`}
     if(st==='split')body=`${whoPaid(f,P)}
       <h2 class="sech" id="splh0">Nasıl bölünsün?</h2><div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div>
       <section class="col" style="gap:12px" aria-labelledby="splh"><h2 class="sech" id="splh">${SPLIT_TTL[f.split]}</h2>${splitBody(f,P,ro,true)}${feHtml('parts')}</section>
@@ -1033,7 +1038,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset&&t.dataset.eqw!==undefined){const k=t.dataset.eqw;S.form.lock=S.form.lock||{};if(t.value.trim())S.form.lock[k]=t.value;else delete S.form.lock[k];updSplit();return}
   if(t.dataset&&t.dataset.sw!==undefined){(S.form.split==='adj'?S.form.adj:S.form.w)[t.dataset.sw]=t.value;updSplit();return}
   if(t.dataset&&t.dataset.pay!==undefined){S.form.pays[t.dataset.pay]=t.value;updSplit();return}
-  if(t.dataset&&t.dataset.it!==undefined){const it=S.form.items[+t.dataset.it];if(it)it[t.dataset.k]=t.value;updSplit();return}
+  if(t.dataset&&t.dataset.it!==undefined){S.form.itemsAuto=false;const it=S.form.items[+t.dataset.it];if(it)it[t.dataset.k]=t.value;updSplit();return}
   if(t.id==='fextra'){S.form.extra=t.value;updSplit();return}
   if(t.id==='ftitle'){S.form.title=t.value;if(!S.form.catManual){const g=guessCat(t.value);if(g&&g!==S.form.cat||g&&!S.form.catAuto){S.form.cat=g;S.form.catAuto=true;for(const b of document.querySelectorAll('#fcat [data-act=cat]')){const on=b.dataset.id===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(fe('fcat'))clearFE('fcat')}}}
   if(t.id==='fdate'){if(t.value&&t.value<=today()){S.form.date=t.value;const v=$('#fdatev');if(v)v.textContent=dateLong(t.value)}else t.value=S.form.date}updSave()});
@@ -1096,18 +1101,18 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     if(sel.length)delete S.fe.payer;renderSheet()}break;
   case'part':if(S.canWrite){if(f.lock)delete f.lock[id];f.parts=f.parts.includes(id)?f.parts.filter(x=>x!==id):[...f.parts,id];if(!f.parts.length)S.fe.parts='En az bir kişi seçili olmalı.';else delete S.fe.parts;renderSheet()}break;
   case'all':f.parts=S.people.map(p=>p.id);delete S.fe.parts;renderSheet();break;
-  case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];renderSheet()}break;
+  case'split':if(S.canWrite&&f){f.split=id;delete S.fe.parts;if(id==='items')autoItems(f);if(id==='items'&&!f.items.length)f.items=[{t:'',amt:'',ps:[...f.parts]}];if(id==='rat')ratFill(f);renderSheet()}break;
   case'scan':toast('Fiş tarama yakında geliyor');break;
   case'kp':kpPress(id);break;
   case'rcview':rcView(id||0);break;
   case'rcadd':if(f&&!f.scanning){f.sub='rcsrc';S.subAnim=true;f.title=$('#ftitle')?.value??f.title;f.amount=$('#famt')?.value??f.amount;renderSheet()}break;
   case'rccam':case'rcgal':if(f){f.sub=null;renderSheet();if(window.__PROTO)runReceipt(null);else $('#'+act)?.click()}break;
   case'rcclose':$('#rcv')?.remove();break;
-  case'rcrm':case'rcdel':if(f){const k=act==='rcrm'?+id:rcIdx();const t=(f.rcTot||[])[k]||0;if(t&&f.rcSum&&parseAmt(f.amount)===f.rcSum){f.rcSum=Math.round((f.rcSum-t)*100)/100;f.amount=f.rcSum?String(f.rcSum).replace('.',','):''}f.rcTot=(f.rcTot||[]).filter((_,i)=>i!==k);f.rcpts=(f.rcpts||[]).filter((_,i)=>i!==k);f.rcptDirty=true;delete S.fe.rcpt;const wasOpen=!!$('#rcv');$('#rcv')?.remove();renderSheet();if(wasOpen&&f.rcpts.length)rcView(Math.min(k,f.rcpts.length-1))}break;
+  case'rcrm':case'rcdel':if(f){const k=act==='rcrm'?+id:rcIdx();const t=(f.rcTot||[])[k]||0;if(t&&f.rcSum&&parseAmt(f.amount)===f.rcSum){f.rcSum=Math.round((f.rcSum-t)*100)/100;f.amount=f.rcSum?String(f.rcSum).replace('.',','):''}f.rcTot=(f.rcTot||[]).filter((_,i)=>i!==k);f.rcIt=(f.rcIt||[]).filter((_,i)=>i!==k);f.rcpts=(f.rcpts||[]).filter((_,i)=>i!==k);f.rcptDirty=true;delete S.fe.rcpt;const wasOpen=!!$('#rcv');$('#rcv')?.remove();renderSheet();if(wasOpen&&f.rcpts.length)rcView(Math.min(k,f.rcpts.length-1))}break;
 
-  case'itadd':f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
-  case'itdel':f.items.splice(+id,1);renderSheet();updSplit();break;
-  case'itp':{const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}
+  case'itadd':f.itemsAuto=false;f.items.push({t:'',amt:'',ps:[...f.parts]});renderSheet();setTimeout(()=>{const l=document.querySelectorAll('#sheet [data-it][data-k=t]');l[l.length-1]?.focus()},60);break;
+  case'itdel':f.itemsAuto=false;f.items.splice(+id,1);renderSheet();updSplit();break;
+  case'itp':{f.itemsAuto=false;const[i,pid]=id.split('|');const it=f.items[+i];if(it){it.ps=it.ps.includes(pid)?it.ps.filter(x=>x!==pid):[...it.ps,pid]}renderSheet();updSplit();break}
   case'tl':S.tl=id==='1';ls.set('tk_tl',S.tl?'1':'0');S.rateEdit=false;render();if(S.tl)autoRates();break;
   case'rateedit':S.rateEdit=!S.rateEdit;render();break;
   case'ratefetch':fetchRates(true);break;
