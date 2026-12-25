@@ -29,7 +29,7 @@ s=s.replace('</style>\n</head>','/* 375×812 cihaz çerçevesi */\n#app{padding-
 k="try{seen=sessionStorage.getItem('ad_sp')==='1';sessionStorage.setItem('ad_sp','1')}catch(e){}"
 assert k in s;s=s.replace(k,'')
 # yolculuk adımları
-early=open(P('prototip','proto_early.js'),encoding='utf-8').read();late=open(P('prototip','proto_late.js'),encoding='utf-8').read()
+early=open(P('prototip','proto_early.js'),encoding='utf-8').read();late=open(P('prototip','proto_late.js'),encoding='utf-8').read();late=late.replace('/*SCN*/null',open(P('prototip','scenarios.json'),encoding='utf-8').read().replace('\n',''))
 s=s.replace('<style>','<script>\n'+early+'\n</script>\n<style>',1)
 k="render();init();\n";assert k in s;s=s.replace(k,"window.__P={S,AUTH,offerBio,openTrip,openForm,gateProfile,addPay,myPid,render,renderSheet};render();init();\n",1)
 s=s.replace('</body>\n</html>','<script>\n'+late+'\n</script>\n</body>\n</html>')

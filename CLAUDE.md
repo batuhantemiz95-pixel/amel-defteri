@@ -43,6 +43,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - Sahte veri: "Batum" defteri, kod **653617**. Push bildirimi kapalı, service worker kapalı.
 - Adım menüsü üç sekmeli: **İlk kez** (FTU), **Düzenli** kullanıcı (daha önce hesap oluşturmuş, giriş yapmış kişi; sıfırdan defter açabilir ya da deftere katılabilir), **Uç durumlar** (hatalar, eski kayıtlar). `journeys.json` gruplu yapıda (`g`, `t`, `d`, `journeys`); menü `prototip/nav.py` ile derlemede üretilir.
 - Yeni ekran eklenince `journeys.json`'da doğru sekmeye ve `proto_*.js` dosyalarına bir adım ekle.
+- **Hesaplaşma senaryoları tablosu:** telefonun sağında (geniş ekranda, 1280 px üstü) seçilebilir tablo; mobilde adım seçicinin sonunda. Kaynak `prototip/scenarios.json` (`id, g, t, me, bal{pid:net bakiye}, claims[[borçlu,alacaklı]], closeAll`); tablo `nav.py` ile üretilir, veri `protobuild.py` ile `proto_late.js`'e gömülür. `?go=sc-<id>`: defterin harcamaları silinir, bakiyeleri veren tek bir çok ödeyenli harcama yazılır, `claims` bekleyen bildirim olarak eklenir. Kişi hep Batuhan (p1). 11 senaryo: tek/çok kişiye borç (bildirilmedi / bildirildi), tek/çok kişiden alacak (bildirim yok / bir kısmı / hepsi bildirildi), benimle ilgisi yok, hepsi kapandı.
 
 ## Veri modeli (Firestore)
 

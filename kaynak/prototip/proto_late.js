@@ -1,5 +1,5 @@
 /* Prototip: seçilen adımın ekranını aç */
-(function(){const go=window.__GO;if(!go)return;const P=window.__P;const sp=document.getElementById('splash');if(go!=='splash'&&sp)sp.remove();
+(function(){const SCN=/*SCN*/null;const go=window.__GO;if(!go)return;const P=window.__P;const sp=document.getElementById('splash');if(go!=='splash'&&sp)sp.remove();
  const $=s=>document.querySelector(s);const wait=ms=>new Promise(r=>setTimeout(r,ms));
  const until=async(f,ms=3000)=>{const t=Date.now();while(Date.now()-t<ms){if(f())return true;await wait(40)}return false};
  const run=async()=>{await until(()=>P.S.db&&P.AUTH.ready);await wait(150);const S=P.S;
@@ -74,6 +74,15 @@
   case'me-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();await wait(200);$('[data-act=meinfo]').click();break;
   case'cur-info':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=curinfo]').click();break;
   case'settle':await openT('t1');await wait(100);P.render();await wait(80);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();break;
+  default:if(/^sc-/.test(go)){const sc=(SCN||[]).find(x=>'sc-'+x.id===go);if(!sc)break;await openT('t1');await wait(100);const db=S.db,tp='trips/t1/';
+    for(const sub of['expenses','receipts']){const q=await db.collection(tp+sub).get();for(const d of q.docs)await db.doc(tp+sub+'/'+d.id).delete()}
+    const B=sc.bal,cr=Object.keys(B).filter(k=>B[k]>0),dbt=Object.keys(B).filter(k=>B[k]<0);
+    if(cr.length){const T=cr.reduce((a,k)=>a+B[k],0);const top=cr.sort((a,b)=>B[b]-B[a])[0];
+      await db.collection(tp+'expenses').add({cur:'TRY',amount:T,title:'Ortak harcamalar',cat:'diger',payer:top,pays:Object.fromEntries(cr.map(k=>[k,B[k]])),split:'amt',w:Object.fromEntries(dbt.map(k=>[k,-B[k]])),parts:dbt,date:'2026-12-20',createdAt:Date.now(),by:top})}
+    await until(()=>S.expenses.length===(cr.length?1:0));P.render();await wait(150);
+    if(sc.closeAll)for(const x of[...(S.st||[])])await P.addPay(x);for(const[f,t]of sc.claims){const x=(S.st||[]).find(z=>z.from===f&&z.to===t);if(x)await P.addPay(x,true)}
+    await wait(300);S.mtab='gen';P.render();await wait(80);const h=[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar');if(h)scrollTo(0,h.getBoundingClientRect().top+scrollY-56);else scrollTo(0,9999);break}
+    break;
   case'settle-wait':{await openT('t1');await wait(100);const x=(S.st||[]).find(z=>z.from===P.myPid());if(x)await P.addPay(x,true);await wait(250);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();break}
   case'settle-in':case'payok':{await openT('t1');await wait(100);S.me={...S.me,id:'uTN',name:'Tunç'};P.render();await wait(80);const x=(S.st||[]).find(z=>z.from!==P.myPid()&&z.to===P.myPid());if(x)await P.addPay(x,true);await wait(250);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Kalan hesaplaşmalar')?.scrollIntoView();if(go==='payok')document.querySelector('[data-act=payok]')?.click();break}
   case'tl':await openT('t1');await wait(100);{const s=$('.dcsel select');if(s){s.value='USD';s.dispatchEvent(new Event('change',{bubbles:true}))}}break;
