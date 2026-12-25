@@ -373,13 +373,14 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mine=myPid();let meCard='';
   const myBal=mine&&dc&&C[dc]?Math.round(bal(C[dc].m[mine]||{paid:0,share:0,out:0,in:0})*100)/100:null;
   const flags=multi&&!tlLock?`<div class="mhflags" role="group" aria-label="Para birimi">${usedC.map(k=>`<button type="button" class="mhf ${k===dc?'on':''}" data-act="dcur" data-id="${k}" aria-pressed="${k===dc}" aria-label="${esc(CURNAME[k]||k)}">${flag(k)||esc(curSym(k))}</button>`).join('')}</div>`:'';
+  const curSel=multi&&!tlLock?`<label class="dcsel"><span class="srx">Para birimi</span><select aria-label="Para birimi">${usedC.map(k=>`<option value="${k}" ${k===dc?'selected':''}>${flag(k)||''} ${esc(curSym(k))} ${esc(CURNAME[k]||k)}</option>`).join('')}</select><span class="cdv" aria-hidden="true">${flag(dc)||esc(curSym(dc))} ${esc(dc)}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></label>`:'';
   const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
   const Cn=stats(null);const myByC=mine?ORDER.filter(c=>Cn[c]&&Cn[c].m[mine]).map(c=>[c,Math.round(bal(Cn[c].m[mine])*100)/100]).filter(x=>Math.abs(x[1])>0.009):[];
   S.meBreak={rows:myByC,dc,r,tot:myBal};
   const ib=(act,lbl)=>`<button type="button" class="ib" data-act="${act}" aria-label="${lbl}" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>`;
   const meLbl=`<span class="mhl row" style="gap:4px">Durumun${multi&&myByC.length?ib('meinfo','Para birimine göre borç ve alacak'):''}</span>`;
   const ps=myM?`<div class="mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:17px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:17px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
-  if(!st.length){meCard=`<div class="card mehero pos">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}${meLbl}<span class="mhv" style="color:var(--pos)">Amel tamam</span>${ps}</div>`}
+  if(!st.length){meCard=`<div class="card mehero pos"><div class="row tchd">${meLbl}<span class="grow"></span>${curSel}</div><span class="mhv" style="color:var(--pos)">Amel tamam</span>${ps}</div>`}
   else if(mine){const gets=st.filter(s=>s.to===mine),owes=st.filter(s=>s.from===mine);
     const sumBy=a=>{const o={};for(const s of a)o[s.cur]=(o[s.cur]||0)+s.amt;return mix(o).join(' + ')};
     const byP=(a,key)=>{const m=new Map();for(const s of a){const k=s[key];if(!m.has(k))m.set(k,[]);m.get(k).push(s)}return [...m.entries()].map(([id,l])=>({id,txt:sumBy(l)}))};
@@ -388,8 +389,8 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     else{neg=owes.length>0;big=owes.length?'−'+sumBy(owes):gets.length?'+'+sumBy(gets):'Amel tamam'}
     sub=owes.length?byP(owes,'to').map(x=>`${ea(pFirst(x.id))} ${x.txt}`).join(', ')+' ödeyeceksin':gets.length?byP(gets,'from').map(x=>`${pFirst(x.id)} ${x.txt}`).join(', ')+' ödeyecek':'Kimseyle hesabın kalmadı.';
     const zero=big==='Amel tamam';
-    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}${meLbl}<span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span>${ps}</div>`}
-  else if(flags){meCard=`<div class="card mehero">${flags.replace('class="mhflags"','class="mhflags tf"')}</div>`}
+    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}"><div class="row tchd">${meLbl}<span class="grow"></span>${curSel}</div><span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span>${ps}</div>`}
+  else if(curSel){meCard=`<div class="card mehero"><div class="row tchd"><span class="mhl">Para birimi</span><span class="grow"></span>${curSel}</div></div>`}
   // kim ne harcadı
   const paidTL=id=>ORDER.reduce((s,c)=>s+(C[c]?C[c].m[id].paid*(tl?1:r[c]):0),0);
   const max=Math.max(1,...P.map(p=>paidTL(p.id)));
@@ -422,7 +423,9 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mt=S.mtab==='me'?'me':'gen';
   const seg2=`<div class="seg mtabs" role="tablist" aria-label="Defter"><button role="tab" aria-pressed="${mt==='gen'}" aria-selected="${mt==='gen'}" data-act="mtab" data-id="gen">Defter</button><button role="tab" aria-pressed="${mt==='me'}" aria-selected="${mt==='me'}" data-act="mtab" data-id="me">Durumum</button></div>`;
   const sec=(t,more,body)=>`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">${t}</h2>${more||''}</div>${body}</div>`;
-  const totCard=`<div class="card" style="gap:12px">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}${totalBox}</div>`;
+  const c1=dc||curs[0]||tripCurs()[0]||'TRY';
+  const infoT=byC.length>1?`<button type="button" class="ib" data-act="curinfo" aria-label="Para birimine göre harcama" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>`:'';
+  const totCard=`<div class="card totc"><div class="row tchd"><span class="mhl row" style="gap:4px">Toplam harcama${infoT}</span><span class="grow"></span>${curSel}</div><div class="row" style="align-items:center;gap:12px"><div class="col grow total" style="gap:4px;min-width:0"><span class="big">${esc(money(C[c1]?C[c1].total:0,c1))}</span><span class="small">${nExp} harcama</span></div>${S.canWrite?`<button type="button" class="addplus" data-act="add" aria-label="Harcama ekle">${I.plus}</button>`:''}</div></div>`;
   const acc=(k,t,meta,body)=>{const o=!!(S.acc&&S.acc[k]);return `<div class="card acc ${o?'open':''}" style="gap:0"><button type="button" class="acch" data-act="acc" data-id="${k}" aria-expanded="${o}" aria-controls="acc-${k}"><b style="font-size:16px">${t}</b><span class="grow"></span>${meta?`<span class="mini">${meta}</span>`:''}<span class="accv" aria-hidden="true">${I.chev}</span></button>${o?`<div class="accb" id="acc-${k}">${body}</div>`:''}</div>`};
   const recent=acc('exp','Son harcamalar',`${exps.length} kayıt`,`${elA.slice(0,5).join('')}${exps.length>5?`<button type="button" class="lnk" style="align-self:center;margin-top:4px" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:''}`);
   const stIn=stHtml?stHtml.replace(/^<div class="card" style="gap:0">/,'<div class="col" style="gap:0">'):`<div class="col tamam" style="align-items:center;gap:8px;padding:8px 0">${svgBox('m3',80)}<b style="font-size:16px">Amel tamam</b></div>`;
@@ -435,7 +438,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mePane=`${meCard}${vPushNote()}<div class="qas q2">${qa('myst','Hesaplaşmam',myRows.length||'','st')}${qa('myexp','Harcamalarım','','exp')}</div>`;
   const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
-  ${S.canWrite?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
+  ${S.canWrite&&mt==='me'?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
 
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
@@ -1139,6 +1142,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='ftitle'){S.form.title=t.value;if(!S.form.catManual){const g=guessCat(t.value);if(g&&g!==S.form.cat||g&&!S.form.catAuto){S.form.cat=g;S.form.catAuto=true;for(const b of document.querySelectorAll('#fcat [data-act=cat]')){const on=b.dataset.id===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(fe('fcat'))clearFE('fcat')}}}
   if(t.id==='fdate'){if(t.value&&t.value<=today()){S.form.date=t.value;const v=$('#fdatev');if(v)v.textContent=dateLong(t.value)}else t.value=S.form.date}updSave()});
 document.addEventListener('change',async ev=>{const t=ev.target;
+  if(t&&t.closest&&t.closest('.dcsel')){S.dcur=t.value;ls.set('tk_dcur',t.value);S.rateEdit=false;render();autoRates();return}
   if(t.id==='pf-photo'){const fl=t.files&&t.files[0];if(!fl)return;try{const d=await readPhoto(fl);S.pf=S.pf||{};
       savePfInputs();S.pf.photo=d;render()}catch(e){toast('Bu fotoğraf açılamadı')}t.value='';return}
   if(t.dataset.rate){const k=t.dataset.rate,v=parseAmt(t.value);if(!v){return setFE(t.id,'Geçerli bir kur yaz, örn. 16,10')}clearFE(t.id);
