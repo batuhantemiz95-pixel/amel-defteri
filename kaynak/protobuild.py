@@ -9,7 +9,7 @@ seed={'trips/t1':{'name':'Batum','code':'653617','currencies':['TRY','GEL','USD'
  'codes/653617':{'tripId':'t1'},
  'trips/t1/people/p1':{'name':'Batuhan Temiz','createdAt':1},
  'trips/t1/people/p2':{'name':'Ufuk','uid':'uUF','phone':'905324445566','iban':'TR330006100519786457841326','createdAt':2},
- 'trips/t1/people/p3':{'name':'Tunç','uid':'uTN','phone':'905332221100','createdAt':3},
+ 'trips/t1/people/p3':{'name':'Tunç','uid':'uTN','phone':'905332221100','iban':'TR120001002345678901234567','ibans':[{'name':'Ziraat','v':'TR120001002345678901234567'}],'createdAt':3},
  'trips/t1/people/p4':{'name':'Hasar','createdAt':4},
  'trips/t1/expenses/e1':{'cur':'GEL','amount':450,'title':'Akşam yemeği','cat':'yemek','payer':'p2','parts':['p1','p2','p3','p4'],'date':'2026-11-25','createdAt':T,'by':'p2'},
  'trips/t1/expenses/e2':{'cur':'TRY','amount':3860,'title':'Otobüs','cat':'ulasim','payer':'p1','parts':['p1','p2','p3','p4'],'date':'2026-11-25','createdAt':T+1,'by':'p1'},
