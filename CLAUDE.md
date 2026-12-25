@@ -93,6 +93,12 @@ Slogan: **"Söz uçar, amel kalır."**
 - Defter başına ayrı "Hesap" tuşu konacağı için genel bir Hesap sekmesi yok. Ana ekrandaki sağ üst profil avatarı kaldırıldı.
 - Sekme çubuğu varken sticky butonlar (`.fab`) çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
 
+## Defter ana sayfası (`vMain`)
+
+- En üstte **Borcun / Alacağın** kartı (en önemli bilgi): büyük renkli tutar (borç kırmızı, alacak yeşil), altında kime/kimden ne kadar tek satır; hem borç hem alacak varsa altında yeşil "Alacağın: …". Borç yoksa "Amel tamam".
+- Üstteki para birimi / "TL'ye çevir" seçici ve en üstteki toplam harcama kaldırıldı.
+- Altında yana kaydırmalı chip sırası (`.msecs`, `S.msec`): **Harcamalar** (varsayılan) · **Hesaplaşma · N** · **Kim ne harcadı** · **Toplam harcama** · ayırıcı · **₺ TL'ye çevir** (aç/kapa, açıkken altın; sadece yabancı para varsa, TL'yle kapatılmış defterde yok). Seçilen chip'in bölümü altında gösterilir; Toplam harcama bölümünde TL açıkken kur kartı da çıkar.
+
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
 - **Keşif önce:** İlk açılışta form yok; tanıtım ve "Hesap oluştur" / "Giriş yap" görünür. Hesap ve profil, defter işlemlerinden önce tamamlanır; deftere katılma ve defter açma Defterlerim ekranından yapılır.
