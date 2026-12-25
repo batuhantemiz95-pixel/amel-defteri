@@ -15,6 +15,7 @@
   case'login-error':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';$('#ac-pw').value='yanlis123';$('#facct button[type=submit]').click();break;
   case'pw-reset':$('[data-act=login]')?.click();await wait(120);$('#ac-email').value='demo@amel.app';$('[data-act=pwreset]').click();break;
   case'legacy':break;
+  case'delete-acct':S.view='profile';P.render();await wait(150);$('[data-act=delacct]')?.scrollIntoView({block:'center'});$('[data-act=delacct]')?.click();break;
   case'logout':S.view='profile';P.render();await wait(150);$('[data-act=logout]')?.scrollIntoView({block:'center'});$('[data-act=logout]')?.click();break;
   case'join-verify':S.pending={type:'join',code:'653617',name:'Batum'};P.gateProfile();break;
   case'new-verify':S.pending={type:'newopen'};P.gateProfile();break;

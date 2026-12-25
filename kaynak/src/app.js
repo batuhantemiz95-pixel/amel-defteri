@@ -625,6 +625,9 @@ const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
 function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
   if(c){$('#sheet').innerHTML=`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;return}
+  if(S.delAcct){const D=S.delAcct,eP=fe('del-pw');const was=!!document.querySelector('#fdel');$('#sheet').innerHTML=`<div class="ov" data-act="delclose"><form class="sheet ${was?'':'anim'}" id="fdel" role="dialog" aria-modal="true" aria-label="Hesabını sil" novalidate><h3>Hesabını sil</h3><p class="small" style="margin:0">Hesabın, profilin ve kayıtlı IBAN'ların silinir; bu geri alınamaz. Defterlere yazdığın harcamalar ve adın, defterdeki diğer kişiler için kalır.</p>
+    <div class="fld"><label for="del-pw">Şifren</label><div class="box clrskip ${eP?'bad':''}"><input id="del-pw" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" value="${esc(D.pin||'')}" placeholder="6 rakam" ${eP?'aria-invalid="true" aria-describedby="fe-del-pw"':''}></div>${feHtml('del-pw')}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-act="delclose">Vazgeç</button><button type="submit" class="btn danger" ${D.busy?'disabled aria-busy="true"':''}>${D.busy?'Siliniyor…':'Hesabı sil'}</button></div></form></div>`;return}
   if(S.dialOpen&&S.dialCtx==='addp'){$('#sheet').innerHTML=dialSheetHtml();return}
   if(S.addP){const was=!!document.querySelector('#faddp');$('#sheet').innerHTML=addPSheet();if(was)document.querySelector('#sheet .sheet')?.classList.remove('anim');return}
   if(!f&&S.dialOpen){$('#sheet').innerHTML=dialSheetHtml();return}
@@ -774,8 +777,16 @@ async function pwReset(){const a=S.acct||(S.acct={mode:'login'});const em=($('#a
 async function doLogout(){
   try{AUTH.api&&await AUTH.api.signOut()}catch(e){}AUTH.u=null;unsubAll();S.tripId=null;
   for(const k of['tk_profile','tk_joined','tk_trip','tk_tl','tk_auth_at','tk_bio','tk_bio_asked'])ls.set(k,'');S.me=null;S.locked=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Çıkış yapıldı')}
+async function delAccount(){const D=S.delAcct;if(!D||D.busy)return;const pw=$('#del-pw')?.value||'';D.pin=pw;
+  if(!/^\d{6}$/.test(pw)){S.fe['del-pw']=pw?'Şifre 6 rakam olmalı. Şu an '+pw.length+' rakam var.':'Hesabı silmek için şifreni yaz.';renderSheet();setTimeout(()=>$('#del-pw')?.focus(),30);return}
+  delete S.fe['del-pw'];D.busy=true;renderSheet();
+  try{await AUTH.api.signIn(AUTH.u.email,pw)}catch(e){D.busy=false;D.pin='';const m=AUTH_ERR(e&&e.code,'login');S.fe['del-pw']=m[1]==='E-posta ya da şifre yanlış.'?'Şifre yanlış.':m[1];renderSheet();setTimeout(()=>$('#del-pw')?.focus(),30);return}
+  try{const d=userDoc();if(d)await d.delete()}catch(e){}
+  try{await AUTH.api.deleteMe()}catch(e){D.busy=false;S.fe['del-pw']='Hesap şu an silinemedi. İnternet bağlantını kontrol edip tekrar dene.';renderSheet();return}
+  S.delAcct=null;renderSheet();AUTH.u=null;unsubAll();S.tripId=null;
+  for(const k of['tk_profile','tk_joined','tk_trip','tk_tl','tk_auth_at','tk_bio','tk_bio_asked','tk_seen'])ls.set(k,'');S.me=null;S.locked=null;S.feed=null;setJoined([]);syncTrips();S.trips=[];S.pending=null;S.view='trips';render();scrollTo(0,0);toast('Hesabın silindi')}
 function logout(){ask('Çıkış yap','Bu telefonda oturumun kapanır. Defterlerin hesabında durur, tekrar giriş yapınca geri gelir.',doLogout,'Çıkış yap')}
-const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div>${BIO_OK?`<div class="row" style="gap:12px"><b class="grow">${bioName()} ile aç</b><button type="button" class="sw" role="switch" aria-checked="${!!bioCred()}" aria-label="${bioName()} ile aç" data-act="biotoggle"></button></div>`:''}<button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button></div>`
+const acctCard=()=>AUTH.u?`<div class="card" style="gap:16px"><div class="col" style="gap:4px"><span class="lbl">Hesap</span><span class="small" style="word-break:break-all">${esc(AUTH.u.email||'')}</span></div>${BIO_OK?`<div class="row" style="gap:12px"><b class="grow">${bioName()} ile aç</b><button type="button" class="sw" role="switch" aria-checked="${!!bioCred()}" aria-label="${bioName()} ile aç" data-act="biotoggle"></button></div>`:''}<button type="button" class="btn dashed w" data-act="logout">Çıkış yap</button><button type="button" class="lnk delacct" data-act="delacct">Hesabı sil</button></div>`
   :AUTH.ready?`<div class="card" style="gap:12px"><div class="col" style="gap:4px"><b>Hesabın yok</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span></div><button type="button" class="btn w" data-act="acctlink">Hesap oluştur</button></div>`:'';
 
 
@@ -977,6 +988,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
   if(f.id==='fprofile')saveProfile();
   if(f.id==='facct')submitAcct();
   if(f.id==='flock')unlockPin();
+  if(f.id==='fdel')delAccount();
   if(f.id==='fnewpw')submitNewPw();
   if(f.id==='fjoin'){const i=$('#jcode'),c=i.value.replace(/\D/g,'');if(c.length!==6){setFE('jcode','Kod 6 haneli olmalı. Şu an '+c.length+' rakam var.');return i.focus()}
     i.blur();if(S.me)return joinCode(c);
@@ -1094,10 +1106,11 @@ document.addEventListener('change',async ev=>{const t=ev.target;
   if(!p)return;if(!n){t.value=p.name;return}if(n!==p.name)w(()=>S.db.doc(`trips/${S.tripId}/people/${p.id}`).update({name:n}))});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.dialOpen){S.dialOpen=false;renderSheet();return}
   if(ev.key==='Escape'&&S.curSheet&&!S.confirm&&!S.form){S.curSheet=null;S.curSheetQ='';renderSheet();render();return}
+  if(ev.key==='Escape'&&S.delAcct&&!S.delAcct.busy){S.delAcct=null;renderSheet();return}
   if(ev.key==='Escape'&&(S.form||S.confirm||S.joinOpen)){S.confirm?S.confirm=null:S.form?S.form=null:S.joinOpen=false;renderSheet()}
   if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.pid)ev.target.blur()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
-  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose')&&ev.target!==b)return;
+  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose'||(act==='delclose'&&b.classList.contains('ov')))&&ev.target!==b)return;
   const f=S.form;
   switch(act){
   case'open':openTrip(id,'main');break;
@@ -1124,6 +1137,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'npshow':{const n=S.np||{};n.pw=$('#np-pw')?.value||'';n.show=!n.show;render();$('#np-pw')?.focus();break}
   case'actcont':S.act=null;if(AUTH.u&&AUTH.u.verified&&!S.me){afterAuth()}else{S.view='trips';render()}break;
   case'logout':logout();break;
+  case'delacct':S.delAcct={};delete S.fe['del-pw'];renderSheet();setTimeout(()=>$('#del-pw')?.focus(),80);break;
+  case'delclose':if(S.delAcct&&!S.delAcct.busy){S.delAcct=null;delete S.fe['del-pw'];renderSheet()}break;
   case'lkbio':unlockBio();break;
   case'lkother':doLogout().then(()=>openAcct('login'));break;
   case'biotoggle':(async()=>{if(bioCred()){ls.set('tk_bio','');toast(`${bioName()} kapatıldı`);render()}else if(await bioEnable()){toast(`${bioName()} açıldı`);render()}else toast(`${bioName()} açılamadı`)})();break;

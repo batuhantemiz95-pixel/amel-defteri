@@ -242,6 +242,10 @@
      {
       "id": "logout",
       "t": "Çıkış yap onayı"
+     },
+     {
+      "id": "delete-acct",
+      "t": "Hesabı sil (şifreyle onay)"
      }
     ]
    },
