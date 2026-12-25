@@ -5,7 +5,7 @@ K=os.path.dirname(os.path.abspath(__file__))
 P=lambda *a:os.path.join(K,*a)
 s=open(P('dist','index.html'),encoding='utf-8').read()
 T=1765600000000
-seed={'trips/t1':{'name':'Batum','code':'653617','currencies':['TRY','GEL','USD'],'rates':{'GEL':16.1,'USD':43.5},'createdAt':T},
+seed={'trips/t1':{'name':'Batum','code':'653617','currencies':['TRY','GEL','USD'],'rates':{'GEL':18.15,'USD':48.85},'ratesAt':T,'ratesSrc':'oto','createdAt':T},
  'codes/653617':{'tripId':'t1'},
  'trips/t1/people/p1':{'name':'Batuhan Temiz','createdAt':1},
  'trips/t1/people/p2':{'name':'Ufuk','uid':'uUF','phone':'905324445566','iban':'TR330006100519786457841326','createdAt':2},

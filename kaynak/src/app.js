@@ -314,11 +314,9 @@ function notifyTrip(title,body){if(!PUSH_URL)return;const id=S.tripId;
 const waLink=(phone,text)=>`https://wa.me/${phone?normPhone(phone):''}?text=${encodeURIComponent(text)}`;
 const appUrl=()=>location.origin+location.pathname;
 
-function rateCardHtml(){const t=trip(),r=rates();const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return '';const ra=t&&t.ratesAt;
-  return `<div class="card"><div class="hd"><h2>Kullanılan kur</h2><span class="mini">${ra?esc((t.ratesSrc==='elle'?'elle · ':'')+fmtTs(ra)):'yaklaşık'}</span></div>
-    ${S.rateEdit?fx.map(k=>`<label class="rate" data-fe-wrap><b style="width:74px">1 ${esc(curSym(k))}</b><span>=</span><input class="inp" id="rate-${k}" data-rate="${k}" inputmode="decimal" value="${esc(String(+r[k].toFixed(4)).replace('.',','))}"><span>₺</span></label>`).join('')
-      :`<div class="chips">${fx.map(k=>`<span class="chip" style="cursor:default">1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺</span>`).join('')}</div>`}
-    ${S.canWrite?`<div class="row" style="gap:16px"><button class="lnk" data-act="rateedit">${S.rateEdit?'Tamam':'Kuru elle düzenle'}</button><button class="lnk mut" data-act="ratefetch">Güncelle ↻</button></div>`:''}</div>`}
+function rateCardHtml(){const t=trip(),r=rates();const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return '';const ra=t&&t.ratesAt&&t.ratesSrc!=='elle'?t.ratesAt:0;
+  return `<div class="card"><div class="hd"><h2>Kullanılan kur</h2><span class="mini">${ra?'Piyasa kuru · '+esc(fmtTs(ra)):'Güncelleniyor…'}</span></div>
+    <div class="chips">${fx.map(k=>`<span class="chip" style="cursor:default">${flag(k)||''} 1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺</span>`).join('')}</div></div>`}
 function vPeople(){const t=trip();const st=pushState();
   const rows=S.people.map((p,i)=>{const me=p.uid&&S.me&&p.uid===S.me.id;
     const sub=me?'<span class="pos">Sen</span>'+(p.phone?' · '+esc(fmtPhone(p.phone)):'')+(accountsOf(p).length?' · IBAN var':' · IBAN yok')
@@ -743,7 +741,7 @@ function openTrip(id,view){unsubAll();S.peopleReady=null;S.tripId=id;S.people=[]
 function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expenses=[];ls.set('tk_trip','');render();scrollTo(0,0)}
 // günün kuru: ücretsiz kur servisi (TL bazlı); başarısız olursa kayıtlı kur kullanılır
 async function fetchRates(force){const t=trip();if(!t)return;const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return;
-  if(!force&&(t.ratesSrc==='elle'||(t.ratesAt&&Date.now()-t.ratesAt<12*3600e3)))return;
+  if(!force&&t.ratesSrc!=='elle'&&t.ratesAt&&Date.now()-t.ratesAt<3600e3)return;
   try{const r=await timed(fetch('https://open.er-api.com/v6/latest/TRY').then(x=>x.json()),10000);if(!r||!r.rates)throw 0;
     const upd={};for(const k of fx)if(+r.rates[k]>0)upd[k]=Math.round(1/r.rates[k]*10000)/10000;
     if(Object.keys(upd).length){S.db.doc(`trips/${t.id}`).update({rates:upd,ratesAt:Date.now(),ratesSrc:'oto'});if(force)toast('Kurlar güncellendi')}}
