@@ -373,7 +373,13 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mine=myPid();let meCard='';
   const myBal=mine&&dc&&C[dc]?Math.round(bal(C[dc].m[mine]||{paid:0,share:0,out:0,in:0})*100)/100:null;
   const flags=multi&&!tlLock?`<div class="mhflags" role="group" aria-label="Para birimi">${usedC.map(k=>`<button type="button" class="mhf ${k===dc?'on':''}" data-act="dcur" data-id="${k}" aria-pressed="${k===dc}" aria-label="${esc(CURNAME[k]||k)}">${flag(k)||esc(curSym(k))}</button>`).join('')}</div>`:'';
-  if(!st.length){meCard=`<div class="card mehero pos">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}<span class="mhl">Durumun</span><span class="mhv" style="color:var(--pos)">Amel tamam</span><span class="small">Kimsenin kimseye borcu yok.</span></div>`}
+  const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
+  const Cn=stats(null);const myByC=mine?ORDER.filter(c=>Cn[c]&&Cn[c].m[mine]).map(c=>[c,Math.round(bal(Cn[c].m[mine])*100)/100]).filter(x=>Math.abs(x[1])>0.009):[];
+  S.meBreak={rows:myByC,dc,r,tot:myBal};
+  const ib=(act,lbl)=>`<button type="button" class="ib" data-act="${act}" aria-label="${lbl}" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>`;
+  const meLbl=`<span class="mhl row" style="gap:4px">Durumun${multi&&myByC.length?ib('meinfo','Para birimine göre borç ve alacak'):''}</span>`;
+  const ps=myM?`<div class="mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:17px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:17px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
+  if(!st.length){meCard=`<div class="card mehero pos">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}${meLbl}<span class="mhv" style="color:var(--pos)">Amel tamam</span>${ps}</div>`}
   else if(mine){const gets=st.filter(s=>s.to===mine),owes=st.filter(s=>s.from===mine);
     const sumBy=a=>{const o={};for(const s of a)o[s.cur]=(o[s.cur]||0)+s.amt;return mix(o).join(' + ')};
     const byP=(a,key)=>{const m=new Map();for(const s of a){const k=s[key];if(!m.has(k))m.set(k,[]);m.get(k).push(s)}return [...m.entries()].map(([id,l])=>({id,txt:sumBy(l)}))};
@@ -382,7 +388,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     else{neg=owes.length>0;big=owes.length?'−'+sumBy(owes):gets.length?'+'+sumBy(gets):'Amel tamam'}
     sub=owes.length?byP(owes,'to').map(x=>`${ea(pFirst(x.id))} ${x.txt}`).join(', ')+' ödeyeceksin':gets.length?byP(gets,'from').map(x=>`${pFirst(x.id)} ${x.txt}`).join(', ')+' ödeyecek':'Kimseyle hesabın kalmadı.';
     const zero=big==='Amel tamam';
-    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}<span class="mhl">Durumun</span><span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span><span class="small">${esc(sub)}</span></div>`}
+    meCard=`<div class="card mehero ${zero?'pos':neg?'neg':'pos'}">${flags?flags.replace('class="mhflags"','class="mhflags tf"'):''}${meLbl}<span class="mhv" style="color:${zero?'var(--pos)':neg?'var(--neg)':'var(--pos)'}">${esc(big)}</span>${ps}</div>`}
   else if(flags){meCard=`<div class="card mehero">${flags.replace('class="mhflags"','class="mhflags tf"')}</div>`}
   // kim ne harcadı
   const paidTL=id=>ORDER.reduce((s,c)=>s+(C[c]?C[c].m[id].paid*(tl?1:r[c]):0),0);
@@ -421,11 +427,12 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const recent=acc('exp','Son harcamalar',`${exps.length} kayıt`,`${elA.slice(0,5).join('')}${exps.length>5?`<button type="button" class="lnk" style="align-self:center;margin-top:4px" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:''}`);
   const stIn=stHtml?stHtml.replace(/^<div class="card" style="gap:0">/,'<div class="col" style="gap:0">'):`<div class="col tamam" style="align-items:center;gap:8px;padding:8px 0">${svgBox('m3',80)}<b style="font-size:16px">Amel tamam</b></div>`;
   const QI={st:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>',who:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>',exp:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'};
-  const qa=(k,l,n)=>`<button type="button" class="qa" data-act="msec" data-id="${k}" aria-haspopup="dialog"><span class="qai">${QI[k]}${n?`<span class="qan">${n}</span>`:''}</span><span>${l}</span></button>`;
+  const qa=(k,l,n,ic)=>`<button type="button" class="qa" data-act="msec" data-id="${k}" aria-haspopup="dialog"><span class="qai">${QI[ic||k]}${n?`<span class="qan">${n}</span>`:''}</span><span>${l}</span></button>`;
   const genPane=`${totCard}${tlLock?seg:''}<div class="qas">${qa('st','Hesaplaşma',st.length||'')}${qa('who','Kim ne harcadı','')}${qa('exp','Harcamalar','')}</div>`;
-  const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
-  const myStats=myM?`<div class="card mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:18px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:18px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
-  const mePane=`${meCard}${vPushNote()}${bodyS}${myStats}`;
+  const myIdx=exps.map((e,i)=>[e,i]).filter(([e])=>mine&&(e.type==='pay'?(e.payer===mine||(e.parts||[])[0]===mine):(paysOf(e)[mine]||sharesOf(e)[mine])));
+  S.msecHtml.myst=['Hesaplaşmam',myRows.length?`<div class="card" style="gap:0">${myRows.map(([x,i])=>stRow(x,i)).join('')}</div>`:`<div class="card tamam">${svgBox('m3',96)}<b style="font-size:18px">Kimseyle hesabın kalmadı</b></div>`];
+  S.msecHtml.myexp=['Harcamalarım',myIdx.length?`<div class="card" style="gap:0">${myIdx.map(([e,i])=>elA[i]).join('')}</div>`:`<div class="card empty">${svgBox('m1',96)}<b style="font-size:18px">Henüz harcaman yok</b></div>`];
+  const mePane=`${meCard}${vPushNote()}<div class="qas q2">${qa('myst','Hesaplaşmam',myRows.length||'','st')}${qa('myexp','Harcamalarım','','exp')}</div>`;
   const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
   ${S.canWrite?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
@@ -653,6 +660,8 @@ const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
 function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
   if(c){const under=S.msheet&&S.view==='main'&&S.msecHtml&&S.msecHtml[S.msheet]?(([tt,body])=>`<div class="ov full"><div class="sheet page" id="msh" aria-hidden="true">${pageHead(tt,'mshclose')}${body}</div></div>`)(S.msecHtml[S.msheet]):'';const keepT=document.querySelector('#msh')?.scrollTop||0;$('#sheet').innerHTML=under+`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;{const m=document.querySelector('#msh');if(m)m.scrollTop=keepT;S.mshTop=keepT}return}
+  if(S.meInfo&&S.meBreak){const B=S.meBreak,was=!!document.querySelector('#fcur');const sg=v=>(v<0?'−':'+')+'';
+    $('#sheet').innerHTML=`<div class="ov" data-act="meclose"><div class="sheet ${was?'':'anim'}" id="fcur" role="dialog" aria-modal="true" aria-label="Para birimine göre durumun"><h3>Para birimine göre durumun</h3><div class="col" style="gap:0">${B.rows.map(([c,v])=>`<div class="row curline"><span class="cflag">${flag(c)||esc(curSym(c))}</span><span class="grow col" style="gap:0"><b style="font-size:15px">${esc(CURNAME[c]||c)}</b><span class="mini">${v<0?'Borcun':'Alacağın'}</span></span><span class="amtc"><b class="${v<0?'neg':'pos'}">${sg(v)}${esc(money(Math.abs(v),c))}</b>${B.dc&&c!==B.dc?`<span>≈ ${esc(money(Math.abs(v)*B.r[c]/B.r[B.dc],B.dc))}</span>`:''}</span></div>`).join('')}${B.dc&&B.tot!==null?`<div class="row curline tot"><b class="grow">Net</b><b class="${B.tot<-0.009?'neg':'pos'}">${Math.abs(B.tot)<0.01?'Amel tamam':sg(B.tot)+esc(money(Math.abs(B.tot),B.dc))}</b></div>`:''}</div><button type="button" class="btn" data-act="meclose">Tamam</button></div></div>`;return}
   if(S.curInfo&&S.curBreak){const B=S.curBreak,was=!!document.querySelector('#fcur');const tot=B.dc?B.rows.reduce((t,[c,a])=>t+a*B.r[c]/B.r[B.dc],0):0;
     $('#sheet').innerHTML=`<div class="ov" data-act="curclose"><div class="sheet ${was?'':'anim'}" id="fcur" role="dialog" aria-modal="true" aria-label="Para birimine göre harcama"><h3>Para birimine göre harcama</h3><div class="col" style="gap:0">${B.rows.map(([c,a])=>`<div class="row curline"><span class="cflag">${flag(c)||esc(curSym(c))}</span><b class="grow" style="font-size:15px">${esc(CURNAME[c]||c)}</b><span class="amtc"><b>${esc(money(a,c))}</b>${B.dc&&c!==B.dc?`<span>≈ ${esc(money(a*B.r[c]/B.r[B.dc],B.dc))}</span>`:''}</span></div>`).join('')}${B.dc?`<div class="row curline tot"><b class="grow">Toplam</b><b>${esc(money(tot,B.dc))}</b></div>`:''}</div><button type="button" class="btn" data-act="curclose">Tamam</button></div></div>`;return}
   if(S.delAcct){const D=S.delAcct,eP=fe('del-pw');const was=!!document.querySelector('#fdel');$('#sheet').innerHTML=`<div class="ov" data-act="delclose"><form class="sheet ${was?'':'anim'}" id="fdel" role="dialog" aria-modal="true" aria-label="Hesabını sil" novalidate><h3>Hesabını sil</h3><p class="small" style="margin:0">Hesabın, profilin ve kayıtlı IBAN'ların silinir; bu geri alınamaz. Defterlere yazdığın harcamalar ve adın, defterdeki diğer kişiler için kalır.</p>
@@ -1139,12 +1148,13 @@ document.addEventListener('change',async ev=>{const t=ev.target;
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.dialOpen){S.dialOpen=false;renderSheet();return}
   if(ev.key==='Escape'&&S.curSheet&&!S.confirm&&!S.form){S.curSheet=null;S.curSheetQ='';renderSheet();render();return}
   if(ev.key==='Escape'&&S.msheet&&!S.form&&!S.confirm){S.msheet=null;renderSheet();return}
+  if(ev.key==='Escape'&&S.meInfo){S.meInfo=false;renderSheet();return}
   if(ev.key==='Escape'&&S.curInfo){S.curInfo=false;renderSheet();return}
   if(ev.key==='Escape'&&S.delAcct&&!S.delAcct.busy){S.delAcct=null;renderSheet();return}
   if(ev.key==='Escape'&&(S.form||S.confirm||S.joinOpen)){S.confirm?S.confirm=null:S.form?S.form=null:S.joinOpen=false;renderSheet()}
   if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.pid)ev.target.blur()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
-  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose'||((act==='delclose'||act==='curclose')&&b.classList.contains('ov')))&&ev.target!==b)return;
+  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose'||((act==='delclose'||act==='curclose'||act==='meclose')&&b.classList.contains('ov')))&&ev.target!==b)return;
   const f=S.form;
   switch(act){
   case'open':openTrip(id,'main');break;
@@ -1180,6 +1190,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;
   case'main':S.view='main';render();scrollTo(0,0);break;
+  case'meinfo':S.meInfo=true;renderSheet();break;
+  case'meclose':S.meInfo=false;renderSheet();break;
   case'curinfo':S.curInfo=true;renderSheet();break;
   case'curclose':S.curInfo=false;renderSheet();break;
   case'acc':{S.acc=S.acc||{};S.acc[id]=!S.acc[id];S.accAnim=id;render();break}

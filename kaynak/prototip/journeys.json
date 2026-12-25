@@ -215,6 +215,10 @@
       "t": "Kim kime ne borçlu"
      },
      {
+      "id": "me-info",
+      "t": "Durumun: para birimine göre borç/alacak (bilgi butonu)"
+     },
+     {
       "id": "cur-info",
       "t": "Para birimine göre harcama (bilgi butonu)"
      },
