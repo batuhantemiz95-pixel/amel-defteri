@@ -1,5 +1,6 @@
 /* Prototip: gerçek veritabanı yerine bu tarayıcıda çalışan sahte veritabanı */
 {const KEY='ad_proto_store',SEED=__SEED__;let store;
+try{const sig=String(JSON.stringify(SEED).length)+':'+JSON.stringify((SEED['trips/t1']||{}).rates||{});if(localStorage.getItem('ad_proto_seed')!==sig){localStorage.removeItem(KEY);localStorage.setItem('ad_proto_seed',sig)}}catch(e){}
 try{store=new Map(Object.entries(JSON.parse(localStorage.getItem(KEY)||'null')||SEED))}catch(e){store=new Map(Object.entries(SEED))}
 if(window.__GO){store=new Map(Object.entries(JSON.parse(JSON.stringify(SEED))));const pr=window.__PRESET||{};
  if(pr.linked){const p=store.get('trips/t1/people/p1');store.set('trips/t1/people/p1',{...p,uid:'uBT',phone:'905321112233',iban:'TR330006100519786457841326'})}
