@@ -314,6 +314,11 @@ function notifyTrip(title,body){if(!PUSH_URL)return;const id=S.tripId;
 const waLink=(phone,text)=>`https://wa.me/${phone?normPhone(phone):''}?text=${encodeURIComponent(text)}`;
 const appUrl=()=>location.origin+location.pathname;
 
+function rateCardHtml(){const t=trip(),r=rates();const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return '';const ra=t&&t.ratesAt;
+  return `<div class="card"><div class="hd"><h2>Kullanılan kur</h2><span class="mini">${ra?esc((t.ratesSrc==='elle'?'elle · ':'')+fmtTs(ra)):'yaklaşık'}</span></div>
+    ${S.rateEdit?fx.map(k=>`<label class="rate" data-fe-wrap><b style="width:74px">1 ${esc(curSym(k))}</b><span>=</span><input class="inp" id="rate-${k}" data-rate="${k}" inputmode="decimal" value="${esc(String(+r[k].toFixed(4)).replace('.',','))}"><span>₺</span></label>`).join('')
+      :`<div class="chips">${fx.map(k=>`<span class="chip" style="cursor:default">1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺</span>`).join('')}</div>`}
+    ${S.canWrite?`<div class="row" style="gap:16px"><button class="lnk" data-act="rateedit">${S.rateEdit?'Tamam':'Kuru elle düzenle'}</button><button class="lnk mut" data-act="ratefetch">Güncelle ↻</button></div>`:''}</div>`}
 function vPeople(){const t=trip();const st=pushState();
   const rows=S.people.map((p,i)=>{const me=p.uid&&S.me&&p.uid===S.me.id;
     const sub=me?'<span class="pos">Sen</span>'+(p.phone?' · '+esc(fmtPhone(p.phone)):'')+(accountsOf(p).length?' · IBAN var':' · IBAN yok')
@@ -326,6 +331,7 @@ function vPeople(){const t=trip();const st=pushState();
   <div class="card" style="gap:0"><div class="hd" style="margin-bottom:8px"><h2>Kişiler</h2><span class="mini">${S.people.length} kişi</span></div>${rows||'<span class="mut">Henüz kimse yok.</span>'}
     ${S.canWrite?`<button type="button" class="btn dashed w" style="margin-top:12px" data-act="addperson" data-id="people">${I.plus||''}${hasContacts()?'Rehberden kişi ekle':'Kişi ekle'}</button>`:''}</div>
   <div class="card"><h2>Para birimleri</h2>${curPick(tripCurs(),'tripcur')}${feHtml('tripcur')}</div>
+  ${rateCardHtml()}
   ${st==='off'||st==='unsupported'?'':`<div class="card" style="gap:8px"><div class="row" style="gap:12px"><div class="grow" style="display:flex;flex-direction:column"><b>Bildirimler</b><span class="mini">${st==='denied'?'Telefon ayarlarından bu uygulamanın bildirim iznini aç.':st==='ios'?'Önce uygulamayı ana ekrana ekle, oradan aç.':'Biri deftere yazınca haber ver'}</span></div>
     ${st==='on'||st==='ask'?`<button class="sw" role="switch" aria-checked="${st==='on'}" aria-label="Bildirimler" data-act="${st==='on'?'pushoff':'pushon'}"></button>`:''}</div>
     ${st==='on'?'<button class="lnk" style="align-self:flex-start" data-act="pushtest">Test bildirimi gönder</button>':''}</div>`}
@@ -392,13 +398,6 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     ${st.map(stRow).join('')}
     <a class="btn ghost sm w" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a>
     ${S.canWrite&&st.length>1?'<button class="lnk mut" style="align-self:center" data-act="payall">Defteri kapat</button>':''}</div>`:'';
-  // kur kartı
-  const fx=tripCurs().filter(k=>k!=='TRY');const ra=t&&t.ratesAt;
-  const rateCard=tl&&fx.length?`<div class="card"><div class="hd"><h2>Kullanılan kur</h2><span class="mini">${ra?esc((t.ratesSrc==='elle'?'elle · ':'')+fmtTs(ra)):'yaklaşık'}</span></div>
-    ${S.rateEdit?fx.map(k=>`<label class="rate" data-fe-wrap><b style="width:74px">1 ${esc(curSym(k))}</b><span>=</span><input class="inp" id="rate-${k}" data-rate="${k}" inputmode="decimal" value="${esc(String(+r[k].toFixed(4)).replace('.',','))}"><span>₺</span></label>`).join('')
-      :`<div class="chips">${fx.map(k=>`<span class="chip" style="cursor:default">1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺</span>`).join('')}</div>`}
-    <div class="row" style="gap:16px">${S.canWrite?`<button class="lnk" data-act="rateedit">${S.rateEdit?'Tamam':'Kuru elle düzenle'}</button><button class="lnk mut" data-act="ratefetch">Güncelle ↻</button>`:''}</div>
-    <span class="mini">Harcamalar kendi para biriminde kalır. Kur değişirse herkes için güncellenir.</span></div>`:'';
   // harcamalar
   const exps=[...S.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.createdAt||0)-(+a.createdAt||0));
   const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=dc&&c0!==dc?`<span>≈ ${esc(money(a*r[c0]/r[dc],dc))}</span>`:'';
@@ -411,7 +410,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   S.msecHtml={exp:['Harcamalar',`<div class="card" style="gap:0">${el}</div>`],
     st:['Hesaplaşma',stHtml||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
     who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
-    tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>${rateCard}`]};
+    tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>`]};
   const myRows=st.map((s,i)=>[s,i]).filter(([s])=>mine&&(s.from===mine||s.to===mine));
   const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2></div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
   const mt=S.mtab==='me'?'me':'gen';
@@ -421,7 +420,9 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const acc=(k,t,meta,body)=>{const o=!!(S.acc&&S.acc[k]);return `<div class="card acc ${o?'open':''}" style="gap:0"><button type="button" class="acch" data-act="acc" data-id="${k}" aria-expanded="${o}" aria-controls="acc-${k}"><b style="font-size:16px">${t}</b><span class="grow"></span>${meta?`<span class="mini">${meta}</span>`:''}<span class="accv" aria-hidden="true">${I.chev}</span></button>${o?`<div class="accb" id="acc-${k}">${body}</div>`:''}</div>`};
   const recent=acc('exp','Son harcamalar',`${exps.length} kayıt`,`${elA.slice(0,5).join('')}${exps.length>5?`<button type="button" class="lnk" style="align-self:center;margin-top:4px" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:''}`);
   const stIn=stHtml?stHtml.replace(/^<div class="card" style="gap:0">/,'<div class="col" style="gap:0">'):`<div class="col tamam" style="align-items:center;gap:8px;padding:8px 0">${svgBox('m3',80)}<b style="font-size:16px">Amel tamam</b></div>`;
-  const genPane=`${totCard}${tlLock?seg:''}${acc('st','Hesaplaşma',st.length?st.length+' ödeme':'tamam',stIn)}${acc('who','Kim ne harcadı',P.length+' kişi',`<div class="col bars" style="gap:12px">${bars}</div>`)}${recent}${rateCard}`;
+  const QI={st:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/></svg>',who:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V10"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg>',exp:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>'};
+  const qa=(k,l,n)=>`<button type="button" class="qa" data-act="msec" data-id="${k}" aria-haspopup="dialog"><span class="qai">${QI[k]}${n?`<span class="qan">${n}</span>`:''}</span><span>${l}</span></button>`;
+  const genPane=`${totCard}${tlLock?seg:''}<div class="qas">${qa('st','Hesaplaşma',st.length||'')}${qa('who','Kim ne harcadı','')}${qa('exp','Harcamalar','')}</div>`;
   const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
   const myStats=myM?`<div class="card mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:18px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:18px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
   const mePane=`${meCard}${vPushNote()}${bodyS}${myStats}`;
