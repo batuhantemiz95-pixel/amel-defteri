@@ -207,6 +207,10 @@
     "j": "Hesaplaşma",
     "steps": [
      {
+      "id": "exp-tab",
+      "t": "Harcamalar sekmesi"
+     },
+     {
       "id": "settle",
       "t": "Kim kime ne borçlu"
      },

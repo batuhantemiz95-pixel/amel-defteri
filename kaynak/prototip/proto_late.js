@@ -70,6 +70,7 @@
   case'empty':await openT('t9','main');break;
   case'add':await openT('t1');P.openForm();break;
   case'edit':await openT('t1');P.openForm(S.expenses.find(e=>e.id==='e3'));break;
+  case'exp-tab':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=exp]').click();break;
   case'settle':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=msec][data-id=st]').click();break;
   case'tl':await openT('t1');await wait(100);$('.mhf[data-id=USD]')?.click();break;
   case'paid':await openT('t1');await wait(100);$('.st')?.closest('.card')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;

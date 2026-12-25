@@ -407,14 +407,17 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title||c[1])}</b><span class="mini">${esc(payerText(e))} ödedi · ${n===P.length?'herkes':n+' kişi'}${e.rcpt?' · fişli':''}${SPLIT_LBL[e.split]?', '+SPLIT_LBL[e.split]:''} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b>${esc(money(a,c0))}</b>${approx}</span></button>`});const el=elA.join('');
   const chip=(k,l)=>`<button type="button" class="chip" data-act="msec" data-id="${k}" aria-haspopup="dialog">${l}</button>`;
   const tlChip='';
-  const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('exp','Harcamalar')}${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
+  const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
   S.msecHtml={exp:['Harcamalar',`<div class="card" style="gap:0">${el}</div>`],
     st:['Hesaplaşma',stHtml||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
     who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
     tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>${rateCard}`]};
   const myRows=st.map((s,i)=>[s,i]).filter(([s])=>mine&&(s.from===mine||s.to===mine));
   const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2>${st.length>myRows.length?`<button type="button" class="lnk" data-act="msec" data-id="st">Tümü · ${st.length}</button>`:''}</div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
-  return `${head}${meCard}${vPushNote()}${tabs}${bodyS}
+  const mt=S.mtab==='exp'?'exp':'sum';
+  const seg2=`<div class="seg mtabs" role="tablist" aria-label="Defter"><button role="tab" aria-pressed="${mt==='sum'}" aria-selected="${mt==='sum'}" data-act="mtab" data-id="sum">Durum</button><button role="tab" aria-pressed="${mt==='exp'}" aria-selected="${mt==='exp'}" data-act="mtab" data-id="exp">Harcamalar · ${nExp}</button></div>`;
+  const pane=mt==='exp'?`<div class="card" style="gap:0">${el}</div>`:`${meCard}${vPushNote()}${tabs}${bodyS}`;
+  return `${head}${seg2}${pane}
   ${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
 
 function render(){
@@ -1164,6 +1167,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;
   case'main':S.view='main';render();scrollTo(0,0);break;
+  case'mtab':if(S.mtab!==id){S.mtab=id;render();window.scrollTo(0,0)}break;
   case'msec':S.msheet=id;S.mshAnim=true;S.mshTop=0;renderSheet();break;
   case'mshclose':S.msheet=null;renderSheet();break;
   case'add':openForm();break;
