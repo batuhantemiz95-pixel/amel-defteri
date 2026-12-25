@@ -357,11 +357,11 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   if(!nExp)return head+`<div class="col empty" style="flex:1;justify-content:center;padding:32px 12px">${svgBox('m2',150)}<b style="font-size:22px">Defter boş</b><span class="small">İlk harcamayı sen yaz. Kim ödediyse onu seç, kalanını uygulama böler.</span>${t&&t.code?`<a class="ob" style="min-height:46px;margin-top:4px" target="_blank" rel="noopener" href="${esc(waLink('',inviteText(t)))}">${I.wa}Arkadaşlarını çağır</a>`:''}</div>${vPushNote()}${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`;
   // toplam
   let total;
-  if(tl){const orig=ORDER.filter(c=>S.expenses.some(e=>e.type!=='pay'&&eCur(e)===c)).map(c=>money(S.expenses.filter(e=>e.type!=='pay'&&eCur(e)===c).reduce((s,e)=>s+(+e.amount||0),0),c));
-    total=`<span class="big">${esc(money(C[dc]?C[dc].total:0,dc))}</span></div><span class="small">${esc(orig.join(' + '))} · ${nExp} harcama</span>`}
-  else{const parts=curs.map(c=>money(C[c].total,c));const tlAll=curs.reduce((s,c)=>s+C[c].total*r[c],0);
-    total=`<span class="big">${esc(parts[0]||money(0,'TRY'))}</span>${parts.length>1?`<span class="plus">+ ${esc(parts.slice(1).join(' + '))}</span>`:''}</div><span class="small">${parts.length>1||curs[0]!=='TRY'?'Hepsi TL olarak yaklaşık '+esc(money(tlAll,'TRY'))+' · ':''}${nExp} harcama</span>`}
-  const totalBox=`<div class="col total" style="gap:4px"><span style="font-size:13px;font-weight:800;color:var(--mut)">Toplam harcama</span><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">${total}</div>`;
+  const byC=ORDER.map(c=>[c,S.expenses.filter(e=>e.type!=='pay'&&eCur(e)===c).reduce((t,e)=>t+(+e.amount||0),0)]).filter(x=>x[1]>0.009);
+  S.curBreak={rows:byC,dc,r};
+  if(tl){total=`<span class="big">${esc(money(C[dc]?C[dc].total:0,dc))}</span></div><span class="small">${nExp} harcama</span>`}
+  else{const c0=curs[0]||tripCurs()[0]||'TRY';total=`<span class="big">${esc(money(C[c0]?C[c0].total:0,c0))}</span></div><span class="small">${nExp} harcama</span>`}
+  const totalBox=`<div class="col total" style="gap:4px"><span class="row" style="gap:4px;font-size:13px;font-weight:800;color:var(--mut)">Toplam harcama${byC.length>1?`<button type="button" class="ib" data-act="curinfo" aria-label="Para birimine göre harcama" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>`:''}</span><div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">${total}</div>`;
   // hesaplaşma
   const st=ORDER.filter(c=>C[c]).flatMap(c=>settle(C[c].m,c));S.st=st;
   const mine=myPid();let meCard='';
@@ -652,6 +652,8 @@ const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
 function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
   if(c){const under=S.msheet&&S.view==='main'&&S.msecHtml&&S.msecHtml[S.msheet]?(([tt,body])=>`<div class="ov full"><div class="sheet page" id="msh" aria-hidden="true">${pageHead(tt,'mshclose')}${body}</div></div>`)(S.msecHtml[S.msheet]):'';const keepT=document.querySelector('#msh')?.scrollTop||0;$('#sheet').innerHTML=under+`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;{const m=document.querySelector('#msh');if(m)m.scrollTop=keepT;S.mshTop=keepT}return}
+  if(S.curInfo&&S.curBreak){const B=S.curBreak,was=!!document.querySelector('#fcur');const tot=B.dc?B.rows.reduce((t,[c,a])=>t+a*B.r[c]/B.r[B.dc],0):0;
+    $('#sheet').innerHTML=`<div class="ov" data-act="curclose"><div class="sheet ${was?'':'anim'}" id="fcur" role="dialog" aria-modal="true" aria-label="Para birimine göre harcama"><h3>Para birimine göre harcama</h3><div class="col" style="gap:0">${B.rows.map(([c,a])=>`<div class="row curline"><span class="cflag">${flag(c)||esc(curSym(c))}</span><b class="grow" style="font-size:15px">${esc(CURNAME[c]||c)}</b><span class="amtc"><b>${esc(money(a,c))}</b>${B.dc&&c!==B.dc?`<span>≈ ${esc(money(a*B.r[c]/B.r[B.dc],B.dc))}</span>`:''}</span></div>`).join('')}${B.dc?`<div class="row curline tot"><b class="grow">Toplam</b><b>${esc(money(tot,B.dc))}</b></div>`:''}</div><button type="button" class="btn" data-act="curclose">Tamam</button></div></div>`;return}
   if(S.delAcct){const D=S.delAcct,eP=fe('del-pw');const was=!!document.querySelector('#fdel');$('#sheet').innerHTML=`<div class="ov" data-act="delclose"><form class="sheet ${was?'':'anim'}" id="fdel" role="dialog" aria-modal="true" aria-label="Hesabını sil" novalidate><h3>Hesabını sil</h3><p class="small" style="margin:0">Hesabın, profilin ve kayıtlı IBAN'ların silinir; bu geri alınamaz. Defterlere yazdığın harcamalar ve adın, defterdeki diğer kişiler için kalır.</p>
     <div class="fld"><label for="del-pw">Şifren</label><div class="box clrskip ${eP?'bad':''}"><input id="del-pw" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" value="${esc(D.pin||'')}" placeholder="6 rakam" ${eP?'aria-invalid="true" aria-describedby="fe-del-pw"':''}></div>${feHtml('del-pw')}</div>
     <div class="acts"><button type="button" class="btn ghost" data-act="delclose">Vazgeç</button><button type="submit" class="btn danger" ${D.busy?'disabled aria-busy="true"':''}>${D.busy?'Siliniyor…':'Hesabı sil'}</button></div></form></div>`;return}
@@ -1136,11 +1138,12 @@ document.addEventListener('change',async ev=>{const t=ev.target;
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&S.dialOpen){S.dialOpen=false;renderSheet();return}
   if(ev.key==='Escape'&&S.curSheet&&!S.confirm&&!S.form){S.curSheet=null;S.curSheetQ='';renderSheet();render();return}
   if(ev.key==='Escape'&&S.msheet&&!S.form&&!S.confirm){S.msheet=null;renderSheet();return}
+  if(ev.key==='Escape'&&S.curInfo){S.curInfo=false;renderSheet();return}
   if(ev.key==='Escape'&&S.delAcct&&!S.delAcct.busy){S.delAcct=null;renderSheet();return}
   if(ev.key==='Escape'&&(S.form||S.confirm||S.joinOpen)){S.confirm?S.confirm=null:S.form?S.form=null:S.joinOpen=false;renderSheet()}
   if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.pid)ev.target.blur()});
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const act=b.dataset.act,id=b.dataset.id;
-  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose'||(act==='delclose'&&b.classList.contains('ov')))&&ev.target!==b)return;
+  if((act==='close'||act==='cclose'||act==='joinclose'||act==='linkclose'||act==='cursheetclose'||act==='dialclose'||act==='apclose'||act==='subclose'||((act==='delclose'||act==='curclose')&&b.classList.contains('ov')))&&ev.target!==b)return;
   const f=S.form;
   switch(act){
   case'open':openTrip(id,'main');break;
@@ -1176,6 +1179,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;
   case'main':S.view='main';render();scrollTo(0,0);break;
+  case'curinfo':S.curInfo=true;renderSheet();break;
+  case'curclose':S.curInfo=false;renderSheet();break;
   case'acc':{S.acc=S.acc||{};S.acc[id]=!S.acc[id];S.accAnim=id;render();break}
   case'mtab':if(S.mtab!==id){S.mtab=id;render();window.scrollTo(0,0)}break;
   case'msec':S.msheet=id;S.mshAnim=true;S.mshTop=0;renderSheet();break;

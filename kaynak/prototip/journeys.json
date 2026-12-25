@@ -215,6 +215,10 @@
       "t": "Kim kime ne borçlu"
      },
      {
+      "id": "cur-info",
+      "t": "Para birimine göre harcama (bilgi butonu)"
+     },
+     {
       "id": "tl",
       "t": "Para birimi bayrakları (net durum o para biriminde)"
      },
