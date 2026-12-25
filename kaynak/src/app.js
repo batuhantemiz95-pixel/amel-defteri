@@ -453,10 +453,10 @@ function render(){
   if(S.msheet&&!S.form&&!S.confirm&&document.querySelector('#msh'))renderSheet()}
 
 /* ---------- alt gezinme çubuğu ---------- */
-const TAB_IC={trips:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
-function showTabs(){return !!S.me&&!(S.locked&&AUTH.u)&&!S.pending&&['trips','main','people','activity','profile'].includes(S.view)&&!(S.view==='main'&&!trip())}
+const TAB_IC={trips:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',activity:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+function showTabs(){return !!S.me&&!(S.locked&&AUTH.u)&&!S.pending&&['trips','activity','profile'].includes(S.view)}
 function curTab(){return S.view==='activity'?'activity':S.view==='profile'?'profile':'trips'}
-function tabBar(){const c=curTab(),dot=feedUnread();return `<nav class="tabbar" aria-label="Ana gezinme">${[['trips','Defterler'],['activity','Hareketler'],['profile','Profil']].map(([k,l])=>`<button type="button" class="tab ${c===k?'on':''}" data-act="tab" data-id="${k}" ${c===k?'aria-current="page"':''}><span class="tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>${k==='activity'&&dot?'<i class="tdot" aria-label="Yeni hareket var"></i>':''}</span><span>${l}</span></button>`).join('')}</nav>`}
+function tabBar(){const c=curTab(),dot=feedUnread();return `<nav class="tabbar" aria-label="Ana gezinme">${[['trips','Defterler'],['activity','Bildirimler'],['profile','Profil']].map(([k,l])=>`<button type="button" class="tab ${c===k?'on':''}" data-act="tab" data-id="${k}" ${c===k?'aria-current="page"':''}><span class="tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>${k==='activity'&&dot?'<i class="tdot" aria-label="Yeni hareket var"></i>':''}</span><span>${l}</span></button>`).join('')}</nav>`}
 /* ---------- hareketler ---------- */
 S.feed=null;
 function feedUnread(){const F=S.feed;if(!F||!F.items)return false;const seen=+ls.get('tk_seen')||0;return F.items.some(x=>x.at>seen&&!x.mine)}
@@ -469,7 +469,7 @@ async function loadFeed(force){if(!S.db||!S.trips.length){S.feed={items:[],ready
 function feedText(x){const e=x.e,who=x.mine?'Sen':first(x.aname),N=k=>x.mine&&k===x.actor?'sana':first(x.nm[k]||'?');
   if(e.type==='pay'){const to=(e.parts||[])[0];return{t:`${first(x.nm[e.payer]||'?')} → ${first(x.nm[to]||'?')}`,s:'Ödeme',v:money(+e.amount||0,e.cur||'TRY')}}
   return{t:`${who} ${x.edited?'düzenledi':'ekledi'}: ${e.title||((CATS.find(c=>c[0]===e.cat)||[])[1])||'Harcama'}`,s:'',v:money(+e.amount||0,e.cur||'TRY')}}
-function vActivity(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Hareketler</b></div></div>`;
+function vActivity(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bildirimler</b></div></div>`;
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   if(!F.items.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Henüz hareket yok</b><span class="small">Defterlerine harcama yazıldıkça burada görünür.</span></div>`;
   const day=ts=>{const d=new Date(ts).toISOString().slice(0,10);return d===today()?'Bugün':d===new Date(Date.now()-864e5).toISOString().slice(0,10)?'Dün':new Date(ts).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})};

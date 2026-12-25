@@ -89,7 +89,7 @@ Slogan: **"Söz uçar, amel kalır."**
 
 ## Alt gezinme çubuğu
 
-- Giriş yapmış kişide (profil var, bekleyen akış yok) altta sabit 3 sekme: **Defterler** (liste + defter içi; defterdeyken tıklayınca listeye döner), **Hareketler** (bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu; satıra dokununca o defter açılır; görülmemiş hareket varsa sekmede altın nokta, `tk_seen`), **Profil** (sekme kökü olduğu için geri oku yok). Kod: `showTabs`, `tabBar`, `loadFeed`, `vActivity`, `data-act="tab"`.
+- Alt çubuk yalnızca sekme köklerinde görünür: **Defterlerim** listesi (açılış ekranı), **Bildirimler** ve **Profil**. Bir defterin içine (ana sayfa, ayarlar) girilince çubuk gizlenir; geri ok ile listeye dönülür. 3 sekme: **Defterler**, **Bildirimler** (zil simgesi; bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu; satıra dokununca o defter açılır; görülmemiş hareket varsa sekmede altın nokta, `tk_seen`), **Profil** (sekme kökü olduğu için geri oku yok). Kod: `showTabs`, `tabBar`, `loadFeed`, `vActivity`, `data-act="tab"`.
 - Defter başına ayrı "Hesap" tuşu konacağı için genel bir Hesap sekmesi yok. Ana ekrandaki sağ üst profil avatarı kaldırıldı.
 - Sekme çubuğu varken sticky butonlar (`.fab`) çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
 
