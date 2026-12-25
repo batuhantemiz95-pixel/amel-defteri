@@ -385,9 +385,11 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     const bl=ORDER.filter(c=>Math.abs(b[c]||0)>0.009);const tag=bl.length?bl.map(c=>`<span class="${b[c]>0?'pos':'neg'}" style="font-weight:800;font-size:13px;white-space:nowrap">${b[c]>0?'Alacak: ':'Borç: '}${esc(money(Math.abs(b[c]),c))}</span>`).join(' '):'<span class="pos" style="font-weight:800;font-size:13px">Tamam ✓</span>';
     return `<div class="p"><div class="row">${pAv(p.id,'m')}<b class="grow" style="font-size:15px">${esc(p.name)}</b><span style="font-weight:800;font-size:15px;white-space:nowrap">${esc(mix(paid).join(' + ')||money(0,dc||tripCurs()[0]))}</span></div>
     <div class="bar"><i style="width:${(paidTL(p.id)/max*100).toFixed(1)}%;background:${pColor(p.id)}"></i></div><div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">${tag}</div></div>`}).join('');
+  const nm=id=>id===mine?'Sen':pFirst(id);
+  const stRow=(s,i)=>`<div class="st"><div class="row" style="gap:8px">${pAv(s.from,'s')}<b style="font-size:15px">${esc(nm(s.from))}</b>${I.arrow}${pAv(s.to,'s')}<b style="font-size:15px">${esc(nm(s.to))}</b><span class="grow"></span><b style="font-size:16px;white-space:nowrap">${esc(money(s.amt,s.cur))}</b></div>
+    <div class="acts">${settleExtras(s)}${S.canWrite?`<button class="ob" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800" data-act="paid" data-i="${i}">${s.from===mine?'Ödedim':'Ödendi'}</button>`:''}</div></div>`;
   const stHtml=st.length?`<div class="card" style="gap:0"><div class="hd" style="margin-bottom:4px"><span class="mini">${st.length} ödeme${dc&&multi?' · hepsi '+esc(CURNAME[dc]||dc):''}</span></div>
-    ${st.map((s,i)=>`<div class="st"><div class="row" style="gap:8px">${pAv(s.from,'s')}<b style="font-size:15px">${esc(pFirst(s.from))}</b>${I.arrow}${pAv(s.to,'s')}<b style="font-size:15px">${esc(pFirst(s.to))}</b><span class="grow"></span><b style="font-size:16px;white-space:nowrap">${esc(money(s.amt,s.cur))}</b></div>
-    <div class="acts">${settleExtras(s)}${S.canWrite?`<button class="ob" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800" data-act="paid" data-i="${i}">${s.from===mine?'Ödedim':'Ödendi'}</button>`:''}</div></div>`).join('')}
+    ${st.map(stRow).join('')}
     <a class="btn ghost sm w" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a>
     ${S.canWrite&&st.length>1?'<button class="lnk mut" style="align-self:center" data-act="payall">Defteri kapat</button>':''}</div>`:'';
   // kur kartı
@@ -410,7 +412,8 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     st:['Hesaplaşma',stHtml||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
     who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
     tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>${rateCard}`]};
-  const bodyS=`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Son harcamalar</h2>${exps.length>5?`<button type="button" class="lnk" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:''}</div><div class="card" style="gap:0">${elA.slice(0,5).join('')}</div></div>`;
+  const myRows=st.map((s,i)=>[s,i]).filter(([s])=>mine&&(s.from===mine||s.to===mine));
+  const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2>${st.length>myRows.length?`<button type="button" class="lnk" data-act="msec" data-id="st">Tümü · ${st.length}</button>`:''}</div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
   return `${head}${meCard}${vPushNote()}${tabs}${bodyS}
   ${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
 
