@@ -435,8 +435,10 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   S.msecHtml.myexp=['Harcamalarım',myIdx.length?`<div class="card" style="gap:0">${myIdx.map(([e,i])=>elA[i]).join('')}</div>`:`<div class="card empty">${svgBox('m1',96)}<b style="font-size:18px">Henüz harcaman yok</b></div>`];
   const mePane=`${meCard}${vPushNote()}<div class="qas q2">${qa('myst','Hesaplaşmam',myRows.length||'','st')}${qa('myexp','Harcamalarım','','exp')}</div>`;
   const pane=mt==='me'?mePane:genPane;
+  const fxs=usedC.filter(k=>k!=='TRY');const tt=trip();
+  const rateNote=fxs.length&&usedC.includes('TRY')?`<p class="ratenote">${fxs.map(k=>`1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺`).join(' · ')}<br>${tt&&tt.ratesAt&&tt.ratesSrc!=='elle'?'Piyasa kuru · '+esc(fmtTs(tt.ratesAt)):'Piyasa kuru'}</p>`:'';
   return `${head}${seg2}${pane}
-  ${S.canWrite&&mt==='me'?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
+  ${S.canWrite&&mt==='me'?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}${rateNote}`}
 
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
