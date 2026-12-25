@@ -418,8 +418,10 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const seg2=`<div class="seg mtabs" role="tablist" aria-label="Defter"><button role="tab" aria-pressed="${mt==='gen'}" aria-selected="${mt==='gen'}" data-act="mtab" data-id="gen">Defter</button><button role="tab" aria-pressed="${mt==='me'}" aria-selected="${mt==='me'}" data-act="mtab" data-id="me">Durumum</button></div>`;
   const sec=(t,more,body)=>`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">${t}</h2>${more||''}</div>${body}</div>`;
   const totCard=`<div class="card">${flags?`<div class="mhtop">${totalBox.replace('<div class="col total" style="gap:4px">','<div class="col total" style="gap:4px;min-width:0">')}${flags}</div>`:totalBox}</div>`;
-  const recent=sec('Son harcamalar',exps.length>5?`<button type="button" class="lnk" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:'',`<div class="card" style="gap:0">${elA.slice(0,5).join('')}</div>`);
-  const genPane=`${totCard}${tlLock?seg:''}${sec('Hesaplaşma',st.length?`<span class="mini">${st.length} ödeme</span>`:'',stHtml||`<div class="card tamam">${svgBox('m3',96)}<b style="font-size:18px">Amel tamam</b></div>`)}${sec('Kim ne harcadı','',`<div class="card bars" style="gap:12px">${bars}</div>`)}${recent}${rateCard}`;
+  const acc=(k,t,meta,body)=>{const o=!!(S.acc&&S.acc[k]);return `<div class="card acc ${o?'open':''}" style="gap:0"><button type="button" class="acch" data-act="acc" data-id="${k}" aria-expanded="${o}" aria-controls="acc-${k}"><b style="font-size:16px">${t}</b><span class="grow"></span>${meta?`<span class="mini">${meta}</span>`:''}<span class="accv" aria-hidden="true">${I.chev}</span></button>${o?`<div class="accb" id="acc-${k}">${body}</div>`:''}</div>`};
+  const recent=acc('exp','Son harcamalar',`${exps.length} kayıt`,`${elA.slice(0,5).join('')}${exps.length>5?`<button type="button" class="lnk" style="align-self:center;margin-top:4px" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:''}`);
+  const stIn=stHtml?stHtml.replace(/^<div class="card" style="gap:0">/,'<div class="col" style="gap:0">'):`<div class="col tamam" style="align-items:center;gap:8px;padding:8px 0">${svgBox('m3',80)}<b style="font-size:16px">Amel tamam</b></div>`;
+  const genPane=`${totCard}${tlLock?seg:''}${acc('st','Hesaplaşma',st.length?st.length+' ödeme':'tamam',stIn)}${acc('who','Kim ne harcadı',P.length+' kişi',`<div class="col bars" style="gap:12px">${bars}</div>`)}${recent}${rateCard}`;
   const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
   const myStats=myM?`<div class="card mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:18px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:18px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
   const mePane=`${meCard}${vPushNote()}${bodyS}${myStats}`;
@@ -1174,6 +1176,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'joinclose':case'joinclose2':S.joinOpen=false;renderSheet();break;
   case'people':S.view='people';render();scrollTo(0,0);break;
   case'main':S.view='main';render();scrollTo(0,0);break;
+  case'acc':{S.acc=S.acc||{};S.acc[id]=!S.acc[id];S.accAnim=id;render();break}
   case'mtab':if(S.mtab!==id){S.mtab=id;render();window.scrollTo(0,0)}break;
   case'msec':S.msheet=id;S.mshAnim=true;S.mshTop=0;renderSheet();break;
   case'mshclose':S.msheet=null;renderSheet();break;

@@ -71,7 +71,7 @@
   case'add':await openT('t1');P.openForm();break;
   case'edit':await openT('t1');P.openForm(S.expenses.find(e=>e.id==='e3'));break;
   case'me-tab':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=mtab][data-id=me]').click();break;
-  case'settle':await openT('t1');await wait(100);P.render();await wait(80);[...document.querySelectorAll('h2')].find(h=>h.textContent==='Hesaplaşma')?.scrollIntoView();break;
+  case'settle':await openT('t1');await wait(100);P.render();await wait(80);$('[data-act=acc][data-id=st]').click();break;
   case'tl':await openT('t1');await wait(100);$('.mhf[data-id=USD]')?.click();break;
   case'paid':await openT('t1');await wait(100);$('.st')?.closest('.card')?.scrollIntoView({block:'start'});(document.querySelector('[data-act=paid]'))?.click();break;
   case'close':await openT('t1');await wait(100);$('[data-act=payall]')?.scrollIntoView({block:'center'});$('[data-act=payall]')?.click();break;
