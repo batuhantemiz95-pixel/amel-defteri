@@ -87,6 +87,12 @@ Slogan: **"Söz uçar, amel kalır."**
   4. Authentication → Settings → Password policy: "Require" kuralları kapalı kalmalı (6 rakamlık şifreye izin verilsin; minimum uzunluk 6).
   5. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
 
+## Alt gezinme çubuğu
+
+- Giriş yapmış kişide (profil var, bekleyen akış yok) altta sabit 3 sekme: **Defterler** (liste + defter içi; defterdeyken tıklayınca listeye döner), **Hareketler** (bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu; satıra dokununca o defter açılır; görülmemiş hareket varsa sekmede altın nokta, `tk_seen`), **Profil** (sekme kökü olduğu için geri oku yok). Kod: `showTabs`, `tabBar`, `loadFeed`, `vActivity`, `data-act="tab"`.
+- Defter başına ayrı "Hesap" tuşu konacağı için genel bir Hesap sekmesi yok. Ana ekrandaki sağ üst profil avatarı kaldırıldı.
+- Sekme çubuğu varken sticky butonlar (`.fab`) çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
+
 ## Ürün ve tasarım kuralları (özet; ayrıntılar skill'de)
 
 - **Keşif önce:** İlk açılışta form yok; tanıtım ve "Hesap oluştur" / "Giriş yap" görünür. Hesap ve profil, defter işlemlerinden önce tamamlanır; deftere katılma ve defter açma Defterlerim ekranından yapılır.

@@ -153,7 +153,7 @@ function vTrips(){
     :S.me||AUTH.u?`<div class="card empty" style="align-items:center;text-align:center;gap:12px;padding:24px 16px">${svgBox('m1',112)}<b style="font-size:18px">Henüz defterin yok</b><span class="small">Bir defter aç ya da arkadaşının koduyla katıl.</span></div>`
     :introCarousel();
   const how='';const howOld=0?`<div class="card" style="gap:16px"><h2>Nasıl çalışır?</h2>${[['Seyahati aç ya da kodla katıl','Arkadaşın açtıysa 6 haneli kodunu gir.'],['Harcamayı deftere yaz','Kim ödediyse seç, kimler arasında bölüneceğini işaretle.'],['Hesap kendiliğinden çıkar','Kim kime ne borçlu, tek ekranda. Ödeyince "Ödendi"ye bas.']].map((x,i)=>`<div class="row" style="gap:12px;align-items:flex-start"><span class="av m" style="background:var(--card2);color:var(--ink)">${i+1}</span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">${x[0]}</b><span class="mini">${x[1]}</span></div></div>`).join('')}<span class="mini">Bakmak için kayıt gerekmez. Adını sadece bir seyahate katılırken ya da seyahat açarken soracağız.</span></div>`:'';
-  return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div>${meBtn()}</div>
+  return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div></div>
   <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1>${S.me?'':'<p class="small" style="margin:0">'+'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.</p>'}</div>
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
@@ -209,7 +209,7 @@ function vProfile(){const m=S.me||{};const edit=!!S.me;const e={name:fe('pf-name
   const dial=pf.dial||(m.phone?dialOf(m.phone):'90');S.pf=S.pf||{};S.pf.dial=dial;const di=dialInfo(dial);
   const ph=pf.phone!==undefined?pf.phone:(m.phone?fmtPhone(m.phone).replace(/^\+\d+ /,''):'');
   const er=k=>feHtml('pf-'+k);
-  const head=edit?`${topBar('Profil','',null,'profcancel')}
+  const head=edit?`${S.pending?topBar('Profil','',null,'profcancel'):'<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Profil</b></div></div>'}
     <div class="col" style="align-items:center;gap:8px"><label class="ph-av" for="pf-photo" aria-label="Profil fotoğrafı">${avatar(nm||'?',COLORS[0],photo)}<span class="cam">${I.cam}</span></label>
     <b style="font-size:18px">${esc(nm)}</b><span class="mini">${S.joined?S.joined.length:0} seyahat${photo?' · <button type="button" class="lnk mut" style="min-height:32px" data-act="rmphoto">Fotoğrafı kaldır</button>':''}</span></div>`
     :`${topBar('Seni tanıyalım',S.pending&&S.pending.type==='join'?esc(S.pending.name+' defterine katılıyorsun'):S.pending&&S.pending.type==='new'?esc(S.pending.name+' defterini açıyorsun'):'',null,'profcancel')}`;
@@ -407,12 +407,38 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
-  let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():vTrips();
+  let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():S.view==='activity'&&S.me?vActivity():vTrips();
+  const tabs=showTabs();if(tabs)h+=tabBar();if(tabs&&!S.feed&&S.db&&S.trips.length)setTimeout(()=>loadFeed(),400);document.body.classList.toggle('hastab',tabs);
   if(!S.canWrite)h='<div class="note">Sadece görüntüleme yetkin var.</div>'+h;
   if(S.err)h=`<div class="note" style="border-color:var(--neg);color:var(--neg)">${esc(S.err)}</div>`+h;
   const app=$('#app'),y=window.scrollY;app.style.minHeight=app.offsetHeight+'px';app.innerHTML=h;if(y&&window.scrollY!==y)window.scrollTo(0,y);setTimeout(()=>{app.style.minHeight=''},80);
   if(keep){const n=document.getElementById(keep.id);if(n){n.value=keep.v;try{n.focus({preventScroll:true});if(keep.s!=null&&n.setSelectionRange)n.setSelectionRange(keep.s,keep.s)}catch(e){}}}}
 
+/* ---------- alt gezinme çubuğu ---------- */
+const TAB_IC={trips:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+function showTabs(){return !!S.me&&!(S.locked&&AUTH.u)&&!S.pending&&['trips','main','people','activity','profile'].includes(S.view)&&!(S.view==='main'&&!trip())}
+function curTab(){return S.view==='activity'?'activity':S.view==='profile'?'profile':'trips'}
+function tabBar(){const c=curTab(),dot=feedUnread();return `<nav class="tabbar" aria-label="Ana gezinme">${[['trips','Defterler'],['activity','Hareketler'],['profile','Profil']].map(([k,l])=>`<button type="button" class="tab ${c===k?'on':''}" data-act="tab" data-id="${k}" ${c===k?'aria-current="page"':''}><span class="tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>${k==='activity'&&dot?'<i class="tdot" aria-label="Yeni hareket var"></i>':''}</span><span>${l}</span></button>`).join('')}</nav>`}
+/* ---------- hareketler ---------- */
+S.feed=null;
+function feedUnread(){const F=S.feed;if(!F||!F.items)return false;const seen=+ls.get('tk_seen')||0;return F.items.some(x=>x.at>seen&&!x.mine)}
+async function loadFeed(force){if(!S.db||!S.trips.length){S.feed={items:[],ready:true};return}if(S.feed&&S.feed.busy)return;if(S.feed&&S.feed.ready&&!force&&Date.now()-S.feed.at<60000)return;
+  S.feed={...(S.feed||{}),busy:true};const items=[];
+  for(const t of S.trips){try{const[ps,ex]=await Promise.all([S.db.collection(`trips/${t.id}/people`).get(),S.db.collection(`trips/${t.id}/expenses`).get()]);
+    const nm={};const me=new Set();ps.docs.forEach(d=>{const v=d.data()||{};nm[d.id]=v.name||'?';if(S.me&&v.uid&&v.uid===S.me.id)me.add(d.id)});
+    ex.docs.forEach(d=>{const e=d.data()||{};const at=+e.editedAt||+e.createdAt||0;if(!at)return;const actor=e.editedBy||e.by||e.payer;items.push({tid:t.id,tname:t.name,eid:d.id,at,actor,mine:me.has(actor),aname:nm[actor]||'?',nm,e,edited:!!e.editedAt})})}catch(x){}}
+  items.sort((a,b)=>b.at-a.at);S.feed={items:items.slice(0,60),ready:true,busy:false,at:Date.now()};if(S.view==='activity'){ls.set('tk_seen',String(Date.now()))}render()}
+function feedText(x){const e=x.e,who=x.mine?'Sen':first(x.aname),N=k=>x.mine&&k===x.actor?'sana':first(x.nm[k]||'?');
+  if(e.type==='pay'){const to=(e.parts||[])[0];return{t:`${first(x.nm[e.payer]||'?')} → ${first(x.nm[to]||'?')}`,s:'Ödeme',v:money(+e.amount||0,e.cur||'TRY')}}
+  return{t:`${who} ${x.edited?'düzenledi':'ekledi'}: ${e.title||((CATS.find(c=>c[0]===e.cat)||[])[1])||'Harcama'}`,s:'',v:money(+e.amount||0,e.cur||'TRY')}}
+function vActivity(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Hareketler</b></div></div>`;
+  if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
+  if(!F.items.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Henüz hareket yok</b><span class="small">Defterlerine harcama yazıldıkça burada görünür.</span></div>`;
+  const day=ts=>{const d=new Date(ts).toISOString().slice(0,10);return d===today()?'Bugün':d===new Date(Date.now()-864e5).toISOString().slice(0,10)?'Dün':new Date(ts).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})};
+  let out='',cur='';for(const x of F.items){const g=day(x.at);if(g!==cur){if(cur)out+='</div>';out+=`<h2 class="lbl" style="margin:8px 0 0">${esc(g)}</h2><div class="card tcard" style="padding:0;gap:0">`;cur=g}
+    const ft=feedText(x);const tm=new Date(x.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    out+=`<button class="trip frow" data-act="feedopen" data-id="${esc(x.tid)}"><span class="av s" style="background:${COLORS[(x.aname||'').length%COLORS.length]}">${inits(x.aname)}</span><span class="grow col" style="gap:2px;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ft.t)}</b><span class="mini">${esc(x.tname||'')} · ${tm}</span></span><b class="fv">${esc(ft.v)}</b></button>`}
+  return head+`<div class="col" style="gap:8px">${out}</div></div>`}
 /* ---------- alt panel ---------- */
 const myPid=()=>{const p=S.me&&S.people.find(x=>x.uid===S.me.id);return p?p.id:null};
 const formKey=f=>JSON.stringify([!!f.rcptDirty,f.cur,parseAmt(f.amount),f.title.trim(),f.cat,f.payer,[...f.parts].sort(),f.date,f.split,f.lock,f.plock,f.shw,f.w,f.adj,f.items,f.extra,f.multi,f.multi?f.pays:0]);
@@ -1080,6 +1106,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'onbdone':ls.set('tk_onb','1');S.view='trips';render();scrollTo(0,0);break;
   case'onbshow':S.view='onb';render();scrollTo(0,0);break;
   case'home':S.view='trips';leaveTrip();break;
+  case'tab':if(id==='trips'){if(S.view!=='trips'&&(S.view==='activity'||S.view==='profile')&&S.tripId){S.view='main';render();scrollTo(0,0)}else if(S.tripId)leaveTrip();else{S.view='trips';render();scrollTo(0,0)}}
+    else if(id==='activity'){S.view='activity';render();scrollTo(0,0);ls.set('tk_seen',String(Date.now()));loadFeed(true)}
+    else{S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0)}break;
+  case'feedopen':openTrip(id);break;
   case'newtrip':if(!S.me){S.pending={type:'newopen'};gateProfile();break}S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);break;
   case'joinsheet':S.joinOpen=true;renderSheet();break;
   case'login':S.pending=null;S.acct=null;openAcct('login');break;

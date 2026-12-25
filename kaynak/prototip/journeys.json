@@ -85,6 +85,10 @@
      {
       "id": "home",
       "t": "Defterlerim"
+     },
+     {
+      "id": "activity",
+      "t": "Hareketler sekmesi (alt gezinme çubuğu)"
      }
     ]
    },

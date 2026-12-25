@@ -30,6 +30,7 @@
   case'created':await openT('t9','created');break;
   case'r-created':await openT('t9','created');break;
   case'home':break;
+  case'activity':{await wait(300);$('[data-act=tab][data-id=activity]').click();await wait(600);break}
   case'rcpt-detail':case'rcpt-view':{await openT('t1');P.openForm();await wait(250);($('[data-act=rcadd]').click(),await wait(150),$('[data-act=rccam]').click());await wait(1700);$('#fnext').click();await wait(250);$('#fnext').click();await wait(250);$('#fsave').click();await wait(700);const e=P.S.expenses.slice().sort((a,b)=>b.createdAt-a.createdAt)[0];if(e){const b=document.querySelector(`[data-act=edit][data-id="${e.id}"]`);if(b)b.click();else P.openForm(e)}await wait(400);if(go==='rcpt-view'){$('[data-act=rcview]')?.click()}break}
   case'scan-rcpt':{await openT('t1');P.openForm();await wait(250);($('[data-act=rcadd]').click(),await wait(150),$('[data-act=rccam]').click());break}
   case'scan-done':{await openT('t1');P.openForm();await wait(250);($('[data-act=rcadd]').click(),await wait(150),$('[data-act=rccam]').click());await wait(1700);break}

@@ -324,6 +324,12 @@ button.sumhero{background:none;border:0;color:inherit;font:inherit;width:100%;cu
 .stepr{display:flex;align-items:center;gap:4px;flex:none}.stb{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:20px;font-weight:700;display:grid;place-items:center;padding:0}.stb:disabled{opacity:.35}
 .shin{width:48px;text-align:center;padding:0 4px;font-weight:800}
 .eqrow .sin[data-pcw]{padding-right:32px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;background:rgba(22,21,29,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:4px 12px max(4px,env(safe-area-inset-bottom))}
+.tabbar .tab{flex:1;max-width:160px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;color:var(--soft);font:inherit;font-size:12px;font-weight:700;padding:4px 0}
+.tabbar .tab.on{color:var(--ink)}.tabbar .tic{position:relative;display:grid;place-items:center}.tdot{position:absolute;top:-2px;right:-4px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg)}
+body.hastab #app{padding-bottom:calc(128px + 64px + env(safe-area-inset-bottom))}
+body.hastab .fab{bottom:calc(76px + max(4px,env(safe-area-inset-bottom)))}
+.frow .fv{flex:none;font-size:15px}
 </style>
 </head>
 <body>
