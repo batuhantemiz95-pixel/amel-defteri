@@ -589,11 +589,11 @@ const pSel=f=>f.multi?Object.keys(f.pays||{}):(f.payer?[f.payer]:[]);
 function whoPaid(f,P){const me=myPid(),sel=pSel(f);
   const t=p=>{const on=sel.includes(p.id);return `<button type="button" class="ptile ${on?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${on}">${on?HALO:''}${pAv(p.id,'m')}<span>${p.id===me?'Sen':esc(first(p.name))}</span></button>`};
   const L=[...P].sort((a,b)=>(b.id===me)-(a.id===me));
-  return `<div class="fld" style="gap:4px"><h2 class="sech" id="fpayl">Kim ödedi?</h2><div class="ptiles" id="payer" role="group" aria-labelledby="fpayl">${L.map(t).join('')}</div>${feHtml('payer')}</div>`}
+  return `<div class="fld" style="gap:4px"><h2 class="sech" id="fpayl">Kim ödedi?</h2><div class="ptiles" id="payer" role="group" aria-labelledby="fpayl">${L.map(t).join('')}</div>${f.multi?'':feHtml('payer')}</div>`}
 function payBody(f,P,ro){const dis=ro?'disabled':'';
   if(!f.multi)return `<div class="chips" id="payer">${P.map(p=>`<button type="button" class="chip ${f.payer===p.id?'on':''}" data-act="payer" data-id="${esc(p.id)}" aria-pressed="${f.payer===p.id}">${pAv(p.id,'s')}${esc(first(p.name))}</button>`).join('')}</div>`;
   const[pc,pt]=payStat(f);
-  const sel=pSel(f);return `<div class="srows" id="payer">${P.filter(p=>sel.includes(p.id)).map(p=>`<div class="srow clrskip">${pAv(p.id,'s')}<span class="grow sname">${esc(first(p.name))}</span><input class="inp sin" data-pay="${esc(p.id)}" inputmode="decimal" placeholder="0" value="${esc(f.pays[p.id]||'')}" aria-label="${esc(first(p.name))} ne kadar ödedi" autocomplete="off" ${dis}></div>`).join('')}</div><p class="mini sstat ${pc}" id="pstat" aria-live="polite">${esc(pt)}</p>`}
+  const sel=pSel(f);return `<div class="srows" id="payer">${P.filter(p=>sel.includes(p.id)).map(p=>`<div class="srow clrskip">${pAv(p.id,'s')}<span class="grow sname">${esc(p.id===myPid()?'Sen':first(p.name))}</span><input class="inp sin" data-pay="${esc(p.id)}" inputmode="decimal" placeholder="0" value="${esc(f.pays[p.id]||'')}" aria-label="${esc(first(p.name))} ne kadar ödedi" autocomplete="off" ${dis}></div>`).join('')}</div><p class="mini sstat ${pc}" id="pstat" aria-live="polite">${esc(pt)}</p>`}
 
 const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
@@ -632,9 +632,10 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
       <div class="fld"><span class="lbl hlbl xlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>
 `}
     if(st==='split')body=`${whoPaid(f,P)}
+      ${f.multi?`<section class="col" style="gap:12px" aria-labelledby="payh"><h2 class="sech" id="payh">Kim ne kadar ödedi?</h2>${payBody(f,P,ro)}${feHtml('payer')}</section>`:''}
       <h2 class="sech" id="splh0">Nasıl bölünsün?</h2><div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div>
       <section class="col" style="gap:12px" aria-labelledby="splh"><h2 class="sech" id="splh">${SPLIT_TTL[f.split]}</h2>${splitBody(f,P,ro,true)}${feHtml('parts')}</section>
-      ${f.multi?`<section class="col" style="gap:12px" aria-labelledby="payh"><h2 class="sech" id="payh">Kim ne kadar ödedi?</h2>${payBody(f,P,ro)}${feHtml('payer')}</section>`:''}`;
+`;
     const first0=i===0&&!f.ret;
     $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim} ${st!=='split'?'fit':''} st-${st}" id="fexp" role="dialog" aria-modal="true" aria-label="${esc(stepTtl(st,f))}" novalidate>${pageHead(stepTtl(st,f),first0?'cancel':'sback',first0?'':xBtn)}${prog}${body}
       <div class="pfoot"><button class="btn w" type="submit" id="fnext">${f.ret?'Tamam':'Devam'}</button></div></form></div>${subHtml}`;S.subAnim=false;hsKeep();amtFit();return}
