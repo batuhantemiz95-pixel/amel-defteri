@@ -147,7 +147,7 @@
      },
      {
       "id": "sub-payer",
-      "t": "Adım 1: kim ödedi (hale)"
+      "t": "Adım 2: kim ödedi (hale)"
      },
      {
       "id": "sub-sum",
@@ -171,7 +171,7 @@
      },
      {
       "id": "split-amt",
-      "t": "Bölüşme: tutarla"
+      "t": "Kişi başı: birinin tutarı değişince kalanlar eşit bölünür"
      },
      {
       "id": "split-rat",
@@ -303,7 +303,7 @@
      },
      {
       "id": "split-amt-err",
-      "t": "Tutarla bölüşme: toplam tutmuyor"
+      "t": "Kişi başı: yazılan tutarlar toplamı aşıyor"
      }
     ]
    },
