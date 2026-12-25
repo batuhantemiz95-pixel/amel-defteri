@@ -207,8 +207,8 @@
     "j": "Hesaplaşma",
     "steps": [
      {
-      "id": "exp-tab",
-      "t": "Harcamalar sekmesi"
+      "id": "me-tab",
+      "t": "Durumum sekmesi (net durum, kendi hesaplaşman)"
      },
      {
       "id": "settle",

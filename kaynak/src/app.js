@@ -388,7 +388,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const nm=id=>id===mine?'Sen':pFirst(id);
   const stRow=(s,i)=>`<div class="st"><div class="row" style="gap:8px">${pAv(s.from,'s')}<b style="font-size:15px">${esc(nm(s.from))}</b>${I.arrow}${pAv(s.to,'s')}<b style="font-size:15px">${esc(nm(s.to))}</b><span class="grow"></span><b style="font-size:16px;white-space:nowrap">${esc(money(s.amt,s.cur))}</b></div>
     <div class="acts">${settleExtras(s)}${S.canWrite?`<button class="ob" style="background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800" data-act="paid" data-i="${i}">${s.from===mine?'Ödedim':'Ödendi'}</button>`:''}</div></div>`;
-  const stHtml=st.length?`<div class="card" style="gap:0"><div class="hd" style="margin-bottom:4px"><span class="mini">${st.length} ödeme${dc&&multi?' · hepsi '+esc(CURNAME[dc]||dc):''}</span></div>
+  const stHtml=st.length?`<div class="card" style="gap:0">
     ${st.map(stRow).join('')}
     <a class="btn ghost sm w" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a>
     ${S.canWrite&&st.length>1?'<button class="lnk mut" style="align-self:center" data-act="payall">Defteri kapat</button>':''}</div>`:'';
@@ -413,10 +413,17 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
     tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>${rateCard}`]};
   const myRows=st.map((s,i)=>[s,i]).filter(([s])=>mine&&(s.from===mine||s.to===mine));
-  const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2>${st.length>myRows.length?`<button type="button" class="lnk" data-act="msec" data-id="st">Tümü · ${st.length}</button>`:''}</div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
-  const mt=S.mtab==='exp'?'exp':'sum';
-  const seg2=`<div class="seg mtabs" role="tablist" aria-label="Defter"><button role="tab" aria-pressed="${mt==='sum'}" aria-selected="${mt==='sum'}" data-act="mtab" data-id="sum">Durum</button><button role="tab" aria-pressed="${mt==='exp'}" aria-selected="${mt==='exp'}" data-act="mtab" data-id="exp">Harcamalar · ${nExp}</button></div>`;
-  const pane=mt==='exp'?`<div class="card" style="gap:0">${el}</div>`:`${meCard}${vPushNote()}${tabs}${bodyS}`;
+  const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2></div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
+  const mt=S.mtab==='me'?'me':'gen';
+  const seg2=`<div class="seg mtabs" role="tablist" aria-label="Defter"><button role="tab" aria-pressed="${mt==='gen'}" aria-selected="${mt==='gen'}" data-act="mtab" data-id="gen">Defter</button><button role="tab" aria-pressed="${mt==='me'}" aria-selected="${mt==='me'}" data-act="mtab" data-id="me">Durumum</button></div>`;
+  const sec=(t,more,body)=>`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">${t}</h2>${more||''}</div>${body}</div>`;
+  const totCard=`<div class="card">${flags?`<div class="mhtop">${totalBox.replace('<div class="col total" style="gap:4px">','<div class="col total" style="gap:4px;min-width:0">')}${flags}</div>`:totalBox}</div>`;
+  const recent=sec('Son harcamalar',exps.length>5?`<button type="button" class="lnk" data-act="msec" data-id="exp">Tümü · ${exps.length}</button>`:'',`<div class="card" style="gap:0">${elA.slice(0,5).join('')}</div>`);
+  const genPane=`${totCard}${tlLock?seg:''}${sec('Hesaplaşma',st.length?`<span class="mini">${st.length} ödeme</span>`:'',stHtml||`<div class="card tamam">${svgBox('m3',96)}<b style="font-size:18px">Amel tamam</b></div>`)}${sec('Kim ne harcadı','',`<div class="card bars" style="gap:12px">${bars}</div>`)}${recent}${rateCard}`;
+  const myCur=dc||usedC[0];const myM=mine&&C[myCur]?C[myCur].m[mine]:null;
+  const myStats=myM?`<div class="card mystats"><div class="col" style="gap:4px"><span class="mini">Ödediğin</span><b style="font-size:18px">${esc(money(myM.paid,myCur))}</b></div><div class="col" style="gap:4px"><span class="mini">Payın</span><b style="font-size:18px">${esc(money(myM.share,myCur))}</b></div></div>`:'';
+  const mePane=`${meCard}${vPushNote()}${bodyS}${myStats}`;
+  const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
   ${S.canWrite?`<button class="fab" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
 
