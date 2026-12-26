@@ -503,13 +503,18 @@ function tripPend(t,people,expenses){const sv={p:S.people,e:S.expenses,t:S.tripI
     return st.filter(x=>x.from===me.id||x.to===me.id).map(x=>{const c=expenses.find(e=>e.type==='pay'&&e.pend&&e.payer===x.from&&(e.parts||[])[0]===x.to&&eCur(e)===(x.cur||'TRY'));
       const pay=x.from===me.id;const other=first(nm(pay?x.to:x.from));
       const hot=pay?!c:!!c;const st=pay?(c?`${dan(other)} onay bekleniyor`:'Ödemen bekleniyor'):(c?`${other} ödediğini bildirdi`:'Ödeme bekleniyor');
-      return {tid:t.id,tname:t.name,amt:x.amt,cur:x.cur,pay,other,hot,st,fromN:pay?'Sen':other,toN:pay?other:'Sen'}})}
+      const payee=people.find(p=>p.id===x.to),payer=people.find(p=>p.id===x.from);const a=payee&&acctFor(payee,x.cur);
+      return {tid:t.id,tname:t.name,amt:x.amt,cur:x.cur||'TRY',pay,other,hot,st,fromN:pay?'Sen':other,toN:pay?other:'Sen',from:x.from,to:x.to,cid:c?c.id:null,tl:dc==='TRY',meId:me.id,acct:a?{v:normIban(a.v),name:a.name||''}:null,phone:!pay&&payer&&payer.phone||''}})}
   finally{S.people=sv.p;S.expenses=sv.e;S.tripId=sv.t}}
 const pendHot=()=>((S.feed&&S.feed.pend)||[]).filter(x=>x.hot).length;
 function vPend(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bekleyen işlemler</b></div></div>`;
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   const L=F.pend||[];if(!L.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Amel tamam</b><span class="small">Bekleyen ödeme ya da onay yok.</span></div>`;
-  const row=x=>`<button class="trip frow" data-act="feedopen" data-id="${esc(x.tid)}"><span class="grow col" style="gap:4px;min-width:0"><span class="mini" style="font-weight:700">${esc(x.tname||'')}</span><b style="font-size:15px">${esc(x.fromN)} <span class="mut">→</span> ${esc(x.toN)} · ${esc(money(x.amt,x.cur))}</b><span class="spill ${x.hot?'act':''}" style="align-self:flex-start"><i aria-hidden="true"></i>${esc(x.st)}</span></span>${I.chev}</button>`;
+  S.pendL=L;const row=x=>{const i=L.indexOf(x);let act='';
+    if(x.pay&&!x.cid){if(x.acct)act+=`<button type="button" class="ibrow" data-act="pcopy" data-i="${i}" aria-label="${esc(x.other)} IBAN'ını kopyala"><span class="col grow" style="gap:2px;min-width:0;text-align:left"><b>IBAN${x.acct.name?` <span class="mut" style="font-weight:700">· ${esc(x.acct.name)}</span>`:''}</b><span class="ibn">${esc(x.acct.v.slice(0,4)+' •••• '+x.acct.v.slice(-4))}</span></span><span class="ibc">${I.copy}Kopyala</span></button>`;act+=`<button type="button" class="btn sm w" data-act="pnotify" data-i="${i}">Ödediğimi bildir</button>`}
+    else if(!x.pay&&x.cid)act+=`<button type="button" class="btn sm w" data-act="pok" data-i="${i}">Onayla</button>`;
+    const side=x.pay&&x.cid?`<button type="button" class="lnk mut" style="font-size:14px;white-space:nowrap" data-act="pundo" data-i="${i}">Geri al</button>`:!x.pay&&!x.cid&&x.phone?`<a class="ib2" target="_blank" rel="noopener" href="${esc(waLink(x.phone,`Selam ${x.other}, ${x.tname} defterine göre bana ${money(x.amt,x.cur)} kaldı. Müsait olunca gönderirsin 🙏\nDefter: ${appUrl()}`))}" aria-label="${esc(x.other)} kişisine WhatsApp'tan hatırlat" title="Hatırlat">${I.wa}</a>`:'';
+    return `<div class="stm col" style="padding:16px"><button type="button" class="pnhead" data-act="feedopen" data-id="${esc(x.tid)}" aria-label="${esc(x.tname)} defterini aç"><span class="grow col" style="gap:4px;min-width:0;text-align:left"><span class="mini" style="font-weight:700">${esc(x.tname||'')}</span><b style="font-size:15px">${esc(x.fromN)} <span class="mut">→</span> ${esc(x.toN)} · ${esc(money(x.amt,x.cur))}</b></span>${I.chev}</button><div class="row" style="gap:8px"><span class="spill ${x.hot?'act':''}"><i aria-hidden="true"></i>${esc(x.st)}</span><span class="grow"></span>${side}</div>${act}</div>`};
   const hot=L.filter(x=>x.hot),wait=L.filter(x=>!x.hot);
   return head+`<div class="col" style="gap:24px">${hot.length?`<div class="col" style="gap:8px"><h2 class="lbl" style="margin:0">Senden bekleniyor · ${hot.length}</h2><div class="card tcard" style="padding:0;gap:0">${hot.map(row).join('')}</div></div>`:''}${wait.length?`<div class="col" style="gap:8px"><h2 class="lbl" style="margin:0">Başkalarından bekleniyor · ${wait.length}</h2><div class="card tcard" style="padding:0;gap:0">${wait.map(row).join('')}</div></div>`:''}</div>`}
 /* ---------- alt panel ---------- */
@@ -1209,6 +1214,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
     else if(id==='pend'){S.view='pend';render();scrollTo(0,0);loadFeed(true)}
     else{S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0)}break;
   case'feedopen':openTrip(id);break;
+  case'pnotify':case'pok':case'pundo':case'pcopy':{const x=(S.pendL||[])[+b.dataset.i];if(!x)break;const ref=`trips/${x.tid}/expenses`;const ntf=msg=>{const sv=S.tripId;S.tripId=x.tid;try{notifyTrip(x.tname,msg)}finally{S.tripId=sv}};
+    if(act==='pcopy'){try{navigator.clipboard.writeText(x.acct.v).then(()=>toast(`${x.other} hesap bilgisi kopyalandı`),()=>toast(fmtAcct(x.acct.v)))}catch(e){toast(fmtAcct(x.acct.v))}break}
+    if(act==='pnotify'){ask('Ödediğini bildir',`${ea(x.other)} ${money(x.amt,x.cur)} ödediğini bildireceksin.`,()=>w(async()=>{await S.db.collection(ref).add({type:'pay',cur:x.cur,amount:Math.round(x.amt*100)/100,payer:x.from,parts:[x.to],title:'',cat:'odeme',date:today(),by:x.meId,mode:x.tl?'tl':'',pend:true,createdAt:Date.now()});ntf(`${first(S.me.name)}, ${ea(x.other)} ${money(x.amt,x.cur)} ödediğini bildirdi`);toast('Bildirildi');await loadFeed(true)}),'Bildir');break}
+    if(act==='pok'){ask('Aldığını onayla',`${x.other}, ${money(x.amt,x.cur)} ödediğini bildirdi. Onaylarsan bu hesaplaşma kapanır.`,()=>w(async()=>{await S.db.doc(`${ref}/${x.cid}`).update({pend:false,okBy:x.meId,okAt:Date.now()});ntf(`${first(S.me.name)}, ${x.other} ödemesini onayladı`);toast('Bir amel daha kapandı');await loadFeed(true)}),'Onayla');break}
+    if(act==='pundo'){ask('Bildirimi geri al','Ödeme bildirimin silinecek.',()=>w(async()=>{await S.db.doc(`${ref}/${x.cid}`).delete();toast('Geri alındı');await loadFeed(true)}),'Geri al');break}
+    break}
   case'newtrip':if(!S.me){S.pending={type:'newopen'};gateProfile();break}S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);break;
   case'joinsheet':S.joinOpen=true;renderSheet();break;
   case'login':S.pending=null;S.acct=null;openAcct('login');break;
