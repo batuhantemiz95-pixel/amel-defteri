@@ -422,9 +422,9 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   // harcamalar
   const exps=[...S.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.createdAt||0)-(+a.createdAt||0));
   const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=dc&&c0!==dc?`<span>≈ ${esc(money(a*r[c0]/r[dc],dc))}</span>`:'';
-    if(e.type==='pay')return `<div class="exp"><span class="cat" style="color:var(--pos)">ÖD</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pFirst(e.payer))} → ${esc(pFirst((e.parts||[])[0]))}</b><span class="mini" style="white-space:nowrap">${e.pend?'Ödeme · onay bekliyor':'Ödeme'} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b class="pos">${esc(money(a,c0))}</b>${approx}</span>${S.canWrite?`<button class="ob" style="padding:0 12px" data-act="undopay" data-id="${esc(e.id)}" aria-label="Ödemeyi geri al">Geri al</button>`:''}</div>`;
-    const c=CATS.find(c=>c[0]===e.cat)||CATS[5];const n=Object.keys(sharesOf(e)).length;
-    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow" style="display:flex;flex-direction:column;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.title||c[1])}</b><span class="mini">${esc(payerText(e))} ödedi · ${n===P.length?'herkes':n+' kişi'}${e.rcpt?' · fişli':''}${SPLIT_LBL[e.split]?', '+SPLIT_LBL[e.split]:''} · ${esc(fmtDate(e.date))}</span></span><span class="amtc"><b>${esc(money(a,c0))}</b>${approx}</span></button>`});const el=elA.join('');
+    if(e.type==='pay')return `<button class="exp" data-act="undopay" data-id="${esc(e.id)}"><span class="cat" style="color:var(--pos)">ÖD</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(nm(e.payer))} → ${esc(nm((e.parts||[])[0]))}</b><span class="mini ell">Ödeme · ${esc(fmtDate(e.date))}</span></span><b class="pos" style="flex:none">${esc(money(a,c0))}</b></button>`;
+    const c=CATS.find(c=>c[0]===e.cat)||CATS[5];
+    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(e.title||c[1])}</b><span class="mini ell">${esc(Object.keys(paysOf(e)).map(k=>nm(k)).join(' + '))} ödedi · ${esc(fmtDate(e.date))}</span></span><b style="flex:none">${esc(money(a,c0))}</b></button>`});const el=elA.join('');
   const chip=(k,l)=>`<button type="button" class="chip" data-act="msec" data-id="${k}" aria-haspopup="dialog">${l}</button>`;
   const tlChip='';
   const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
@@ -1331,11 +1331,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'payok':{const e=S.expenses.find(z=>z.id===id);if(!e)break;
     ask('Aldığını onayla',`${pFirst(e.payer)}, ${money(+e.amount,eCur(e))} ödediğini bildirdi. Onaylarsan bu hesaplaşma kapanır.`,()=>w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${id}`).update({pend:false,okBy:myPid()||'',okAt:Date.now()});const t=trip();notifyTrip(t?t.name:'Amel Defteri',`${pFirst((e.parts||[])[0])}, ${pFirst(e.payer)} ödemesini onayladı`);toast('Bir amel daha kapandı');glint()}),'Onayla');break}
   case'claimundo':{const e=S.expenses.find(z=>z.id===id);if(!e)break;
-    ask('Bildirimi geri al','Ödeme bildirimin silinecek.',()=>w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${id}`).delete();toast('Geri alındı')}),'Geri al');break}
+    ask('Bildirimi geri al','Ödeme bildirimin silinecek.',()=>w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${id}`).delete();toast('Geri alındı')}),'Ödemeyi geri al');break}
   case'payall':{const list=[...(S.st||[])];if(!list.length)break;
     ask('Defteri kapat',`${list.length} ödemenin hepsi yapıldı olarak kaydedilecek, herkesin hesabı sıfırlanacak.`,()=>w(async()=>{for(const x of list)await addPay(x);toast('Amel tamam');glint()}),'Defteri kapat');break}
   case'undopay':{const e=S.expenses.find(x=>x.id===id);if(!e)break;
-    ask('Ödemeyi geri al',`${pFirst(e.payer)} → ${pFirst((e.parts||[])[0])} ${money(+e.amount,eCur(e))} ödemesi silinecek, borç geri gelecek.`,()=>w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${id}`).delete();toast('Geri alındı')}),'Geri al');break}
+    if(!S.canWrite){toast(`${pFirst(e.payer)} → ${pFirst((e.parts||[])[0])} · ${e.pend?'Onay bekliyor':'Onaylandı'}`);break}
+    ask(`${pFirst(e.payer)} → ${pFirst((e.parts||[])[0])} · ${money(+e.amount,eCur(e))}`,`${e.pend?'Onay bekliyor':'Onaylandı'} · ${fmtDate(e.date)}. Geri alırsan ödeme silinir, borç geri gelir.`,()=>w(async()=>{await S.db.doc(`trips/${S.tripId}/expenses/${id}`).delete();toast('Geri alındı')}),'Geri al');break}
   case'cno':case'cclose':S.confirm=null;renderSheet();break;
   case'cyes':{const fn=S.confirm.fn;S.confirm=null;fn();renderSheet();break}
   }});
