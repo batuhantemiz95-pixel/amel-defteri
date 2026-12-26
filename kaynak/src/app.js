@@ -190,7 +190,6 @@ function vNewTrip(){const er=S.terr;
   return `${topBar('Yeni defter','Sonra hepsini değiştirebilirsin',null,'home')}
   <form id="ftrip" class="col" style="gap:24px">
     <div class="fld"><label for="tname">Defter adı</label><div class="cnt-wrap"><input class="inp ${er?'bad':''}" id="tname" placeholder="Örn. Kaş 2026, Ev, Doğum günü" maxlength="${NAME_MAX}" autocomplete="off" value="${esc(S.newName||'')}" aria-describedby="tname-cnt${er?' tname-err':''}" ${er?'aria-invalid="true"':''}><span class="cnt ${NAME_MAX-(S.newName||'').length<=5?'low':''}" id="tname-cnt" aria-live="polite">${NAME_MAX-(S.newName||'').length}/${NAME_MAX}</span></div>${er?`<span class="err" id="tname-err" role="alert">${I.err}${esc(er)}</span>`:''}</div>
-    <div class="fld" style="gap:12px" role="group" aria-labelledby="curlbl"><span class="lbl" id="curlbl">Hangi para birimleri kullanılacak?</span>${curPick(S.newCurs,'tcur')}${feHtml('tcur')}</div>
     <button class="fab" type="submit">Oluştur</button></form>`}
 
 const inviteText=t=>`${t.name} için amel defterini açtım 😇 Harcamaları buraya yazıyoruz, kim kime ne borçlu kendiliğinden çıkıyor.\n\n1. Uygulamayı aç: ${appUrl()}\n2. Adını yaz\n3. "Deftere katıl"a bu kodu gir: ${fmtCode(t.code)}`;
@@ -707,6 +706,8 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
   if(f.sub==='date'){const y=new Date(Date.now()-864e5).toISOString().slice(0,10);subHtml=subWrap('Tarih',`<div class="chips"><button type="button" class="chip ${f.date===today()?'on':''}" data-act="fdate" data-id="${today()}">Bugün</button><button type="button" class="chip ${f.date===y?'on':''}" data-act="fdate" data-id="${y}">Dün</button></div><div class="fld"><label for="fdate">Başka bir gün</label><input class="inp" type="date" id="fdate" value="${esc(f.date)}" max="${today()}"></div>`)}
   if(f.sub==='rcsrc'){subHtml=subWrap('Fiş ekle',`<div class="olist"><button type="button" class="orow" data-act="rccam">${RC_CAM}Fotoğraf çek</button><button type="button" class="orow" data-act="rcgal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Galeriden seç</button></div>`,false)}
   if(f.sub==='cur'){subHtml=subWrap('Para birimi',`<div class="chips">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`,false)}
+  if(f.sub==='curadd'){const q=(S.curSheetQ||'').trim().toLocaleLowerCase('tr-TR');const all=[...MAIN_CURS,...CURS.map(c=>c[0]).filter(k=>!MAIN_CURS.includes(k))];const keyS=k=>(k+' '+CURNAME[k]+' '+(CURKEYS[k]||'')).toLocaleLowerCase('tr-TR');const tc=tripCurs();
+    subHtml=`<div class="ov full"><div class="sheet page ${S.subAnim?'anim':''}" role="dialog" aria-modal="true" aria-label="Para birimi ekle">${pageHead('Para birimi ekle','subok')}<input class="inp" id="csq" style="flex:none;height:52px" placeholder="Ara: ülke, para birimi ya da kod" value="${esc(S.curSheetQ||'')}" autocomplete="off" aria-label="Para birimi ara"><div class="clist" style="flex:1;overflow:auto">${all.map(k=>{const on=f.cur===k;return `<button type="button" class="crow" data-act="fcuradd" data-id="${k}" aria-pressed="${on}" data-s="${esc(keyS(k))}" ${q&&!keyS(k).includes(q)?'hidden':''}>${flag(k)}<span class="grow" style="display:flex;flex-direction:column;align-items:flex-start"><b style="font-size:15px">${esc(CURNAME[k])}</b><span class="mini">${esc(curSym(k))} · ${k}${tc.includes(k)?' · defterde':''}</span></span><span class="ck">${on?I.check:''}</span></button>`}).join('')}</div><p class="mini cnone" ${all.some(k=>!q||keyS(k).includes(q))?'hidden':''}>Eşleşen para birimi yok.</p></div></div>`}
   const multiCur=[...new Set([...tripCurs(),f.cur])].length>1;
   const st=f.step||'sum';const xBtn=`<button type="button" class="rb" data-act="cancel" aria-label="Kapat">×</button>`;
   const delBtn=f.id&&!ro?`<button type="button" class="rb" style="background:transparent;color:var(--neg)" data-act="delexp" aria-label="Harcamayı sil"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>`:'';
@@ -717,7 +718,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
       body=`${rcptRow(f)}
       <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
       <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done"></label></div>${feHtml('famt')}
-      ${multiCur?`<div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}</div>`:''}
+      <div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}${ro?'':`<button type="button" class="addc" data-act="sub" data-id="curadd" aria-label="Para birimi ekle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>
       <div class="fld"><span class="lbl hlbl xlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
       <div class="fld"><span class="lbl hlbl xlbl" id="fdl">Tarih</span><label class="inp datefld ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><span class="dv" id="fdatev">${esc(dateLong(f.date))}</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="fdate" value="${esc(f.date)}" max="${today()}" aria-labelledby="fdl" aria-describedby="fdatev"></label></div>
 `}
@@ -759,12 +760,12 @@ function openTrip(id,view){unsubAll();S.peopleReady=null;S.tripId=id;S.people=[]
   render();scrollTo(0,0);autoRates()}
 function leaveTrip(){unsubAll();S.tripId=null;S.view='trips';S.people=[];S.expenses=[];ls.set('tk_trip','');render();scrollTo(0,0)}
 // günün kuru: ücretsiz kur servisi (TL bazlı); başarısız olursa kayıtlı kur kullanılır
-async function fetchRates(force){const t=trip();if(!t)return;const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return;
+async function fetchRates(force,quiet){const t=trip();if(!t)return;const fx=tripCurs().filter(k=>k!=='TRY');if(!fx.length)return;
   if(!force&&t.ratesSrc!=='elle'&&t.ratesAt&&Date.now()-t.ratesAt<3600e3)return;
   try{const r=await timed(fetch('https://open.er-api.com/v6/latest/TRY').then(x=>x.json()),10000);if(!r||!r.rates)throw 0;
     const upd={};for(const k of fx)if(+r.rates[k]>0)upd[k]=Math.round(1/r.rates[k]*10000)/10000;
-    if(Object.keys(upd).length){S.db.doc(`trips/${t.id}`).update({rates:upd,ratesAt:Date.now(),ratesSrc:'oto'});if(force)toast('Kurlar güncellendi')}}
-  catch(e){if(force)toast('Kur alınamadı, kayıtlı kur kullanılıyor')}}
+    if(Object.keys(upd).length){S.db.doc(`trips/${t.id}`).update({rates:upd,ratesAt:Date.now(),ratesSrc:'oto'});if(force&&!quiet)toast('Kurlar güncellendi')}}
+  catch(e){if(force&&!quiet)toast('Kur alınamadı, kayıtlı kur kullanılıyor')}}
 function autoRates(){setTimeout(()=>fetchRates(false),600)}
 
 
@@ -1042,7 +1043,7 @@ function glint(){const g=document.querySelector('.halo-glint');if(g){g.classList
 /* ---------- olaylar ---------- */
 document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty)render()},0));
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
-  if(f.id==='ftrip'){const n=$('#tname').value.trim();S.terr=n?null:'Deftere bir ad ver.';if(!S.newCurs.length)S.fe.tcur='En az bir para birimi seç.';
+  if(f.id==='ftrip'){const n=$('#tname').value.trim();S.terr=n?null:'Deftere bir ad ver.';if(!S.newCurs.length)S.newCurs=['TRY'];
     if(!n||!S.newCurs.length){S.newName=$('#tname').value;render();return setTimeout(()=>{if(!n)$('#tname')?.focus();else document.querySelector('#tcur .chip')?.focus()},30)}$('#tname').blur();
     if(!S.me){S.pending={type:'new',name:n,curs:[...S.newCurs]};gateProfile();return}
     createTrip(n,[...S.newCurs],f.querySelector('button[type=submit]'))}
@@ -1227,6 +1228,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'subclose':if(f){f.sub=null;renderSheet()}break;
   case'fdate':if(f){f.date=id;f.sub=null;renderSheet()}break;
   case'fcur':if(S.canWrite&&CUR[id]){f.cur=id;f.sub=null;renderSheet()}break;
+  case'fcuradd':if(f&&S.canWrite&&CUR[id]){const t=trip(),c=tripCurs();if(t&&!c.includes(id)){const upd={currencies:[...c,id]};if(id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={...(t.rates||{}),[id]:DEF[id]};w(()=>S.db.doc(`trips/${S.tripId}`).update(upd));setTimeout(()=>fetchRates(true,true),300)}f.cur=id;f.sub=null;S.curSheetQ='';delete HS_POS['Para birimi'];renderSheet()}break;
   case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
   case'sback':stepBack();break;
   case'sgo':if(f&&S.canWrite&&EXP_STEPS.includes(id)){f.step=id;f.ret=true;f.splitWas=f.split;S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}break;
