@@ -454,7 +454,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const mePane=`${meCard}${vPushNote()}<div class="qas q2">${qa('myst','Hesaplaşmam',myHot||'','st')}${qa('myexp','Harcamalarım','','exp')}</div>`;
   const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
-  ${S.canWrite&&mt==='me'?`<button class="btn w addinl" data-act="add">${I.plus}Harcama ekle</button>`:''}`}
+`}
 
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
