@@ -419,7 +419,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const othRows=st.map((s,i)=>[s,i]).filter(([s])=>!(mine&&(s.from===mine||s.to===mine)));
   const myHot=myRows.filter(([s])=>stInfo(s).hot).length;
   const stHtml=st.length?`<div class="card stc" style="gap:0">${myRows.map(([x,i])=>stMine(x,i)).join('')}${othRows.length?`${myRows.length?'<span class="stsub">Ekipteki diğerleri</span>':''}${othRows.map(([x,i])=>stOther(x,i)).join('')}`:''}
-    <div class="row stf"><a class="lnk" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Defteri paylaş</a><span class="grow"></span>${S.canWrite&&st.length>1?'<button type="button" class="lnk mut" data-act="payall">Defteri kapat</button>':''}</div></div>`:'';
+    <div class="row stf"><a class="lnk" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Hesaplaşmayı paylaş</a></div></div>`:'';
   // harcamalar
   const exps=[...S.expenses].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.createdAt||0)-(+a.createdAt||0));
   const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=dc&&c0!==dc?`<span>≈ ${esc(money(a*r[c0]/r[dc],dc))}</span>`:'';
