@@ -236,11 +236,11 @@
      },
      {
       "id": "settle-in",
-      "t": "Alacaklı gözüyle: \"X ödediğini bildirdi\" + Aldığımı onayla"
+      "t": "Alacaklı gözüyle: \"X ödediğini bildirdi\" + Onayla"
      },
      {
       "id": "payok",
-      "t": "Aldığımı onayla onayı"
+      "t": "Onayla onayı"
      },
      {
       "id": "settled",

@@ -403,7 +403,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const claimOf=x=>S.expenses.find(e=>e.type==='pay'&&e.pend&&e.payer===x.from&&(e.parts||[])[0]===x.to&&eCur(e)===(x.cur||'TRY'));
   const stInfo=x=>{const c=claimOf(x),role=x.from===mine?'pay':x.to===mine?'get':'oth';
     if(role==='pay')return c?{role,c,st:`${dan(pFirst(x.to))} onay bekleniyor`,hot:false}:{role,st:'Ödemen bekleniyor',hot:true,btn:['paid','Ödediğimi bildir']};
-    if(role==='get')return c?{role,c,st:`${pFirst(x.from)} ödediğini bildirdi`,hot:true,btn:['payok','Aldığımı onayla']}:{role,st:'Ödeme bekleniyor',hot:false};
+    if(role==='get')return c?{role,c,st:`${pFirst(x.from)} ödediğini bildirdi`,hot:true,btn:['payok','Onayla']}:{role,st:'Ödeme bekleniyor',hot:false};
     return {role,c,st:c?'Onay bekleniyor':'Ödeme bekleniyor',hot:false}};
   const stHead=(x)=>`<span class="avp">${pAv(x.from,'s')}${pAv(x.to,'s')}</span><span class="grow col" style="gap:2px;min-width:0"><span class="stn">${esc(nm(x.from))} <span class="mut">→</span> ${esc(nm(x.to))}</span><b class="sta">${esc(money(x.amt,x.cur))}</b></span>`;
   const stMine=(x,i)=>{const f=stInfo(x);return `<div class="stm col"><div class="row" style="gap:12px">${stHead(x)}<span class="row" style="gap:4px;flex:none">${stIcons(x)}</span></div>
