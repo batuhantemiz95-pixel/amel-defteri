@@ -88,11 +88,12 @@ Slogan: **"Söz uçar, amel kalır."**
   4. Authentication → Settings → Password policy: "Require" kuralları kapalı kalmalı (6 rakamlık şifreye izin verilsin; minimum uzunluk 6).
   5. Firestore kurallarına şu eklenmeli: `match /users/{uid} { allow read, write: if request.auth != null && request.auth.uid == uid; }`
 
-## Alt gezinme çubuğu
+## Alt gezinme çubuğu ve bildirimler
 
-- Alt çubuk yalnızca sekme köklerinde görünür: **Defterlerim** listesi (açılış ekranı), **Bildirimler** ve **Profil**. Bir defterin içine (ana sayfa, ayarlar) girilince çubuk gizlenir; geri ok ile listeye dönülür. 3 sekme: **Defterler**, **Bildirimler** (zil simgesi; bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu; satıra dokununca o defter açılır; görülmemiş hareket varsa sekmede altın nokta, `tk_seen`), **Profil** (sekme kökü olduğu için geri oku yok). Kod: `showTabs`, `tabBar`, `loadFeed`, `vActivity`, `data-act="tab"`.
-- Defter başına ayrı "Hesap" tuşu konacağı için genel bir Hesap sekmesi yok. Ana ekrandaki sağ üst profil avatarı kaldırıldı.
-- Sekme çubuğu varken sticky butonlar (`.fab`) çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
+- Alt çubuk yalnızca sekme köklerinde görünür: **Defterler** (Defterlerim listesi, açılış ekranı), **Bekleyenler** ve **Profil**. Bir defterin içine girilince çubuk gizlenir; geri ok ile listeye dönülür. Kod: `showTabs`, `tabBar`, `curTab`, `data-act="tab"`.
+- **Bekleyenler** (`S.view='pend'`, `vPend`, saat simgesi): bütün defterlerde benimle ilgili açık hesaplaşmalar. "Senden bekleniyor" (ödemem gereken ve bildirmediğim / onaylamam gereken) ve "Başkalarından bekleniyor" (onay ya da ödeme beklediğim) olarak iki grup; her satırda defter adı, "Ufuk → Sen · ₺1.200", durum hapı; dokununca defter açılır. Sekmede altın **sayı rozeti** (`.tbadge`) yalnızca "senden bekleniyor" sayısı. Veri `loadFeed` içinde her defter için `tripPend` ile hesaplanır (`S.feed.pend`; `stats`/`settle` defter verisi geçici olarak `S`'ye konup çalıştırılır).
+- **Bildirimler** artık sekme değil: **Defterlerim ekranının sağ üstünde zil butonu** (`.rb.bellb`; görülmemiş hareket varsa altın nokta). Bildirimler sayfası (`vActivity`) geri oklu, alt çubuksuz. İçerik aynı: bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu (`loadFeed`, `tk_seen`).
+- Sticky butonlar (`.fab`) sekme çubuğu varken çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
 
 ## Defter ana sayfası (`vMain`)
 

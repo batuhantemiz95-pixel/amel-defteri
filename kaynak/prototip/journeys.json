@@ -87,8 +87,12 @@
       "t": "Defterlerim"
      },
      {
+      "id": "pend",
+      "t": "Bekleyen işlemler (alt sekme)"
+     },
+     {
       "id": "activity",
-      "t": "Bildirimler sekmesi (alt gezinme çubuğu)"
+      "t": "Bildirimler (sağ üstteki zil)"
      }
     ]
    },

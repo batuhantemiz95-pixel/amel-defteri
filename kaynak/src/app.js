@@ -154,7 +154,7 @@ function vTrips(){
     :S.me||AUTH.u?`<div class="card empty" style="align-items:center;text-align:center;gap:12px;padding:24px 16px">${svgBox('m1',112)}<b style="font-size:18px">Henüz defterin yok</b><span class="small">Bir defter aç ya da arkadaşının koduyla katıl.</span></div>`
     :introCarousel();
   const how='';const howOld=0?`<div class="card" style="gap:16px"><h2>Nasıl çalışır?</h2>${[['Seyahati aç ya da kodla katıl','Arkadaşın açtıysa 6 haneli kodunu gir.'],['Harcamayı deftere yaz','Kim ödediyse seç, kimler arasında bölüneceğini işaretle.'],['Hesap kendiliğinden çıkar','Kim kime ne borçlu, tek ekranda. Ödeyince "Ödendi"ye bas.']].map((x,i)=>`<div class="row" style="gap:12px;align-items:flex-start"><span class="av m" style="background:var(--card2);color:var(--ink)">${i+1}</span><div style="display:flex;flex-direction:column;gap:4px"><b style="font-size:15px">${x[0]}</b><span class="mini">${x[1]}</span></div></div>`).join('')}<span class="mini">Bakmak için kayıt gerekmez. Adını sadece bir seyahate katılırken ya da seyahat açarken soracağız.</span></div>`:'';
-  return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div></div>
+  return `<div class="top"><div class="brand">${logo(40)}<b>Amel Defteri</b></div>${S.me?`<button type="button" class="rb bellb" style="margin-left:auto" data-act="tab" data-id="activity" aria-label="Bildirimler${feedUnread()?', yeni hareket var':''}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>${feedUnread()?'<i class="tdot"></i>':''}</button>`:''}</div>
   <div class="col" style="gap:8px"><h1 style="font-size:28px">${hello}</h1>${S.me?'':'<p class="small" style="margin:0">'+'Ortak harcamaları arkadaşlarınla tek defterde tut, kim kime ne borçlu kendiliğinden çıksın.</p>'}</div>
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
@@ -459,7 +459,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
 function render(){
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
-  let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():S.view==='activity'&&S.me?vActivity():vTrips();
+  let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='pend'?vPend():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():S.view==='activity'&&S.me?vActivity():vTrips();
   if(S.view!=='main')S.msheet=null;const tabs=showTabs();if(tabs)h+=tabBar();if(tabs&&!S.feed&&S.db&&S.trips.length)setTimeout(()=>loadFeed(),400);document.body.classList.toggle('hastab',tabs);
   if(!S.canWrite)h='<div class="note">Sadece görüntüleme yetkin var.</div>'+h;
   if(S.err)h=`<div class="note" style="border-color:var(--neg);color:var(--neg)">${esc(S.err)}</div>`+h;
@@ -469,23 +469,24 @@ function render(){
   if(S.msheet&&!S.form&&!S.confirm&&document.querySelector('#msh'))renderSheet()}
 
 /* ---------- alt gezinme çubuğu ---------- */
-const TAB_IC={trips:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',activity:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
-function showTabs(){return !!S.me&&!(S.locked&&AUTH.u)&&!S.pending&&['trips','activity','profile'].includes(S.view)}
-function curTab(){return S.view==='activity'?'activity':S.view==='profile'?'profile':'trips'}
-function tabBar(){const c=curTab(),dot=feedUnread();return `<nav class="tabbar" aria-label="Ana gezinme">${[['trips','Defterler'],['activity','Bildirimler'],['profile','Profil']].map(([k,l])=>`<button type="button" class="tab ${c===k?'on':''}" data-act="tab" data-id="${k}" ${c===k?'aria-current="page"':''}><span class="tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>${k==='activity'&&dot?'<i class="tdot" aria-label="Yeni hareket var"></i>':''}</span><span>${l}</span></button>`).join('')}</nav>`}
+const TAB_IC={pend:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v4l3 2"/>',trips:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',activity:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'};
+function showTabs(){return !!S.me&&!(S.locked&&AUTH.u)&&!S.pending&&['trips','pend','profile'].includes(S.view)}
+function curTab(){return S.view==='pend'?'pend':S.view==='profile'?'profile':'trips'}
+function tabBar(){const c=curTab(),pc=pendHot();return `<nav class="tabbar" aria-label="Ana gezinme">${[['trips','Defterler'],['pend','Bekleyenler'],['profile','Profil']].map(([k,l])=>`<button type="button" class="tab ${c===k?'on':''}" data-act="tab" data-id="${k}" ${c===k?'aria-current="page"':''}><span class="tic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_IC[k]}</svg>${k==='pend'&&pc?`<i class="tbadge" aria-label="${pc} bekleyen işlem">${pc}</i>`:''}</span><span>${l}</span></button>`).join('')}</nav>`}
 /* ---------- hareketler ---------- */
 S.feed=null;
 function feedUnread(){const F=S.feed;if(!F||!F.items)return false;const seen=+ls.get('tk_seen')||0;return F.items.some(x=>x.at>seen&&!x.mine)}
 async function loadFeed(force){if(!S.db||!S.trips.length){S.feed={items:[],ready:true};return}if(S.feed&&S.feed.busy)return;if(S.feed&&S.feed.ready&&!force&&Date.now()-S.feed.at<60000)return;
-  S.feed={...(S.feed||{}),busy:true};const items=[];
+  S.feed={...(S.feed||{}),busy:true};const items=[],pend=[];
   for(const t of S.trips){try{const[ps,ex]=await Promise.all([S.db.collection(`trips/${t.id}/people`).get(),S.db.collection(`trips/${t.id}/expenses`).get()]);
     const nm={};const me=new Set();ps.docs.forEach(d=>{const v=d.data()||{};nm[d.id]=v.name||'?';if(S.me&&v.uid&&v.uid===S.me.id)me.add(d.id)});
+    try{pend.push(...tripPend(t,ps.docs.map(d=>({id:d.id,...(d.data()||{})})),ex.docs.map(d=>({id:d.id,...(d.data()||{})}))))}catch(x){}
     ex.docs.forEach(d=>{const e=d.data()||{};const at=+e.editedAt||+e.createdAt||0;if(!at)return;const actor=e.editedBy||e.by||e.payer;items.push({tid:t.id,tname:t.name,eid:d.id,at,actor,mine:me.has(actor),aname:nm[actor]||'?',nm,e,edited:!!e.editedAt})})}catch(x){}}
-  items.sort((a,b)=>b.at-a.at);S.feed={items:items.slice(0,60),ready:true,busy:false,at:Date.now()};if(S.view==='activity'){ls.set('tk_seen',String(Date.now()))}render()}
+  items.sort((a,b)=>b.at-a.at);S.feed={items:items.slice(0,60),pend,ready:true,busy:false,at:Date.now()};if(S.view==='activity'){ls.set('tk_seen',String(Date.now()))}render()}
 function feedText(x){const e=x.e,who=x.mine?'Sen':first(x.aname),N=k=>x.mine&&k===x.actor?'sana':first(x.nm[k]||'?');
   if(e.type==='pay'){const to=(e.parts||[])[0];return{t:`${first(x.nm[e.payer]||'?')} → ${first(x.nm[to]||'?')}`,s:'Ödeme',v:money(+e.amount||0,e.cur||'TRY')}}
   return{t:`${who} ${x.edited?'düzenledi':'ekledi'}: ${e.title||((CATS.find(c=>c[0]===e.cat)||[])[1])||'Harcama'}`,s:'',v:money(+e.amount||0,e.cur||'TRY')}}
-function vActivity(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bildirimler</b></div></div>`;
+function vActivity(){const F=S.feed;const head=`<div class="top"><button type="button" class="rb" data-act="tab" data-id="trips" aria-label="Geri">${I.back}</button><div class="ttl"><b style="font-size:22px">Bildirimler</b></div></div>`;
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   if(!F.items.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Henüz hareket yok</b><span class="small">Defterlerine harcama yazıldıkça burada görünür.</span></div>`;
   const day=ts=>{const d=new Date(ts).toISOString().slice(0,10);return d===today()?'Bugün':d===new Date(Date.now()-864e5).toISOString().slice(0,10)?'Dün':new Date(ts).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})};
@@ -493,6 +494,24 @@ function vActivity(){const F=S.feed;const head=`<div class="top"><div class="ttl
     const ft=feedText(x);const tm=new Date(x.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
     out+=`<button class="trip frow" data-act="feedopen" data-id="${esc(x.tid)}"><span class="av s" style="background:${COLORS[(x.aname||'').length%COLORS.length]}">${inits(x.aname)}</span><span class="grow col" style="gap:2px;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ft.t)}</b><span class="mini">${esc(x.tname||'')} · ${tm}</span></span><b class="fv">${esc(ft.v)}</b></button>`}
   return head+`<div class="col" style="gap:8px">${out}</div></div>`}
+
+/* ---------- bekleyen işlemler (bütün defterler) ---------- */
+function tripPend(t,people,expenses){const sv={p:S.people,e:S.expenses,t:S.tripId};S.people=people;S.expenses=expenses;S.tripId=t.id;
+  try{const me=S.me&&people.find(p=>p.uid===S.me.id);if(!me)return[];const tlLock=expenses.some(e=>e.type==='pay'&&e.mode==='tl');const usedC=[...new Set([...tripCurs(),...expenses.map(eCur)])];
+    const dc=tlLock?'TRY':usedC.length>1?(usedC.includes(S.dcur)?S.dcur:usedC.includes('TRY')?'TRY':usedC[0]):null;const C=stats(dc);
+    const st=ORDER.filter(c=>C[c]).flatMap(c=>settle(C[c].m,c));const nm=id=>{const p=people.find(x=>x.id===id);return p?p.name:'?'};
+    return st.filter(x=>x.from===me.id||x.to===me.id).map(x=>{const c=expenses.find(e=>e.type==='pay'&&e.pend&&e.payer===x.from&&(e.parts||[])[0]===x.to&&eCur(e)===(x.cur||'TRY'));
+      const pay=x.from===me.id;const other=first(nm(pay?x.to:x.from));
+      const hot=pay?!c:!!c;const st=pay?(c?`${dan(other)} onay bekleniyor`:'Ödemen bekleniyor'):(c?`${other} ödediğini bildirdi`:'Ödeme bekleniyor');
+      return {tid:t.id,tname:t.name,amt:x.amt,cur:x.cur,pay,other,hot,st,fromN:pay?'Sen':other,toN:pay?other:'Sen'}})}
+  finally{S.people=sv.p;S.expenses=sv.e;S.tripId=sv.t}}
+const pendHot=()=>((S.feed&&S.feed.pend)||[]).filter(x=>x.hot).length;
+function vPend(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bekleyen işlemler</b></div></div>`;
+  if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
+  const L=F.pend||[];if(!L.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Amel tamam</b><span class="small">Bekleyen ödeme ya da onay yok.</span></div>`;
+  const row=x=>`<button class="trip frow" data-act="feedopen" data-id="${esc(x.tid)}"><span class="grow col" style="gap:4px;min-width:0"><span class="mini" style="font-weight:700">${esc(x.tname||'')}</span><b style="font-size:15px">${esc(x.fromN)} <span class="mut">→</span> ${esc(x.toN)} · ${esc(money(x.amt,x.cur))}</b><span class="spill ${x.hot?'act':''}" style="align-self:flex-start"><i aria-hidden="true"></i>${esc(x.st)}</span></span>${I.chev}</button>`;
+  const hot=L.filter(x=>x.hot),wait=L.filter(x=>!x.hot);
+  return head+`<div class="col" style="gap:24px">${hot.length?`<div class="col" style="gap:8px"><h2 class="lbl" style="margin:0">Senden bekleniyor · ${hot.length}</h2><div class="card tcard" style="padding:0;gap:0">${hot.map(row).join('')}</div></div>`:''}${wait.length?`<div class="col" style="gap:8px"><h2 class="lbl" style="margin:0">Başkalarından bekleniyor · ${wait.length}</h2><div class="card tcard" style="padding:0;gap:0">${wait.map(row).join('')}</div></div>`:''}</div>`}
 /* ---------- alt panel ---------- */
 const myPid=()=>{const p=S.me&&S.people.find(x=>x.uid===S.me.id);return p?p.id:null};
 const formKey=f=>JSON.stringify([!!f.rcptDirty,f.cur,parseAmt(f.amount),f.title.trim(),f.cat,f.payer,[...f.parts].sort(),f.date,f.split,f.lock,f.plock,f.shw,f.w,f.adj,f.items,f.extra,f.multi,f.multi?f.pays:0]);
@@ -1185,8 +1204,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'onbdone':ls.set('tk_onb','1');S.view='trips';render();scrollTo(0,0);break;
   case'onbshow':S.view='onb';render();scrollTo(0,0);break;
   case'home':S.view='trips';leaveTrip();break;
-  case'tab':if(id==='trips'){if(S.view!=='trips'&&(S.view==='activity'||S.view==='profile')&&S.tripId){S.view='main';render();scrollTo(0,0)}else if(S.tripId)leaveTrip();else{S.view='trips';render();scrollTo(0,0)}}
+  case'tab':if(id==='trips'){if(S.view!=='trips'&&(S.view==='activity'||S.view==='profile'||S.view==='pend')&&S.tripId){S.view='main';render();scrollTo(0,0)}else if(S.tripId)leaveTrip();else{S.view='trips';render();scrollTo(0,0)}}
     else if(id==='activity'){S.view='activity';render();scrollTo(0,0);ls.set('tk_seen',String(Date.now()));loadFeed(true)}
+    else if(id==='pend'){S.view='pend';render();scrollTo(0,0);loadFeed(true)}
     else{S.view='profile';S.perr={};for(const k of Object.keys(S.fe))if(/^(pf-|acct-)/.test(k))delete S.fe[k];S.pf=null;render();scrollTo(0,0)}break;
   case'feedopen':openTrip(id);break;
   case'newtrip':if(!S.me){S.pending={type:'newopen'};gateProfile();break}S.view='new';render();scrollTo(0,0);setTimeout(()=>$('#tname')?.focus(),60);break;
