@@ -23,7 +23,7 @@ Slogan: **"Söz uçar, amel kalır."**
 | `kaynak/prototip/index.html` | 375×812 telefon çerçevesi ve "kullanıcı yolculuğu" adım menüsü (`journeys.json`) |
 | `kaynak/derle.sh` | Deneme derlemesini ve prototipi birlikte üretir. Canlıya dokunmaz. |
 
-**Durum:** Canlıda **v2.3.1** (28 Aralık 2026; `tk-v231`). Bundan sonraki değişiklikler yine önce prototipte.
+**Durum:** Canlıda **v2.3.2** (28 Aralık 2026; `tk-v232`). Bundan sonraki değişiklikler yine önce prototipte.
 
 ## Çalışma akışı (kesin kural)
 
@@ -133,6 +133,7 @@ Slogan: **"Söz uçar, amel kalır."**
 
 ## Bekleyenler
 
+- [x] v2.3.2 canlıya çıktı (28 Aralık 2026): alan ölçümü tekrarlanıyor, "Bildirimleri aç" çerçevesiz.
 - [x] v2.3.1 canlıya çıktı (28 Aralık 2026): iPhone kısa web alanı düzeltmesi (`html.shortvp`), ölçüm satırı kaldırıldı.
 - [x] v2.3 canlıya çıktı (28 Aralık 2026): alt çubuk kenara yapışık + halesiz, dolgusuz bildirim kutusu ve Bildirimler listesi, boş defterde sticky Harcama ekle, "Sen ekledin", iPhone alt boşluk denemesi.
 - [x] v2.2 canlıya çıktı (27 Aralık 2026). Firestore kurallarına `users/{uid}` eklendi; fişler `trips/{id}/{sub}/{docId}` kuralıyla zaten kapsanıyor.
