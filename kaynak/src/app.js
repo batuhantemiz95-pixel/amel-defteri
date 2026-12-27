@@ -209,7 +209,7 @@ function codeCard(t,title){if(!t)return'';
   <div class="digits" aria-label="Kod ${esc(fmtCode(t.code))}">${d.map((x,i)=>`<span>${x}</span>${i===2?'<i></i>':''}`).join('')}</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><button class="btn ghost sm" data-act="copycode">${I.copy}Kopyala</button><a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(waLink('',inviteText(t)))}">${I.wa}WhatsApp</a></div></div>`}
 function vCreated(){const t=trip();
-  return `<div class="col" style="align-items:center;text-align:center;gap:12px;padding-top:24px">${logo(84,true)}<h1 style="font-size:26px">${esc(t?.name||'')} hazır</h1></div>
+  return `<div class="col" style="align-items:center;text-align:center;gap:12px;padding-top:24px">${logo(84,true)}<h1 style="font-size:26px">Defterin hazır</h1><span style="color:var(--mut);font-size:17px;font-weight:600;margin-top:-4px">${esc(t?.name||'')}</span></div>
   ${codeCard(t,'Kod')}
   <button class="btn w" data-act="main">Deftere git</button>`}
 
