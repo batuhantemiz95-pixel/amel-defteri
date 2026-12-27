@@ -435,17 +435,18 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     <div class="row stf"><a class="lnk" target="_blank" rel="noopener" href="${esc(waLink('',summaryText(st)))}">${I.wa}Hesaplaşmayı paylaş</a></div></div>`:'';
   // harcamalar
   const exps=S.expenses.filter(e=>e.type!=='pay').sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(+b.createdAt||0)-(+a.createdAt||0));
+  const paidBy=e=>{const ks=Object.keys(paysOf(e));const names=ks.map(k=>nm(k)).join(' + ');return names+(ks.includes(mine)?(ks.length>1?' ödediniz':' ödedin'):' ödedi')};
   const elA=exps.map(e=>{const c0=eCur(e),a=+e.amount||0;const approx=dc&&c0!==dc?`<span>≈ ${esc(money(a*r[c0]/r[dc],dc))}</span>`:'';
     if(e.type==='pay')return `<button class="exp" data-act="undopay" data-id="${esc(e.id)}"><span class="cat" style="color:var(--pos)">ÖD</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(nm(e.payer))} → ${esc(nm((e.parts||[])[0]))}</b><span class="mini ell">Ödeme · ${esc(fmtDate(e.date))}</span></span><b class="pos" style="flex:none">${esc(money(a,c0))}</b></button>`;
     const c=CATS.find(c=>c[0]===e.cat)||CATS[5];
-    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(e.title||c[1])}</b><span class="mini ell">${esc(Object.keys(paysOf(e)).map(k=>nm(k)).join(' + '))} ödedi · ${esc(fmtDate(e.date))}</span></span><b style="flex:none">${esc(money(a,c0))}</b></button>`});const el=elA.join('');
+    return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(e.title||c[1])}</b><span class="mini ell">${esc(paidBy(e))}${e.cat&&e.cat!=='diger'&&CATS.some(x=>x[0]===e.cat)?' · '+esc(c[1]):''} · ${esc(fmtDate(e.date))}</span></span><b style="flex:none">${esc(money(a,c0))}</b></button>`});const el=elA.join('');
   const chip=(k,l)=>`<button type="button" class="chip" data-act="msec" data-id="${k}" aria-haspopup="dialog">${l}</button>`;
   const tlChip='';
   const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
   const fxs=usedC.filter(k=>k!=='TRY');const tt=trip();
   const rateNote=fxs.length&&usedC.includes('TRY')?`<p class="ratenote">${fxs.map(k=>`1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺`).join(' · ')}<br>${tt&&tt.ratesAt&&tt.ratesSrc!=='elle'?'Piyasa kuru · '+esc(fmtTs(tt.ratesAt)):'Piyasa kuru'}</p>`:'';
   S.curBreak.note=rateNote;if(S.meBreak)S.meBreak.note=rateNote;
-  S.msecHtml={exp:['Harcamalar',`<div class="card" style="gap:0">${el}</div>`],
+  S.msecHtml={exp:['Harcamalar',`<div class="card elist" style="gap:0">${el}</div>`],
     st:['Kalan hesaplaşmalar',(stHtml?stHtml+rateNote:'')||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
     who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
     tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>`]};
@@ -467,7 +468,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   const genPane=`${totCard}${tlLock?seg:''}<div class="qas">${qa('who','Kim ne harcadı','')}${qa('exp','Harcamalar','')}${qa('hist','Hesaplaşmalar','','st')}</div><div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Kalan hesaplaşmalar</h2><span class="mini">${st.length?st.length+' ödeme':''}</span></div>${stHtml||`<div class="card row" style="gap:12px">${svgBox('m3',48)}<b style="font-size:16px">Amel tamam</b></div>`}</div>`;
   const myIdx=exps.map((e,i)=>[e,i]).filter(([e])=>mine&&(paysOf(e)[mine]||sharesOf(e)[mine]));
   S.msecHtml.myst=['Hesaplaşmam',myRows.length?`<div class="card stc" style="gap:0">${myRows.map(([x,i])=>stMine(x,i)).join('')}</div>${rateNote}`:`<div class="card tamam">${svgBox('m3',96)}<b style="font-size:18px">Kimseyle hesabın kalmadı</b></div>`];
-  S.msecHtml.myexp=['Harcamalarım',myIdx.length?`<div class="card" style="gap:0">${myIdx.map(([e,i])=>elA[i]).join('')}</div>`:`<div class="card empty">${svgBox('m1',96)}<b style="font-size:18px">Henüz harcaman yok</b></div>`];
+  S.msecHtml.myexp=['Harcamalarım',myIdx.length?`<div class="card elist" style="gap:0">${myIdx.map(([e,i])=>elA[i]).join('')}</div>`:`<div class="card empty">${svgBox('m1',96)}<b style="font-size:18px">Henüz harcaman yok</b></div>`];
   const mePane=`${meCard}${vPushNote()}<div class="qas q2">${qa('myst','Hesaplaşmam',myHot||'','st')}${qa('myexp','Harcamalarım','','exp')}</div>`;
   const pane=mt==='me'?mePane:genPane;
   return `${head}${seg2}${pane}
