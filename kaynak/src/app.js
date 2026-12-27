@@ -65,6 +65,7 @@ function curChips(sel,act){const open=!!S.curOpen[act],q=S.curQ[act]||'';
     <input class="inp cursearch" id="cq-${act}" data-q="${act}" placeholder="Ara: örn. frank, HUF, kron" value="${esc(q)}" autocomplete="off" aria-label="Para birimi ara">
     <div class="chips">${rest.map(k=>curChip(k,sel,act).replace('<button ',`<button ${hidden(k)?'hidden ':''}`)).join('')}</div>
     <p class="mini curnone" ${rest.some(k=>!hidden(k))?'hidden':''}>Eşleşen para birimi yok.</p></div></div>`}
+const TITLE_MAX=20;
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
 const COLORS=['#7c74ff','#5fd3a5','#ffb86b','#ff8f80','#7cc4ff','#f28bd2','#c3e88d','#b9a4ff','#7fe0d0','#ffa3a3'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -578,7 +579,7 @@ async function runReceipt(file){const f=S.form;if(!f)return;f.title=$('#ftitle')
   let img=null;if(file){try{img=await shrinkImg(file)}catch(e){}}
   let tot=0,its=[];try{const r=await readReceipt(file);if(S.form!==f)return;img=img||r.img||null;tot=r.total>0?r.total:0;its=Array.isArray(r.items)?r.items.filter(i=>i&&i.t&&+i.amt>0).map(i=>({t:String(i.t).slice(0,40),amt:+i.amt})):[];
     if(r.total>0){const cur=f.rcSum&&parseAmt(f.amount)===f.rcSum?f.rcSum:0;f.rcSum=Math.round((cur+r.total)*100)/100;f.amount=String(f.rcSum).replace('.',',')}
-    if(r.merchant&&!String(f.title||'').trim())f.title=String(r.merchant).slice(0,60);
+    if(r.merchant&&!String(f.title||'').trim())f.title=String(r.merchant).slice(0,TITLE_MAX);
     const c=CATS.some(x=>x[0]===r.cat)?r.cat:guessCat(f.title||'');if(c&&!f.catManual){f.cat=c;f.catAuto=true;delete S.fe.fcat}
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date<=today())f.date=r.date;
     f.scanned=Date.now()}
@@ -755,7 +756,7 @@ function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.queryS
     const prog=f.ret?'':`<div class="wprog" role="progressbar" aria-valuemin="1" aria-valuemax="${EXP_STEPS.length+1}" aria-valuenow="${i+1}" aria-label="Adım ${i+1} / ${EXP_STEPS.length+1}">${[...EXP_STEPS,'sum'].map((_,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div>`;
     if(st==='info'){
       body=`${rcptRow(f)}
-      <input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" value="${esc(f.title)}" maxlength="60" autocomplete="off" enterkeyhint="next">
+      <div class="cnt-wrap"><input class="inp ttlin ${f.scanned&&Date.now()-f.scanned<800?'flash':''}" id="ftitle" placeholder="Açıklama, örn. Pizza" aria-label="Açıklama" aria-describedby="ftitle-cnt" value="${esc(f.title)}" maxlength="${TITLE_MAX}" autocomplete="off" enterkeyhint="next"><span class="cnt ${TITLE_MAX-(f.title||'').length<=5?'low':''}" id="ftitle-cnt" aria-live="polite">${(f.title||'').length}/${TITLE_MAX}</span></div>
       <div class="amtrow wamt ${f.scanned&&Date.now()-f.scanned<800?'flash':''}"><label class="amt ${fe('famt')?'bad':''}"><span>${esc(curSym(f.cur))}</span><input id="famt" inputmode="decimal" placeholder="0" value="${esc(f.amount)}" aria-label="Tutar" autocomplete="off" enterkeyhint="done"></label></div>${feHtml('famt')}
       <div class="chips hs ctr" role="group" aria-label="Para birimi">${[...new Set([...tripCurs(),f.cur])].map(k=>`<button type="button" class="chip ${f.cur===k?'on':''}" data-act="fcur" data-id="${k}" aria-pressed="${f.cur===k}">${curLabel(k)}</button>`).join('')}${ro?'':`<button type="button" class="addc" data-act="sub" data-id="curadd" aria-label="Para birimi ekle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button>`}</div>
       <div class="fld"><span class="lbl hlbl xlbl" id="fcatl">Kategori</span><div class="chips hs" id="fcat" role="group" aria-labelledby="fcatl">${CATS.map(c=>`<button type="button" class="chip ${f.cat===c[0]?'on':''}" data-act="cat" data-id="${c[0]}" aria-pressed="${f.cat===c[0]}">${c[1]}</button>`).join('')}</div>${feHtml('fcat')}</div>
@@ -1141,7 +1142,7 @@ function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   for(const st of EXP_STEPS){const e=stepCheck(f,st);if(e){S.fe[e[0]]=e[1];f.step=st;f.ret=true;S.subAnim=true;renderSheet();stepFocus();return}}
   if(!canSave())return;
   const shr=sharesOf(ex),pys=paysOf(ex);const topPayer=Object.entries(pys).sort((x,y)=>y[1]-x[1])[0];
-  const body={cur:f.cur,amount:ex.amount,title:f.title.trim().slice(0,60),cat:f.cat||'diger',payer:topPayer?topPayer[0]:f.payer,parts:Object.keys(shr),date:f.date||today(),createdAt:Date.now()};
+  const body={cur:f.cur,amount:ex.amount,title:f.title.trim().slice(0,TITLE_MAX),cat:f.cat||'diger',payer:topPayer?topPayer[0]:f.payer,parts:Object.keys(shr),date:f.date||today(),createdAt:Date.now()};
   if(ex.split!=='eq'){body.split=ex.split;if(ex.unit)body.unit=ex.unit;if(ex.w)body.w=ex.w;if(ex.adj)body.adj=ex.adj;if(ex.items){body.items=ex.items.filter(i=>i.amt);body.extra=ex.extra||0}}
   if(f.multi&&Object.keys(pys).length>1)body.pays=ex.pays;
   if(f.rcpts&&f.rcpts.length)body.rcpt=f.rcpts.length;
@@ -1196,7 +1197,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.dataset&&t.dataset.pay!==undefined){S.form.pays[t.dataset.pay]=t.value;updSplit();return}
   if(t.dataset&&t.dataset.it!==undefined){S.form.itemsAuto=false;const it=S.form.items[+t.dataset.it];if(it)it[t.dataset.k]=t.value;updSplit();return}
   if(t.id==='fextra'){S.form.extra=t.value;updSplit();return}
-  if(t.id==='ftitle'){S.form.title=t.value;if(!S.form.catManual){const g=guessCat(t.value);if(g&&g!==S.form.cat||g&&!S.form.catAuto){S.form.cat=g;S.form.catAuto=true;for(const b of document.querySelectorAll('#fcat [data-act=cat]')){const on=b.dataset.id===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(fe('fcat'))clearFE('fcat')}}}
+  if(t.id==='ftitle'){S.form.title=t.value;{const c=$('#ftitle-cnt');if(c){c.textContent=t.value.length+'/'+TITLE_MAX;c.classList.toggle('low',TITLE_MAX-t.value.length<=5)}}if(!S.form.catManual){const g=guessCat(t.value);if(g&&g!==S.form.cat||g&&!S.form.catAuto){S.form.cat=g;S.form.catAuto=true;for(const b of document.querySelectorAll('#fcat [data-act=cat]')){const on=b.dataset.id===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}if(fe('fcat'))clearFE('fcat')}}}
   if(t.id==='fdate'){if(t.value&&t.value<=today()){S.form.date=t.value;const v=$('#fdatev');if(v)v.textContent=dateLong(t.value)}else t.value=S.form.date}updSave()});
 document.addEventListener('change',async ev=>{const t=ev.target;
   if(t&&t.closest&&t.closest('.dcsel')){S.dcur=t.value;ls.set('tk_dcur',t.value);S.rateEdit=false;render();autoRates();return}
