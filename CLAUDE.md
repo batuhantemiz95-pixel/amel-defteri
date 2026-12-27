@@ -115,7 +115,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - **Hatalar:** her zaman ilgili alanın altında, canlı gösterilir; toast kullanılmaz. Seçim gerektiren alanlarda varsayılan seçim olmaz.
 - **Metin alanları:**
   - Yazarken sağda temizleme ×'i çıkar.
-  - IBAN alanında Yapıştır butonu var.
+  - IBAN alanında yapıştır butonu var: dolgusuz, soluk renkte yalnızca pano simgesi (`.pastepop`, 44 px, `aria-label` "Yapıştır"); alan boşken görünür, bir şey yazılınca ya da yapıştırılınca yerine temizleme × gelir.
   - Telefonda bayraklı, aramalı ülke kodu seçici kullanılır. Hane sayısı ülkeye göre sınırlı (`DIALS` içinde min–max; TR 10, GE 9, DE 10–11…). Fazla hane yazılamaz, eksikse alanın altında hata çıkar.
   - Profilde sadece IBAN alınır (hesap adı + IBAN, birden fazla eklenebilir).
 - **Kaydırma ihtimali olan yerde bottom sheet yok (genel kural).** Uzun ya da büyüyebilen içerik (para birimi listesi, ülke kodu listesi, bölüşme paneli, kim ödedi paneli) tam ekran sayfa olarak açılır: `ov full` + `sheet page`, başlıkta geri oku (`pageHead`), altta sticky `pfoot` buton. Harcama ekleme adımları ve özeti de tam ekran sayfadır. Bottom sheet sadece kısa ve sabit içerik için: onay, kod girme, kişi ekleme, kategori, tarih, para birimi.
