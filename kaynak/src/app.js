@@ -142,6 +142,9 @@ function settle(m,cur){const cr=[],db=[];for(const[id,v]of Object.entries(m)){co
 
 /* ---------- ekranlar ---------- */
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
+/* iPhone ana ekran uygulamasında görünür alan ekrandan kısa ölçülürse sabit alttaki öğeler yukarıda kalıyor: farkı --vgap ile telafi et */
+function fixVGap(){try{const r=document.documentElement;if(!standalone||innerWidth>innerHeight){r.style.setProperty('--vgap','0px');return}const g=Math.max(0,Math.round(screen.height-innerHeight));r.style.setProperty('--vgap',(g>120?0:g)+'px')}catch(e){}}
+fixVGap();addEventListener('resize',fixVGap);addEventListener('orientationchange',()=>setTimeout(fixVGap,300));
 const ST_ICO=(()=>{const w=d=>`<svg class="sti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
   pay:w('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'),
   ask:w('<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>'),
@@ -152,7 +155,7 @@ const stIco=st=>{st=String(st||'');return /^Tamamland/.test(st)?ST_ICO.ok:/bildi
 const topBar=(title,sub,right,backAct)=>`<div class="top"><button class="rb" aria-label="Geri" data-act="${backAct||'home'}">${I.back}</button><div class="ttl"><b>${esc(title)}</b>${sub?`<span>${sub}</span>`:''}</div>${right||''}</div>`;
 const meBtn=()=>S.me?`<button class="rb" style="overflow:hidden;padding:0;border-width:1.5px" aria-label="Profil" data-act="profile">${avatar(S.me.name,COLORS[0],S.me.photo,'m')}</button>`:'';
 const fmtCode=c=>c?String(c).replace(/^(\d{3})(\d{3})$/,'$1 $2'):'';
-const verLine=()=>'';
+const verLine=()=>standalone?`<p class="mini" style="text-align:center;margin:0;opacity:.5">ölçüm ${innerHeight}/${screen.height} · ${getComputedStyle(document.documentElement).getPropertyValue('--vgap')||'0'} · ${(()=>{const d=document.createElement('div');d.style.cssText='position:fixed;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);const v=getComputedStyle(d).paddingBottom;d.remove();return v})()}</p>`:'';
 const installHint=()=>standalone?'':`<div class="note"><span>Uygulama gibi kullanmak için: <b style="color:var(--ink)">iPhone</b>'da Safari'de Paylaş → Ana Ekrana Ekle. <b style="color:var(--ink)">Android</b>'de Chrome'da ⋮ → Ana ekrana ekle.</span></div>`;
 
 function vTrips(){

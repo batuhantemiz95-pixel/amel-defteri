@@ -133,6 +133,7 @@ Slogan: **"Söz uçar, amel kalır."**
 ## Bekleyenler
 
 - [x] v2.2 canlıya çıktı (27 Aralık 2026). Firestore kurallarına `users/{uid}` eklendi; fişler `trips/{id}/{sub}/{docId}` kuralıyla zaten kapsanıyor.
+- [ ] **iPhone alt boşluk sorunu:** ana ekrana eklenmiş uygulamada sticky butonlar (`.fab`) ve alt çubuk, ekranın altından ~60 pt yukarıda duruyordu (yatay-dikey çevirmek düzeltmedi). Deneme düzeltmesi: `fixVGap()` `screen.height - innerHeight` farkını `--vgap` olarak ölçer, `.fab` ve `.tabbar` o kadar aşağı iner. **Geçici:** profil düzenleme ekranının en altında soluk "ölçüm iç/ekran · vgap · güvenli alan" satırı (`verLine`, yalnızca ana ekran uygulamasında); sorun çözülünce `verLine=()=>''` yapılacak.
 - [ ] `og-image.png` hâlâ eski (v2.1); yeni tasarımla güncellenebilir.
 - [ ] Açık sorular:
   - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.

@@ -461,6 +461,10 @@ body.hastab .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 .tabbar .tab.on::before{display:none}
 /* bildirim izni kutusu: dolgusuz, içerik ortalı */
 .note.pushnote{background:transparent;flex-direction:column;justify-content:center;text-align:center}
+/* iPhone görünür alan farkı (--vgap, JS ölçer) */
+.fab{bottom:calc(max(20px,env(safe-area-inset-bottom)) - var(--vgap,0px))}
+.tabbar{bottom:calc(0px - var(--vgap,0px))}
+body.hastab .fab{bottom:calc(76px + env(safe-area-inset-bottom) - var(--vgap,0px))}
 </style>
 </head>
 <body>
