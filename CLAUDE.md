@@ -23,7 +23,7 @@ Slogan: **"Söz uçar, amel kalır."**
 | `kaynak/prototip/index.html` | 375×812 telefon çerçevesi ve "kullanıcı yolculuğu" adım menüsü (`journeys.json`) |
 | `kaynak/derle.sh` | Deneme derlemesini ve prototipi birlikte üretir. Canlıya dokunmaz. |
 
-**Durum:** Canlıda **v2.3** (28 Aralık 2026; `tk-v230`). Bundan sonraki değişiklikler yine önce prototipte.
+**Durum:** Canlıda **v2.3.1** (28 Aralık 2026; `tk-v231`). Bundan sonraki değişiklikler yine önce prototipte.
 
 ## Çalışma akışı (kesin kural)
 
@@ -133,6 +133,7 @@ Slogan: **"Söz uçar, amel kalır."**
 
 ## Bekleyenler
 
+- [x] v2.3.1 canlıya çıktı (28 Aralık 2026): iPhone kısa web alanı düzeltmesi (`html.shortvp`), ölçüm satırı kaldırıldı.
 - [x] v2.3 canlıya çıktı (28 Aralık 2026): alt çubuk kenara yapışık + halesiz, dolgusuz bildirim kutusu ve Bildirimler listesi, boş defterde sticky Harcama ekle, "Sen ekledin", iPhone alt boşluk denemesi.
 - [x] v2.2 canlıya çıktı (27 Aralık 2026). Firestore kurallarına `users/{uid}` eklendi; fişler `trips/{id}/{sub}/{docId}` kuralıyla zaten kapsanıyor.
 - [ ] **iPhone alt boşluk sorunu:** ana ekrana eklenmiş uygulamada iPhone web alanını ekranın altına kadar indirmiyor (~59 pt kısa; o bölgeye hiçbir şey çizilemiyor, v2.3'te butonu oraya itince kesildi) ama güvenli alan payını yine de 34 px bildiriyor. Çözüm: `fixVGap()` `screen.height - innerHeight` 20–120 px ise `html.shortvp` ekler; bu durumda `.fab` alttan 16 px, tam ekran sayfaların alt butonu (`.pfoot`) 16 px, alt paneller (`.sheet`) 20 px, alt çubukta güvenli alan payı yok. Ölçüm (28 Aralık, iPhone 393×852): web alanı açılışta 793, sonra 820 pt; güvenli alan 34 px bildiriliyor. Geçici ölçüm satırı kaldırıldı (`verLine=()=>''`).
