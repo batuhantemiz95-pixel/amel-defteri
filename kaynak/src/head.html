@@ -457,10 +457,8 @@ body.hastab .fab{bottom:calc(96px + env(safe-area-inset-bottom))}
 /* alt çubuk: kenara yapışık, tam genişlik (güvenli alan çubuğun içinde) */
 .tabbar{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
 body.hastab .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
-/* alt çubuk: ikonsuz, yalnızca yazı; hale yazının üstünde */
-.tabbar .tab{font-size:15px;padding-top:16px;min-height:56px}
-.tabbar .tab.on::before{top:6px}
-.tabbar .tic{display:flex;align-items:center;gap:6px}.tabbar .tbadge{position:static;box-shadow:none}
+/* alt çubuk: hale yok (seçili sekme yalnızca beyaz) */
+.tabbar .tab.on::before{display:none}
 </style>
 </head>
 <body>
