@@ -454,6 +454,9 @@ body.hastab .fab{bottom:calc(96px + env(safe-area-inset-bottom))}
 :is(#facct,#flock,#fnewpw,#fdel,#fprofile,#fjoin) :is(.box,.inp,.box input,.box button,.dial){background:transparent}
 /* Defterlerim boş durum: dolgusuz */
 .card.empty.noTrips{background:transparent}
+/* alt çubuk: kenara yapışık, tam genişlik (güvenli alan çubuğun içinde) */
+.tabbar{left:0;right:0;bottom:0;border:0;border-top:1px solid var(--line);border-radius:0;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+body.hastab .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
