@@ -159,7 +159,7 @@ function vTrips(){
   const list=S.trips.map(t=>`<button class="trip" data-act="open" data-id="${esc(t.id)}"><span class="av" style="background:${COLORS[(t.name||'').length%COLORS.length]}">${inits(t.name)}</span>
     <span class="grow" style="display:flex;flex-direction:column;gap:4px;min-width:0"><b style="font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.name)}</b><span class="mini">${t.createdAt?esc(new Date(+t.createdAt).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})):''}${t.code?' · Kod '+esc(fmtCode(t.code)):''}</span></span>${I.chev}</button>`).join('');
   const hello=S.me?`Hoş geldin ${esc(first(S.me.name))}`:'Hoş geldin';
-  const body=S.trips.length?`<div class="col" style="gap:8px"><h2 style="font-size:18px">Defterlerim</h2><div class="card tcard" style="padding:0;gap:0">${list}</div></div>`
+  const body=S.trips.length?`<div class="col" style="gap:8px"><h2 style="font-size:18px">Defterlerim</h2><div class="card tcard tlist" style="padding:0;gap:0">${list}</div></div>`
     :S.loading?`<div class="card empty"><span class="mut">${S.slow?'Sunucuya bağlanmakta zorlanıyoruz…':'Yükleniyor…'}</span></div>`
     :S.me||AUTH.u?`<div class="card empty" style="align-items:center;text-align:center;gap:12px;padding:24px 16px">${svgBox('m1',112)}<b style="font-size:18px">Henüz defterin yok</b><span class="small">Bir defter aç ya da arkadaşının koduyla katıl.</span></div>`
     :introCarousel();
