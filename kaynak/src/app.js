@@ -548,7 +548,7 @@ const EXP_STEPS=['info','split'];
 const SPLIT_TTL={eq:'Kim ne kadar?',amt:'Kim ne kadar?',rat:'Kim yüzde kaç?',shr:'Kim kaç pay?',adj:'Eşit + düzeltme',items:'Kalem kalem'};
 const stepTtl=(st,f)=>st==='info'?'Harcama ekle':st==='amt'?'Ne kadar?':'Nasıl bölünsün?';
 function stepCheck(f,st){
-  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.'];if(!f.cat)return['fcat','Bir kategori seç.']}
+  if(st==='info'){const v=String(f.amount||'').trim();if(!parseAmt(v))return['famt',v?'Geçerli bir tutar yaz, örn. 125,50':'Tutarı yazmayı unuttun.']}
   if(st==='split'){if(!pSel(f).length)return['payer','Kim ödedi? En az birini seç.'];const m=splitCheck(f);if(m)return['parts',m];if(f.multi){const q=payCheck(f);if(q)return['payer',q]}}
   return null}
 function stepFocus(){const f=S.form;if(!f||!S.canWrite)return;setTimeout(()=>{if(f.step!=='info')return;if(!f.title&&!f.amount)$('#ftitle')?.focus();else if(!f.amount)$('#famt')?.focus()},80)}
@@ -1141,7 +1141,7 @@ function saveExp(){const f=S.form;const a=parseAmt(f.amount);
   for(const st of EXP_STEPS){const e=stepCheck(f,st);if(e){S.fe[e[0]]=e[1];f.step=st;f.ret=true;S.subAnim=true;renderSheet();stepFocus();return}}
   if(!canSave())return;
   const shr=sharesOf(ex),pys=paysOf(ex);const topPayer=Object.entries(pys).sort((x,y)=>y[1]-x[1])[0];
-  const body={cur:f.cur,amount:ex.amount,title:f.title.trim().slice(0,60),cat:f.cat,payer:topPayer?topPayer[0]:f.payer,parts:Object.keys(shr),date:f.date||today(),createdAt:Date.now()};
+  const body={cur:f.cur,amount:ex.amount,title:f.title.trim().slice(0,60),cat:f.cat||'diger',payer:topPayer?topPayer[0]:f.payer,parts:Object.keys(shr),date:f.date||today(),createdAt:Date.now()};
   if(ex.split!=='eq'){body.split=ex.split;if(ex.unit)body.unit=ex.unit;if(ex.w)body.w=ex.w;if(ex.adj)body.adj=ex.adj;if(ex.items){body.items=ex.items.filter(i=>i.amt);body.extra=ex.extra||0}}
   if(f.multi&&Object.keys(pys).length>1)body.pays=ex.pays;
   if(f.rcpts&&f.rcpts.length)body.rcpt=f.rcpts.length;
@@ -1275,7 +1275,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
   case'fdate':if(f){f.date=id;f.sub=null;renderSheet()}break;
   case'fcur':if(S.canWrite&&CUR[id]){f.cur=id;f.sub=null;renderSheet()}break;
   case'fcuradd':if(f&&S.canWrite&&CUR[id]){const t=trip(),c=tripCurs();if(t&&!c.includes(id)){const upd={currencies:[...c,id]};if(id!=='TRY'&&!(t.rates&&+t.rates[id]>0))upd.rates={...(t.rates||{}),[id]:DEF[id]};w(()=>S.db.doc(`trips/${S.tripId}`).update(upd));setTimeout(()=>fetchRates(true,true),300)}f.cur=id;f.sub=null;S.curSheetQ='';delete HS_POS['Para birimi'];renderSheet()}break;
-  case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
+  case'cat':if(S.canWrite){f.title=$('#ftitle')?.value??f.title;f.cat=f.cat===id?'':id;f.catAuto=false;f.catManual=true;delete S.fe.fcat;f.sub=null;renderSheet()}break;
   case'sback':stepBack();break;
   case'sgo':if(f&&S.canWrite&&EXP_STEPS.includes(id)){f.step=id;f.ret=true;f.splitWas=f.split;S.subAnim=true;renderSheet();scrollSheetTop();stepFocus()}break;
   case'payer':if(S.canWrite){const sel=pSel(f),k=sel.indexOf(id);if(k<0)sel.push(id);else sel.splice(k,1);const old=f.pays||{};
