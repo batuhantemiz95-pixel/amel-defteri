@@ -506,7 +506,7 @@ async function loadFeed(force){if(!S.db||!S.trips.length){S.feed={items:[],ready
   items.sort((a,b)=>b.at-a.at);S.feed={items:items.slice(0,60),pend,ready:true,busy:false,at:Date.now()};if(S.view==='activity'){ls.set('tk_seen',String(Date.now()))}render()}
 function feedText(x){const e=x.e,who=x.mine?'Sen':first(x.aname),N=k=>x.mine&&k===x.actor?'sana':first(x.nm[k]||'?');
   if(e.type==='pay'){const to=(e.parts||[])[0];return{t:`${first(x.nm[e.payer]||'?')} → ${first(x.nm[to]||'?')}`,s:'Ödeme',v:money(+e.amount||0,e.cur||'TRY')}}
-  return{t:`${who} ${x.edited?'düzenledi':'ekledi'}: ${e.title||((CATS.find(c=>c[0]===e.cat)||[])[1])||'Harcama'}`,s:'',v:money(+e.amount||0,e.cur||'TRY')}}
+  return{t:`${who} ${x.edited?(x.mine?'düzenledin':'düzenledi'):(x.mine?'ekledin':'ekledi')}: ${e.title||((CATS.find(c=>c[0]===e.cat)||[])[1])||'Harcama'}`,s:'',v:money(+e.amount||0,e.cur||'TRY')}}
 function vActivity(){const F=S.feed;const head=`<div class="top"><button type="button" class="rb" data-act="tab" data-id="trips" aria-label="Geri">${I.back}</button><div class="ttl"><b style="font-size:22px">Bildirimler</b></div></div>`;
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   if(!F.items.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Henüz hareket yok</b><span class="small">Defterlerine harcama yazıldıkça burada görünür.</span></div>`;
