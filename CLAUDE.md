@@ -135,7 +135,7 @@ Slogan: **"Söz uçar, amel kalır."**
 
 - [x] v2.3 canlıya çıktı (28 Aralık 2026): alt çubuk kenara yapışık + halesiz, dolgusuz bildirim kutusu ve Bildirimler listesi, boş defterde sticky Harcama ekle, "Sen ekledin", iPhone alt boşluk denemesi.
 - [x] v2.2 canlıya çıktı (27 Aralık 2026). Firestore kurallarına `users/{uid}` eklendi; fişler `trips/{id}/{sub}/{docId}` kuralıyla zaten kapsanıyor.
-- [ ] **iPhone alt boşluk sorunu:** ana ekrana eklenmiş uygulamada sticky butonlar (`.fab`) ve alt çubuk, ekranın altından ~60 pt yukarıda duruyordu (yatay-dikey çevirmek düzeltmedi). Deneme düzeltmesi: `fixVGap()` `screen.height - innerHeight` farkını `--vgap` olarak ölçer, `.fab` ve `.tabbar` o kadar aşağı iner. **Geçici:** profil düzenleme ekranının en altında soluk "ölçüm iç/ekran · vgap · güvenli alan" satırı (`verLine`, yalnızca ana ekran uygulamasında); sorun çözülünce `verLine=()=>''` yapılacak.
+- [ ] **iPhone alt boşluk sorunu:** ana ekrana eklenmiş uygulamada iPhone web alanını ekranın altına kadar indirmiyor (~59 pt kısa; o bölgeye hiçbir şey çizilemiyor, v2.3'te butonu oraya itince kesildi) ama güvenli alan payını yine de 34 px bildiriyor. Çözüm: `fixVGap()` `screen.height - innerHeight` 20–120 px ise `html.shortvp` ekler; bu durumda `.fab` alttan 16 px, alt çubukta güvenli alan payı yok. **Geçici:** profil düzenleme ekranının en altındaki soluk "ölçüm" satırı (`verLine`) doğrulanınca kaldırılacak.
 - [ ] `og-image.png` hâlâ eski (v2.1); yeni tasarımla güncellenebilir.
 - [ ] Açık sorular:
   - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.

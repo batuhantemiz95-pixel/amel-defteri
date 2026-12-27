@@ -143,7 +143,7 @@ function settle(m,cur){const cr=[],db=[];for(const[id,v]of Object.entries(m)){co
 /* ---------- ekranlar ---------- */
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 /* iPhone ana ekran uygulamasında görünür alan ekrandan kısa ölçülürse sabit alttaki öğeler yukarıda kalıyor: farkı --vgap ile telafi et */
-function fixVGap(){try{const r=document.documentElement;if(!standalone||innerWidth>innerHeight){r.style.setProperty('--vgap','0px');return}const g=Math.max(0,Math.round(screen.height-innerHeight));r.style.setProperty('--vgap',(g>120?0:g)+'px')}catch(e){}}
+function fixVGap(){try{const r=document.documentElement;if(!standalone||innerWidth>innerHeight){r.style.setProperty('--vgap','0px');r.classList.remove('shortvp');return}const g=Math.max(0,Math.round(screen.height-innerHeight));r.style.setProperty('--vgap',(g>120?0:g)+'px');r.classList.toggle('shortvp',g>20&&g<=120)}catch(e){}}
 fixVGap();addEventListener('resize',fixVGap);addEventListener('orientationchange',()=>setTimeout(fixVGap,300));
 const ST_ICO=(()=>{const w=d=>`<svg class="sti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
   pay:w('<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'),
