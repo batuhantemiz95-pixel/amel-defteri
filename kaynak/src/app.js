@@ -511,7 +511,7 @@ function vActivity(){const F=S.feed;const head=`<div class="top"><button type="b
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   if(!F.items.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Henüz hareket yok</b><span class="small">Defterlerine harcama yazıldıkça burada görünür.</span></div>`;
   const day=ts=>{const d=new Date(ts).toISOString().slice(0,10);return d===today()?'Bugün':d===new Date(Date.now()-864e5).toISOString().slice(0,10)?'Dün':new Date(ts).toLocaleDateString('tr-TR',{day:'numeric',month:'long'})};
-  let out='',cur='';for(const x of F.items){const g=day(x.at);if(g!==cur){if(cur)out+='</div>';out+=`<h2 class="lbl" style="margin:8px 0 0">${esc(g)}</h2><div class="card tcard" style="padding:0;gap:0">`;cur=g}
+  let out='',cur='';for(const x of F.items){const g=day(x.at);if(g!==cur){if(cur)out+='</div>';out+=`<h2 class="lbl" style="margin:8px 0 0">${esc(g)}</h2><div class="card tcard flist" style="padding:0;gap:0">`;cur=g}
     const ft=feedText(x);const tm=new Date(x.at).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
     out+=`<button class="trip frow" data-act="feedopen" data-id="${esc(x.tid)}"><span class="av s" style="background:${COLORS[(x.aname||'').length%COLORS.length]}">${inits(x.aname)}</span><span class="grow col" style="gap:2px;min-width:0"><b style="font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ft.t)}</b><span class="mini">${esc(x.tname||'')} · ${tm}</span></span><b class="fv">${esc(ft.v)}</b></button>`}
   return head+`<div class="col" style="gap:8px">${out}</div></div>`}
