@@ -198,7 +198,7 @@ const NAME_MAX=30;// defter adı karakter sınırı
 function vNewTrip(){const er=S.terr;
   return `${topBar('Yeni defter','Sonra hepsini değiştirebilirsin',null,'home')}
   <form id="ftrip" class="col" style="gap:24px">
-    <div class="fld"><label for="tname">Defter adı</label><div class="cnt-wrap"><input class="inp ${er?'bad':''}" id="tname" placeholder="Örn. Kaş 2026, Ev, Doğum günü" maxlength="${NAME_MAX}" autocomplete="off" value="${esc(S.newName||'')}" aria-describedby="tname-cnt${er?' tname-err':''}" ${er?'aria-invalid="true"':''}><span class="cnt ${NAME_MAX-(S.newName||'').length<=5?'low':''}" id="tname-cnt" aria-live="polite">${NAME_MAX-(S.newName||'').length}/${NAME_MAX}</span></div>${er?`<span class="err" id="tname-err" role="alert">${I.err}${esc(er)}</span>`:''}</div>
+    <div class="fld"><label for="tname" class="srx">Defter adı</label><div class="cnt-wrap"><input class="inp ${er?'bad':''}" id="tname" placeholder="Örn. Kaş 2026" maxlength="${NAME_MAX}" autocomplete="off" value="${esc(S.newName||'')}" aria-describedby="tname-cnt${er?' tname-err':''}" ${er?'aria-invalid="true"':''}><span class="cnt ${NAME_MAX-(S.newName||'').length<=5?'low':''}" id="tname-cnt" aria-live="polite">${(S.newName||'').length}/${NAME_MAX}</span></div>${er?`<span class="err" id="tname-err" role="alert">${I.err}${esc(er)}</span>`:''}</div>
     <button class="fab" type="submit">Oluştur</button></form>`}
 
 const inviteText=t=>`${t.name} için amel defterini açtım 😇 Harcamaları buraya yazıyoruz, kim kime ne borçlu kendiliğinden çıkıyor.\n\n1. Uygulamayı aç: ${appUrl()}\n2. Adını yaz\n3. "Deftere katıl"a bu kodu gir: ${fmtCode(t.code)}`;
@@ -1184,7 +1184,7 @@ document.addEventListener('input',ev=>{const t=ev.target;
   if(t.id==='csq'){S.curSheetQ=t.value;const lq=t.value.trim().toLocaleLowerCase('tr-TR');let any=false;for(const r of document.querySelectorAll('#sheet .crow')){const m=!lq||r.dataset.s.includes(lq);r.hidden=!m;if(m)any=true}const n=document.querySelector('#sheet .cnone');if(n)n.hidden=any;return}
   if(t.dataset&&t.dataset.q){const q=t.value;S.curQ[t.dataset.q]=q;const lq=q.trim().toLocaleLowerCase('tr-TR');const pnl=t.closest('.curinner');let any=false;
     for(const c of pnl.querySelectorAll('.chip')){const m=!lq||c.dataset.s.includes(lq);c.hidden=!m;if(m)any=true}pnl.querySelector('.curnone').hidden=any;return}
-  if(t.id==='tname'){S.newName=t.value;{const c=$('#tname-cnt');if(c){const r=NAME_MAX-t.value.length;c.textContent=r+'/'+NAME_MAX;c.classList.toggle('low',r<=5)}}if(S.terr&&t.value.trim()){S.terr=null;t.classList.remove('bad');t.removeAttribute('aria-invalid');document.getElementById('tname-err')?.remove()}return}
+  if(t.id==='tname'){S.newName=t.value;{const c=$('#tname-cnt');if(c){const r=NAME_MAX-t.value.length;c.textContent=t.value.length+'/'+NAME_MAX;c.classList.toggle('low',r<=5)}}if(S.terr&&t.value.trim()){S.terr=null;t.classList.remove('bad');t.removeAttribute('aria-invalid');document.getElementById('tname-err')?.remove()}return}
   if(t.id&&t.id.startsWith('pf-')&&t.id!=='pf-photo'){S.pf=S.pf||{};S.pf[t.id.slice(3)]=t.value;return}
   if(t.id&&t.id.startsWith('acct-n-')){syncAcctInputs();return}
   if(!S.form)return;

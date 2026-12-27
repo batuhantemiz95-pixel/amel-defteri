@@ -402,6 +402,11 @@ body.hastab .fab{bottom:calc(96px + env(safe-area-inset-bottom))}
 .wdot{display:none}
 .pastepop{right:4px;width:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%;background:none;box-shadow:none;color:var(--mut)}
 .pastepop svg{width:20px;height:20px}
+#tname{background:transparent;border:0;border-bottom:2px solid var(--line);border-radius:0;padding:8px 48px 12px 0;height:auto;min-height:64px;font-family:var(--fd);font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+#tname:focus{border-bottom-color:var(--gold);box-shadow:none;outline:none}
+#tname.bad{border-bottom-color:var(--neg)}
+#tname::placeholder{color:var(--field);font-weight:600}
+#tname-cnt{position:absolute;top:calc(100% + 8px);bottom:auto;right:0}
 </style>
 </head>
 <body>
