@@ -291,7 +291,7 @@ const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
 const pushState=()=>{if(!PUSH_URL)return'off';if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS()&&!standalone?'ios':'unsupported';
   if(Notification.permission==='denied')return'denied';return S.pushToken&&Notification.permission==='granted'?'on':'ask'};
 function vPushNote(){const st=pushState();if(st!=='ask'&&st!=='ios')return'';
-  return `<div class="note"><span>${st==='ios'?'Bildirim için önce uygulamayı ana ekrana ekle: Safari\'de Paylaş → Ana Ekrana Ekle, sonra oradan aç.':'Biri deftere yazınca haber verelim mi?'}</span>${st==='ask'?'<button class="ob" data-act="pushon">Bildirimleri aç</button>':''}</div>`}
+  return `<div class="note pushnote"><span>${st==='ios'?'Bildirim için önce uygulamayı ana ekrana ekle: Safari\'de Paylaş → Ana Ekrana Ekle, sonra oradan aç.':'Biri deftere yazınca haber verelim mi?'}</span>${st==='ask'?'<button class="ob" data-act="pushon">Bildirimleri aç</button>':''}</div>`}
 async function enablePush(){
   try{const perm=await Notification.requestPermission();if(perm!=='granted'){render();return toast('Bildirim izni verilmedi')}
     const reg=await navigator.serviceWorker.ready;const tok=await window.__pushToken(reg);if(!tok)throw{code:'token yok'};
