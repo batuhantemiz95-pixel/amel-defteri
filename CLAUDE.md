@@ -23,7 +23,7 @@ Slogan: **"Söz uçar, amel kalır."**
 | `kaynak/prototip/index.html` | 375×812 telefon çerçevesi ve "kullanıcı yolculuğu" adım menüsü (`journeys.json`) |
 | `kaynak/derle.sh` | Deneme derlemesini ve prototipi birlikte üretir. Canlıya dokunmaz. |
 
-**Önemli:** `kaynak/` içindeki kod şu an canlıdaki v2.1'den **daha yeni**. Prototipte onaylanmış ama henüz canlıya çıkmamış değişiklikler var (bkz. "Bekleyenler").
+**Durum:** Canlıda **v2.2** (27 Aralık 2026; `tk-v220`). Bundan sonraki değişiklikler yine önce prototipte.
 
 ## Çalışma akışı (kesin kural)
 
@@ -83,7 +83,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - **E-posta doğrulama (bağlantıyla):** Kayıttan sonra "E-postanı doğrula" ekranı açılır. Uygulama 4 saniyede bir ve uygulamaya geri dönülünce doğrulamayı kendisi kontrol eder; doğrulanınca kaldığı adımdan devam eder. "Doğruladım", "Bağlantıyı tekrar gönder" (60 sn bekleme) ve "E-postayı değiştir" (doğrulanmamış hesabı siler) var. Doğrulanmamış hesapla giriş yapan da bu ekrana düşer.
 - **Maildeki bağlantılar uygulamaya gelir:** `?mode=verifyEmail|resetPassword&oobCode=…` (`ACT`, `runAction`). Doğrulama sonucu ekranı `vActDone`, yeni şifre ekranı `vNewPw`; yeni şifre kaydedilince otomatik giriş yapılır. Android'de kurulu uygulama bağlantıyla doğrudan açılır. iPhone'da bağlantı Safari'de açılır; uygulamaya dönülünce doğrulama algılanır.
 - Kod: `kaynak/src/app.js` içinde `AUTH`, `vAccount`, `submitAcct`, `afterAuth`, `syncUser`. Firebase tarafı `module.html` içinde `window.__setAuth`. Prototipte sahte hesap sistemi var (`mock_inline.js`; deneme hesabı demo@amel.app / 482915).
-- **Canlıya çıkmadan önce Firebase konsolunda yapılacaklar:**
+- **Firebase konsol ayarları (27 Aralık 2026'da yapıldı, v2.2):**
   1. Authentication → Sign-in method → **Email/Password** açılmalı.
   2. Authentication → Templates: dil Türkçe, gönderen adı "Amel Defteri". **Customize action URL** = `https://batuhantemiz95-pixel.github.io/amel-defteri/` (doğrulama ve şifre bağlantıları uygulamaya gelsin).
   3. Authentication → Settings → Authorized domains listesinde `batuhantemiz95-pixel.github.io` olmalı.
@@ -130,7 +130,8 @@ Slogan: **"Söz uçar, amel kalır."**
 
 ## Bekleyenler
 
-- [ ] Prototipteki değişiklikleri onaylanınca canlıya çıkar (v2.2). Bekleyen bir dosya da var: güncellenmiş `og-image.png`.
+- [x] v2.2 canlıya çıktı (27 Aralık 2026). Firestore kurallarına `users/{uid}` eklendi; fişler `trips/{id}/{sub}/{docId}` kuralıyla zaten kapsanıyor.
+- [ ] `og-image.png` hâlâ eski (v2.1); yeni tasarımla güncellenebilir.
 - [ ] Açık sorular:
   - "Seyahat ayarları" → "Defter ayarları" ve kalan "seyahat" metinleri.
   - Profil düzenleme ekranında da bilgi kutusu kullanmak.
