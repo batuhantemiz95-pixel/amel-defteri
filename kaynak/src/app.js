@@ -171,7 +171,7 @@ function vTrips(){
 
 /* ---------- karşılama (onboarding): her adım görsel + yazı ---------- */
 const ONB=[
- {t:'Ortak bir defter aç',d:'Tatil, ev, doğum günü; neyi bölüşüyorsanız. Sen aç ya da arkadaşının paylaştığı 6 haneli kodla katıl.',
+ {t:'Ortak bir defter aç',d:'Tatil, ev, doğum günü; neyi paylaşıyorsanız. Sen aç ya da arkadaşının paylaştığı 6 haneli kodla katıl.',
   art:()=>`<div class="oa"><div class="ocard" style="gap:8px;align-items:center"><span class="mini">Katılım kodu</span><div class="digits" style="gap:4px">${'653617'.split('').map((x,i)=>`<span style="width:30px;height:40px;font-size:19px">${x}</span>${i===2?'<i></i>':''}`).join('')}</div></div><div class="omas" style="top:66px">${svgBox('m1',118)}</div></div>`},
  {t:'Harcamayı deftere yaz',d:'Kim ödediyse onu seç, kimler arasında bölüneceğini işaretle. Lari, Euro, TL; hangisiyle ödediysen.',
   art:()=>`<div class="oa"><div class="ocard"><div class="row" style="gap:12px"><span class="cat">YM</span><div class="grow" style="display:flex;flex-direction:column"><b style="font-size:14px">Akşam yemeği</b><span class="mini">Ufuk ödedi · herkes</span></div><b style="font-size:15px">₾450</b></div><div class="row" style="gap:8px;margin-top:4px">${['UF','BT','TN','HS'].map((x,i)=>`<span class="av s" style="background:${COLORS[(i+1)%4]}">${x}</span>`).join('')}<span class="mini" style="margin-left:auto">kişi başı ₾112,50</span></div></div><div class="omas" style="top:80px">${svgBox('m2',118)}</div></div>`},
