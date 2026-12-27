@@ -572,6 +572,7 @@ window.addEventListener('resize',()=>amtFit());
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='famt')amtFit()});
 document.addEventListener('change',async e=>{const t=e.target;if(t&&(t.id==='rccam'||t.id==='rcgal')&&t.files&&t.files.length){const fs=[...t.files];t.value='';for(const x of fs)await runReceipt(x)}});
 // fiş okuma: fotoğraf → {merchant, total, date, cat}. Gerçek okuyucu: window.RCPT_URL (worker) tanımlanınca POST edilir.
+// Okuyucu yokken (no-ocr) fotoğraf sessizce eklenir, hata gösterilmez; alanlar elle doldurulur.
 async function readReceipt(file){
   if(window.__PROTO){await new Promise(r=>setTimeout(r,1300));const M=[{merchant:'Migros',total:842.5,cat:'market',d:1,lines:[['Süt 1L','42,50'],['Peynir','310,00'],['Ekmek x2','30,00'],['Meyve','460,00']]},{merchant:'Kasap Döner',total:360,cat:'yemek',d:0,lines:[['Döner porsiyon x2','300,00'],['Ayran x2','60,00']]},{merchant:'Shell Batum',total:1250,cat:'ulasim',d:2,lines:[['Benzin 95','1.250,00']]}];const m=M[(readReceipt.i=(readReceipt.i||0)+1)%M.length];const date=new Date(Date.now()-m.d*864e5).toISOString().slice(0,10);return{merchant:m.merchant,total:m.total,cat:m.cat,date,items:m.lines.map(([t,a])=>({t,amt:parseAmt(a)})),img:fakeRcpt({...m,date})}}
   if(!window.RCPT_URL)throw new Error('no-ocr');
@@ -584,7 +585,7 @@ async function runReceipt(file){const f=S.form;if(!f)return;f.title=$('#ftitle')
     const c=CATS.some(x=>x[0]===r.cat)?r.cat:guessCat(f.title||'');if(c&&!f.catManual){f.cat=c;f.catAuto=true;delete S.fe.fcat}
     if(r.date&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.date<=today())f.date=r.date;
     f.scanned=Date.now()}
-  catch(e){if(S.form===f)S.fe.rcpt=img?'Fiş eklendi ama okunamadı. Bilgileri elle yaz ya da fişi düz ve iyi ışıkta yeniden çek.':'Fiş okunamadı. Fişi düz ve iyi ışıkta yeniden çek.'}
+  catch(e){if(S.form===f&&!(e&&e.message==='no-ocr'&&img))S.fe.rcpt=img?'Fiş eklendi ama okunamadı. Bilgileri elle yaz ya da fişi düz ve iyi ışıkta yeniden çek.':'Fiş okunamadı. Fişi düz ve iyi ışıkta yeniden çek.'}
   if(img){f.rcpts=[...(f.rcpts||[]),img];f.rcTot=[...(f.rcTot||[]),tot];f.rcIt=[...(f.rcIt||[]),its];f.rcptDirty=true}
   f.scanning=false;if(S.form===f){renderSheet();const n=document.querySelectorAll('#fexp .flash');n.forEach(x=>x.addEventListener('animationend',()=>x.classList.remove('flash'),{once:true}))}}
 // tutar: uygulamanın kendi tuş takımı (telefon klavyesi açılmaz)
