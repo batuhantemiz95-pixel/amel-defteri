@@ -143,6 +143,17 @@ function settle(m,cur){const cr=[],db=[];for(const[id,v]of Object.entries(m)){co
 /* ---------- ekranlar ---------- */
 const standalone=(()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}})();
 /* iPhone ana ekran uygulamasında görünür alan ekrandan kısa ölçülürse sabit alttaki öğeler yukarıda kalıyor: farkı --vgap ile telafi et */
+/* Geri hareketi (Android geri / kaydırma, tarayıcı geri): uygulamadan çıkmak yerine bir önceki ekrana döner.
+   Kökte değilken history'de tek bir işaret girdisi tutulur; geri gelince ekrandaki en üstteki "Geri"/kapat eylemi tıklanır. */
+function backTarget(){try{
+  const rv=document.getElementById('rcv');if(rv){return rv.querySelector('[data-act="rcclose"]')||{click:()=>rv.remove()}}
+  const ovs=[...document.querySelectorAll('#sheet .ov')];const ov=ovs[ovs.length-1];
+  if(ov){return ov.querySelector('[aria-label="Geri"]')||ov.querySelector('[aria-label="Kapat"]')||(ov.dataset.act?ov:null)||ov.querySelector('[data-act$="close"],[data-act$="close2"],[data-act="cancel"]')}
+  const g=document.querySelector('#app .top [aria-label="Geri"]');if(g)return g;
+  if(typeof showTabs==='function'&&showTabs()&&curTab()!=='trips')return{click:()=>{S.view='trips';render()}};
+}catch(e){}return null}
+function histSync(){try{if(backTarget()&&!(history.state&&history.state.amel))history.pushState({amel:1},'')}catch(e){}}
+addEventListener('popstate',()=>{const t=backTarget();if(t){try{t.click()}catch(e){}setTimeout(histSync,0)}});
 function fixVGap(){try{const r=document.documentElement;if(!standalone||innerWidth>innerHeight){r.style.setProperty('--vgap','0px');r.classList.remove('shortvp');return}const g=Math.max(0,Math.round(screen.height-innerHeight));r.style.setProperty('--vgap',(g>120?0:g)+'px');r.classList.toggle('shortvp',g>20&&g<=120)}catch(e){}}
 fixVGap();[100,500,1500,3000,6000].forEach(t=>setTimeout(fixVGap,t));addEventListener('resize',fixVGap);addEventListener('orientationchange',()=>setTimeout(fixVGap,300));addEventListener('pageshow',fixVGap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fixVGap,200)});try{visualViewport&&visualViewport.addEventListener('resize',fixVGap)}catch(e){}
 const ST_ICO=(()=>{const w=d=>`<svg class="sti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;return{
@@ -477,7 +488,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   return `${head}${seg2}${pane}
 `}
 
-function render(){fixVGap();
+function render(){fixVGap();setTimeout(histSync,0);
   const a=document.activeElement;if(a&&a.matches&&a.matches('#app .pname')){S.dirty=true;return}
   S.dirty=false;const keep=a&&a.id&&a.matches('#app input,#app select')?{id:a.id,v:a.value,s:a.selectionStart}:null;
   let h=S.locked&&S.me&&AUTH.u?vLock():S.view==='verify'?vVerify():S.view==='actdone'?vActDone():S.view==='newpw'?vNewPw():S.view==='account'?vAccount():S.view==='profile'?vProfile():S.view==='pend'?vPend():S.view==='new'?vNewTrip():S.view==='created'&&trip()?vCreated():S.view==='people'&&trip()?vPeople():S.view==='main'&&trip()?vMain():S.view==='activity'&&S.me?vActivity():vTrips();
@@ -723,7 +734,7 @@ function payBody(f,P,ro){const dis=ro?'disabled':'';
 
 const canSave=()=>S.form&&(!S.form.id||formKey(S.form)!==S.formOrig);
 function updSave(){const b=$('#fsave');if(b)b.disabled=!canSave()}
-function renderSheet(focus){const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
+function renderSheet(focus){setTimeout(histSync,0);const f=S.form,c=S.confirm;const old=document.querySelector('#sheet .sheet'),top=old?old.scrollTop:0;
   if(c){const under=S.msheet&&S.view==='main'&&S.msecHtml&&S.msecHtml[S.msheet]?(([tt,body])=>`<div class="ov full"><div class="sheet page" id="msh" aria-hidden="true">${pageHead(tt,'mshclose')}${body}</div></div>`)(S.msecHtml[S.msheet]):'';const keepT=document.querySelector('#msh')?.scrollTop||0;$('#sheet').innerHTML=under+`<div class="ov" data-act="cclose"><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(c.title)}"><h3>${esc(c.title)}</h3><p class="small" style="margin:0">${esc(c.text)}</p><div class="acts"><button class="btn ghost" data-act="cno">Vazgeç</button><button class="btn ${c.danger?'danger':''}" data-act="cyes">${esc(c.ok||'Sil')}</button></div></div></div>`;{const m=document.querySelector('#msh');if(m)m.scrollTop=keepT;S.mshTop=keepT}return}
   if(S.meInfo&&S.meBreak){const B=S.meBreak,was=!!document.querySelector('#fcur');const sg=v=>(v<0?'−':'+')+'';
     $('#sheet').innerHTML=`<div class="ov" data-act="meclose"><div class="sheet ${was?'':'anim'}" id="fcur" role="dialog" aria-modal="true" aria-label="Para birimine göre durumun"><h3>Para birimine göre durumun</h3><div class="col" style="gap:0">${B.rows.map(([c,v])=>`<div class="row curline"><span class="cflag">${flag(c)||esc(curSym(c))}</span><span class="grow col" style="gap:0"><b style="font-size:15px">${esc(CURNAME[c]||c)}</b><span class="mini">${v<0?'Borcun':'Alacağın'}</span></span><span class="amtc"><b class="${v<0?'neg':'pos'}">${sg(v)}${esc(money(Math.abs(v),c))}</b>${B.dc&&c!==B.dc?`<span>≈ ${esc(money(Math.abs(v)*B.r[c]/B.r[B.dc],B.dc))}</span>`:''}</span></div>`).join('')}${B.dc&&B.tot!==null?`<div class="row curline tot"><b class="grow">Net</b><b class="${B.tot<-0.009?'neg':'pos'}">${Math.abs(B.tot)<0.01?'Amel tamam':sg(B.tot)+esc(money(Math.abs(B.tot),B.dc))}</b></div>`:''}</div>${B.note||''}<button type="button" class="btn" data-act="meclose">Tamam</button></div></div>`;return}

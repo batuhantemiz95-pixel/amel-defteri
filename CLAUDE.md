@@ -98,6 +98,7 @@ Slogan: **"Söz uçar, amel kalır."**
 - **Bildirimler** artık sekme değil: **Defterlerim ekranının sağ üstünde zil butonu** (`.rb.bellb`; görülmemiş hareket varsa altın nokta). Bildirimler sayfası (`vActivity`) geri oklu, alt çubuksuz. İçerik aynı: bütün defterlerdeki son harcama ve ödemeler, güne göre gruplu (`loadFeed`, `tk_seen`). Liste kart dolgusuz (`.flist`), satırlar ince çizgiyle ayrılır. Kendi hareketinde fiil 2. tekil: "Sen ekledin / düzenledin" (`feedText`).
 - Defterde "Biri deftere yazınca haber verelim mi?" kutusu (`vPushNote`, `.note.pushnote`): dolgusuz, yalnızca çerçeveli; yazı ve "Bildirimleri aç" ortalı, alt alta; "Bildirimleri aç" çerçevesiz metin butonu.
 - Boş defterde ("Defter boş") "Harcama ekle" sayfanın içinde değil, altta sticky (`.fab.addinl`).
+- **Geri hareketi** (Android geri tuşu / kenardan kaydırma, tarayıcı geri): uygulamadan çıkmaz, bir önceki ekrana döner. Kökte değilken history'de tek işaret girdisi (`{amel:1}`) tutulur (`histSync`, her `render`/`renderSheet` sonrası); `popstate`'te `backTarget()` ekrandaki en üstteki geri eylemini tıklar: fiş galerisi → en üstteki panelin "Geri"/"Kapat"/arka planı → sayfadaki "Geri" oku → Defterler dışındaki sekmeden Defterler'e. Defterler kökünde geri uygulamadan çıkar.
 - Sticky butonlar (`.fab`) sekme çubuğu varken çubuğun üstüne çıkar (`body.hastab`). Tam ekran sayfalar ve paneller çubuğun üstünü örter.
 
 ## Defter ana sayfası (`vMain`)
