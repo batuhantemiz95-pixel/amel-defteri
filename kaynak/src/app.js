@@ -1,5 +1,5 @@
 {
-const VERSION='2.3.2';
+const VERSION='2.3.3';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SVG=__SVG__;// logo, maskot ve yazı çizimleri (marka kılavuzundan)
