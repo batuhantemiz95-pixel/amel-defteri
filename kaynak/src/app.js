@@ -68,7 +68,7 @@ function curChips(sel,act){const open=!!S.curOpen[act],q=S.curQ[act]||'';
     <p class="mini curnone" ${rest.some(k=>!hidden(k))?'hidden':''}>Eşleşen para birimi yok.</p></div></div>`}
 const TITLE_MAX=20;
 const CATS=[['yemek','Yemek','YM'],['ulasim','Ulaşım','UL'],['konaklama','Konaklama','KO'],['market','Market','MA'],['eglence','Eğlence','EĞ'],['diger','Diğer','DG']];
-const COLORS=['#7c74ff','#5fd3a5','#ffb86b','#ff8f80','#7cc4ff','#f28bd2','#c3e88d','#b9a4ff','#7fe0d0','#ffa3a3'];
+const COLORS=['#f2c14e','#7dd8a8','#ff8f7e','#b9a8ff','#8fd3ff','#e8b4d8'];
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const OLDHASH=/^#(?:kod-?)?\d{6}$/.test(location.hash);
 const S={curOpen:{},curQ:{},newCurs:[],pushToken:null,pendingCode:null,me:loadMe(),asked:{},synced:{},db:null,canWrite:true,loading:true,slow:false,err:null,trips:[],tripId:null,people:[],expenses:[],view:'trips',fe:{},unsubs:[],form:null,confirm:null,dirty:false,first:true,tl:ls.get('tk_tl')==='1',perr:{},pf:null,dcur:ls.get('tk_dcur')||''};
@@ -183,7 +183,7 @@ function vTrips(){
   ${S.me&&AUTH.ready&&!AUTH.u&&AUTH.api?`<div class="infob" role="note" style="gap:12px;padding:16px;border-radius:var(--r);font-size:14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><div class="col grow" style="gap:8px"><b style="color:var(--ink);font-size:15px">Defterlerini güvenceye al</b><span class="small">Hesap oluşturursan telefonun değişse ya da uygulamayı silsen de defterlerin kaybolmaz.</span><button type="button" class="lnk" style="align-self:flex-start;min-height:44px" data-act="acctlink">Hesap oluştur →</button></div></div>`:''}
   ${body}
   ${!S.me&&!AUTH.u?`<div class="row ctarow" style="gap:12px"><button class="btn" data-act="acctlink">Hesap oluştur</button><button class="btn ghost" data-act="login">Giriş yap</button></div>`
-  :`<div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed w" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>`}
+  :`<div class="col" style="gap:12px"><button class="btn w" data-act="joinsheet">${I.join}Deftere katıl</button>${S.canWrite?`<button class="btn dashed solidb w" data-act="newtrip">${I.plus}Defter aç</button>`:''}</div>`}
   ${how}${installHint()}${verLine()}`}
 
 /* ---------- karşılama (onboarding): her adım görsel + yazı ---------- */
@@ -236,7 +236,7 @@ function vProfile(){const m=S.me||{};const edit=!!S.me;const e={name:fe('pf-name
   const er=k=>feHtml('pf-'+k);
   const head=edit?`${S.pending?topBar('Profil','',null,'profcancel'):'<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Profil</b></div></div>'}
     <div class="col" style="align-items:center;gap:8px"><label class="ph-av" for="pf-photo" aria-label="Profil fotoğrafı">${avatar(nm||'?',COLORS[0],photo)}<span class="cam">${I.cam}</span></label>
-    <b style="font-size:18px">${esc(nm)}</b><span class="mini">${S.joined?S.joined.length:0} seyahat${photo?' · <button type="button" class="lnk mut" style="min-height:32px" data-act="rmphoto">Fotoğrafı kaldır</button>':''}</span></div>`
+    <b style="font-size:18px">${esc(nm)}</b><span class="mini">${S.joined?S.joined.length:0} defter${photo?' · <button type="button" class="lnk mut" style="min-height:32px" data-act="rmphoto">Fotoğrafı kaldır</button>':''}</span></div>`
     :`${topBar('Seni tanıyalım',S.pending&&S.pending.type==='join'?esc(S.pending.name+' defterine katılıyorsun'):S.pending&&S.pending.type==='new'?esc(S.pending.name+' defterini açıyorsun'):'',null,'profcancel')}`;
   return `${head}<input type="file" id="pf-photo" class="hide" accept="image/*">
   <form id="fprofile" class="col" style="gap:24px">
@@ -456,13 +456,13 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
     return `<button class="exp" data-act="edit" data-id="${esc(e.id)}"><span class="cat">${c[2]}</span><span class="grow col" style="min-width:0;gap:2px"><b class="ell" style="font-size:15px">${esc(e.title||c[1])}</b><span class="mini ell">${esc(paidBy(e))}${e.cat&&e.cat!=='diger'&&CATS.some(x=>x[0]===e.cat)?' · '+esc(c[1]):''} · ${esc(fmtDate(e.date))}</span></span><b style="flex:none">${esc(money(a,c0))}</b></button>`});const el=elA.join('');
   const chip=(k,l)=>`<button type="button" class="chip" data-act="msec" data-id="${k}" aria-haspopup="dialog">${l}</button>`;
   const tlChip='';
-  const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kim ne harcadı')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
+  const tabs=`<div class="chips hs msecs" role="group" aria-label="Defter bölümleri">${chip('st','Hesaplaşma'+(st.length?' · '+st.length:''))}${chip('who','Kişiler')}${chip('tot','Toplam harcama')}${tlChip}</div>`;
   const fxs=usedC.filter(k=>k!=='TRY');const tt=trip();
   const rateNote=fxs.length&&usedC.includes('TRY')?`<p class="ratenote">${fxs.map(k=>`1 ${esc(curSym(k))} = ${esc(String(+r[k].toFixed(2)).replace('.',','))} ₺`).join(' · ')}<br>${tt&&tt.ratesAt&&tt.ratesSrc!=='elle'?'Piyasa kuru · '+esc(fmtTs(tt.ratesAt)):'Piyasa kuru'}</p>`:'';
   S.curBreak.note=rateNote;if(S.meBreak)S.meBreak.note=rateNote;
   S.msecHtml={exp:['Harcamalar',`<div class="card elist" style="gap:0">${el}</div>`],
     st:['Kalan hesaplaşmalar',(stHtml?stHtml+rateNote:'')||`<div class="card tamam">${svgBox('m3',120)}<b style="font-size:20px">Amel tamam</b><span class="small">Kimsenin kimseye borcu yok.</span></div>`],
-    who:['Kim ne harcadı',`<div class="card bars" style="gap:12px">${bars}</div>`],
+    who:['Kişiler',`<div class="card bars" style="gap:12px">${bars}</div>`],
     tot:['Toplam harcama',`${tlLock?seg:''}<div class="card">${totalBox}</div>`]};
   const bodyS=myRows.length?`<div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Hesaplaşman</h2></div><div class="card" style="gap:0">${myRows.map(([s,i])=>stRow(s,i)).join('')}</div></div>`:'';
   const mt=S.mtab==='me'?'me':'gen';
@@ -479,7 +479,7 @@ function vMain(){const t=trip();const P=S.people;const r=rates();const tlLock=S.
   {const done=S.expenses.filter(e=>e.type==='pay'&&!e.pend).sort((a,b)=>(+b.okAt||+b.createdAt||0)-(+a.okAt||+a.createdAt||0));
     const drow=e=>{const x={from:e.payer,to:(e.parts||[])[0],amt:+e.amount||0,cur:eCur(e)};return `<div class="stm col"><div class="row" style="gap:12px">${stHead(x)}</div><div class="row" style="gap:8px"><span class="spill ok">${ST_ICO.ok}Tamamlandı · ${esc(fmtDate(e.date))}</span><span class="grow"></span>${S.canWrite?`<button type="button" class="lnk mut" style="font-size:14px;white-space:nowrap" data-act="undopay" data-id="${esc(e.id)}">Geri al</button>`:''}</div></div>`};
     S.msecHtml.hist=['Hesaplaşmalar',`<div class="col" style="gap:8px"><h2 class="lbl" style="margin:0">Aktif${st.length?' · '+st.length:''}</h2>${stHtml||`<div class="card row" style="gap:12px">${svgBox('m3',48)}<b style="font-size:16px">Amel tamam</b></div>`}</div><div class="col" style="gap:8px;margin-top:16px"><h2 class="lbl" style="margin:0">Tamamlanan${done.length?' · '+done.length:''}</h2>${done.length?`<div class="card stc" style="gap:0">${done.map(drow).join('')}</div>`:`<span class="mini">Henüz tamamlanan hesaplaşma yok.</span>`}</div>`]}
-  const genPane=`${totCard}${tlLock?seg:''}<div class="qas">${qa('who','Kim ne harcadı','')}${qa('exp','Harcamalar','')}${qa('hist','Hesaplaşmalar','','st')}</div><div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Kalan hesaplaşmalar</h2><span class="mini">${st.length?st.length+' ödeme':''}</span></div>${stHtml||`<div class="card row" style="gap:12px">${svgBox('m3',48)}<b style="font-size:16px">Amel tamam</b></div>`}</div>`;
+  const genPane=`${totCard}${tlLock?seg:''}<div class="qas">${qa('who','Kişiler','')}${qa('exp','Harcamalar','')}${qa('hist','Hesaplaşmalar','','st')}</div><div class="col" style="gap:8px"><div class="hd"><h2 style="font-size:16px">Kalan hesaplaşmalar</h2><span class="mini">${st.length?st.length+' ödeme':''}</span></div>${stHtml||`<div class="card row" style="gap:12px">${svgBox('m3',48)}<b style="font-size:16px">Amel tamam</b></div>`}</div>`;
   const myIdx=exps.map((e,i)=>[e,i]).filter(([e])=>mine&&(paysOf(e)[mine]||sharesOf(e)[mine]));
   S.msecHtml.myst=['Hesaplaşmam',myRows.length?`<div class="card stc" style="gap:0">${myRows.map(([x,i])=>stMine(x,i)).join('')}</div>${rateNote}`:`<div class="card tamam">${svgBox('m3',96)}<b style="font-size:18px">Kimseyle hesabın kalmadı</b></div>`];
   S.msecHtml.myexp=['Harcamalarım',myIdx.length?`<div class="card elist" style="gap:0">${myIdx.map(([e,i])=>elA[i]).join('')}</div>`:`<div class="card empty">${svgBox('m1',96)}<b style="font-size:18px">Henüz harcaman yok</b></div>`];
@@ -539,7 +539,7 @@ function tripPend(t,people,expenses){const sv={p:S.people,e:S.expenses,t:S.tripI
       return {tid:t.id,tname:t.name,amt:x.amt,cur:x.cur||'TRY',pay,other,hot,st,fromN:pay?'Sen':other,toN:pay?other:'Sen',from:x.from,to:x.to,cid:c?c.id:null,tl:dc==='TRY',meId:me.id,acct:a?{v:normIban(a.v),name:a.name||''}:null,phone:!pay&&payer&&payer.phone||''}})}
   finally{S.people=sv.p;S.expenses=sv.e;S.tripId=sv.t}}
 const pendHot=()=>((S.feed&&S.feed.pend)||[]).filter(x=>x.hot).length;
-function vPend(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bekleyen işlemler</b></div></div>`;
+function vPend(){const F=S.feed;const head=`<div class="top"><div class="ttl" style="padding-left:0"><b style="font-size:22px">Bekleyenler</b></div></div>`;
   if(!F||!F.ready)return head+`<div class="card empty"><span class="mut">Yükleniyor…</span></div>`;
   const L=F.pend||[];if(!L.length)return head+`<div class="col empty" style="align-items:center;text-align:center;gap:12px;padding:48px 16px">${svgBox('m3',112)}<b style="font-size:18px">Amel tamam</b><span class="small">Bekleyen ödeme ya da onay yok.</span></div>`;
   S.pendL=L;const row=x=>{const i=L.indexOf(x);let act='';
@@ -688,14 +688,14 @@ function splitCheck(f){const e=formExp(f),a=e.amount,sh=sharesOf(e);
 function payCheck(f){if(!f.multi)return f.payer?null:'Kim ödedi? Birini seç.';const e=formExp(f),sum=Object.values(e.pays||{}).reduce((x,v)=>x+v,0),d=Math.round((e.amount-sum)*100)/100;
   if(!sum)return'Kim ne kadar ödedi, yaz.';if(Math.abs(d)>0.009)return d>0?`Ödenenler ${money(d,f.cur)} eksik.`:`Ödenenler ${money(-d,f.cur)} fazla.`;return null}
 function splitStat(f){const e=formExp(f),a=e.amount,sh=sharesOf(e);
-  if(f.split==='eq'){if(!f.parts.length)return['',''];if(hasLock(f)){const{rem,free}=eqShares(f);return rem<-0.009?['neg',`${money(-rem,f.cur)} fazla`]:!free.length&&rem>0.009?['',`${money(rem,f.cur)} kaldı`]:['pos','Toplam tutuyor']}return['',`${f.parts.length} kişiye eşit`]}
-  if(f.split==='amt'){const sum=Object.values(e.w).reduce((x,v)=>x+v,0),d=Math.round((a-sum)*100)/100;return Math.abs(d)<0.01&&sum?['pos','Toplam tutuyor']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
-  if(f.split==='rat'){if(!f.parts.length)return['',''];const{rem,free}=pctShares(f),fm=x=>String(Math.round(x*100)/100).replace('.',',');return rem<-0.005?['neg',`%${fm(-rem)} fazla`]:!free.length&&rem>0.005?['',`%${fm(rem)} kaldı`]:['pos','Toplam %100']}
+  if(f.split==='eq'){if(!f.parts.length)return['',''];if(hasLock(f)){const{rem,free}=eqShares(f);return rem<-0.009?['neg',`${money(-rem,f.cur)} fazla`]:!free.length&&rem>0.009?['',`${money(rem,f.cur)} kaldı`]:['','']}return['',`${f.parts.length} kişiye eşit`]}
+  if(f.split==='amt'){const sum=Object.values(e.w).reduce((x,v)=>x+v,0),d=Math.round((a-sum)*100)/100;return Math.abs(d)<0.01&&sum?['','']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
+  if(f.split==='rat'){if(!f.parts.length)return['',''];const{rem,free}=pctShares(f),fm=x=>String(Math.round(x*100)/100).replace('.',',');return rem<-0.005?['neg',`%${fm(-rem)} fazla`]:!free.length&&rem>0.005?['',`%${fm(rem)} kaldı`]:['','']}
   if(f.split==='shr'){const w=shrOf(f),n=Object.values(w).reduce((x,v)=>x+v,0);return n?['',`Toplam ${n} pay · 1 pay = ${money(a/n,f.cur)}`]:['','']}
   if(f.split==='adj'){const n=f.parts.length,sum=Object.values(e.adj).reduce((x,v)=>x+v,0);return n?[(a-sum)<0?'neg':'',`Düzeltmesiz kişi başı ${money((a-sum)/n,f.cur)}`]:['','']}
   if(f.split==='items'){const sub=(e.items||[]).reduce((x,i)=>x+i.amt,0);return[sub>a+0.009?'neg':'',`Kalemler ${money(sub,f.cur)} / ${money(a,f.cur)}${sub<a-0.009?` · fark ${money(a-sub,f.cur)} kalemlere oranla eklenir`:''}`]}
   return['','']}
-function payStat(f){const e=formExp(f),sum=Object.values(e.pays||{}).reduce((x,v)=>x+v,0),d=Math.round((e.amount-sum)*100)/100;return Math.abs(d)<0.01&&sum?['pos','Toplam tutuyor']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
+function payStat(f){const e=formExp(f),sum=Object.values(e.pays||{}).reduce((x,v)=>x+v,0),d=Math.round((e.amount-sum)*100)/100;return Math.abs(d)<0.01&&sum?['','']:d>0?['',`${money(d,f.cur)} kaldı`]:['neg',`${money(-d,f.cur)} fazla`]}
 function scText(f,k,sh,tot){const v=sh[k];if((f.split==='rat'||f.split==='shr')&&v)return money(v,f.cur);return v?money(v,f.cur):''}
 function updSplit(){const f=S.form;if(!f)return;if(fe('parts')&&!splitCheck(f))clearFE('parts');if(fe('payer')&&!payCheck(f))clearFE('payer');const e=formExp(f),sh=sharesOf(e),tot=e.amount||1;
   for(const el of document.querySelectorAll('#sheet [data-sc]'))el.textContent=scText(f,el.dataset.sc,sh,tot);
@@ -781,17 +781,17 @@ function renderSheet(focus){setTimeout(histSync,0);const f=S.form,c=S.confirm;co
 `}
     if(st==='split')body=`${whoPaid(f,P)}
       ${f.multi?`<section class="col" style="gap:12px" aria-labelledby="payh"><h2 class="sech" id="payh">Kim ne kadar ödedi?</h2>${payBody(f,P,ro)}${feHtml('payer')}</section>`:''}
-      <h2 class="sech" id="splh0">Nasıl bölünsün?</h2><div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div>
+      <h2 class="sech srx" id="splh0">Nasıl bölünsün?</h2><div class="seg seg5" role="group" aria-label="Bölüşme şekli">${SPLITS.map(([k,l])=>`<button type="button" aria-pressed="${f.split===k}" data-act="split" data-id="${k}">${l}</button>`).join('')}</div>
       <section class="col" style="gap:12px" aria-labelledby="splh"><h2 class="sech" id="splh">${SPLIT_TTL[f.split]}</h2>${splitBody(f,P,ro,true)}${feHtml('parts')}</section>
 `;
     const first0=i===0&&!f.ret;
-    $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim} ${st!=='split'?'fit':''} st-${st}" id="fexp" role="dialog" aria-modal="true" aria-label="${esc(stepTtl(st,f))}" novalidate>${pageHead(stepTtl(st,f),first0?'cancel':'sback',first0?'':xBtn)}${prog}${body}
+    $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim} ${st!=='split'?'fit':''} st-${st}" id="fexp" role="dialog" aria-modal="true" aria-label="${esc(stepTtl(st,f))}" novalidate>${pageHead(stepTtl(st,f),first0?'cancel':'sback','')}${prog}${body}
       <div class="pfoot"><button class="btn w" type="submit" id="fnext">${f.ret?'Tamam':'Devam'}</button></div></form></div>${subHtml}`;S.subAnim=false;hsKeep();amtFit();return}
   const ex2=formExp(f),sh=sharesOf(ex2),py=paysOf(ex2);const ids=P.map(p=>p.id).filter(id=>sh[id]||py[id]);
   const row=(k,lbl,val,act)=>`<button type="button" class="srow2" data-act="${act||'sgo'}" data-id="${k}" ${ro?'disabled':''}><span class="k">${lbl}</span><span class="v">${val}</span>${ro?'':chev}</button>`;
   const catL=(CATS.find(c=>c[0]===f.cat)||CATS[5])[1];
   $('#sheet').innerHTML=`<div class="ov full"><form class="sheet page ${anim}" id="fexp" role="dialog" aria-modal="true" aria-label="Harcama özeti" novalidate>
-  ${pageHead(f.id?'Harcama':'Onayla',f.id||ro?'cancel':'sback',f.id?delBtn:xBtn)}${f.id||ro?'':`<div class="wprog" aria-hidden="true">${[...EXP_STEPS,'sum'].map(()=>'<span class="on"></span>').join('')}</div>`}
+  ${pageHead(f.id?'Harcama':'Onayla',f.id||ro?'cancel':'sback',f.id?delBtn:'')}${f.id||ro?'':`<div class="wprog" aria-hidden="true">${[...EXP_STEPS,'sum'].map(()=>'<span class="on"></span>').join('')}</div>`}
   ${info?`<p class="info" style="margin:0">${info}</p>`:''}
   <button type="button" class="sumhero" data-act="sgo" data-id="info" ${ro?'disabled':''} aria-label="Tutar ve açıklamayı düzenle"><b>${esc(money(ex2.amount||0,f.cur))}</b><span>${esc(f.title.trim()||catL)}</span></button>
   <div class="srows2">
